@@ -447,6 +447,16 @@ table.pl2 td.wn{color:var(--warn)}
 @media (max-width:560px){.rec{grid-template-columns:70px minmax(0,1fr) auto}.rec .tn{display:none}}
 /* v3.6 deck */
 .sl .shw{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;flex:1 1 0;min-height:0}
+.sl .ssw{display:flex;flex-direction:column;gap:10px;flex:1 1 0;min-height:0}
+.sl .ssw .ssb{position:relative;flex:1 1 0;min-height:0;display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0b0d0c!important;padding:0;cursor:zoom-in}
+.sl .ssw .ssb img{background:none;width:100%;height:100%;object-fit:contain;display:block;border:0;border-radius:0;aspect-ratio:auto}
+.sl .ssw .ssb span{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:6px 12px;border-radius:8px;background:rgba(17,20,18,.82);color:#fff;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl .ssw .sst{display:flex;gap:10px;justify-content:center;flex:0 0 auto}
+.sl .ssw .sst button{width:118px;height:70px;padding:0;border-radius:9px;overflow:hidden;border:2px solid transparent;background:none;cursor:pointer;opacity:.55;transition:opacity .15s,border-color .15s}
+.sl .ssw .sst button:hover{opacity:.85}
+.sl .ssw .sst button[aria-selected="true"]{opacity:1;border-color:var(--accent)}
+.sl .ssw .sst button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sl .ssw .sst img{width:100%;height:100%;object-fit:cover;display:block;border:0;border-radius:0;aspect-ratio:auto}
 .sl .shw.n6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sl .shw .th{position:relative;min-height:0;min-width:0;display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
 .sl .shw.n3 .th:first-child{grid-row:1/3}
@@ -1562,6 +1572,15 @@ var DM={rent:{l:"Land rent",c:"var(--s4)",d:"A fixed rent per m² of land, whate
 function showcase(ids){var set=ids.join(",");
   return '<div class="shw n'+ids.length+'">'+ids.map(function(id,i){var g=GBY[id];
     return '<button class="th" data-img="'+id+'" data-set="'+set+'" aria-label="Open full size: '+esc(g[2])+'"><img src="img/'+(i===0||ids.length<=3?"p":"t")+id+'.jpg" alt="'+esc(g[2])+'"><span>'+esc(g[2])+'</span></button>';}).join("")+'</div>';}
+/* Slideshow: one large image with a strip of thumbnails that swap it */
+function slideshow(ids){var set=ids.join(","),g=GBY[ids[0]];
+  return '<div class="ssw"><button class="th ssb" data-img="'+ids[0]+'" data-set="'+set+'" aria-label="Open full size: '+esc(g[2])+'"><img src="img/p'+ids[0]+'.jpg" alt="'+esc(g[2])+'"><span>'+esc(g[2])+'</span></button>'+
+    '<div class="sst" role="tablist" aria-label="Choose a render">'+ids.map(function(id,i){return '<button role="tab" data-k="'+id+'" aria-selected="'+(i===0)+'" aria-label="'+esc(GBY[id][2])+'"><img src="img/t'+id+'.jpg" alt=""></button>';}).join("")+'</div></div>';}
+function slideshowWire(el){var big=el.querySelector(".ssb"),tabs=[].slice.call(el.querySelectorAll(".sst button"));if(!big)return;
+  function pick(id){var g=GBY[id];big.setAttribute("data-img",id);big.setAttribute("aria-label","Open full size: "+g[2]);var im=big.querySelector("img");im.src="img/p"+id+".jpg";im.alt=g[2];big.querySelector("span").textContent=g[2];
+    tabs.forEach(function(b){b.setAttribute("aria-selected",String(b.getAttribute("data-k")===id));});}
+  tabs.forEach(function(b,i){b.addEventListener("click",function(e){e.stopPropagation();pick(b.getAttribute("data-k"));});
+    b.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();e.stopPropagation();var n=tabs[(i+d+tabs.length)%tabs.length];n.focus();pick(n.getAttribute("data-k"));});});}
 /* One land deal on one model: method is rent, top (share of gross revenue) or eq (equity plus a land payment) */
 function deal(m,method){
   method=method||m.jM;var R=compute(m),isEq=method==="eq",eq=isEq?m.jEq/100:0,inv=isEq?R.build*m.jFund/100:0,rinv=R.build-inv,lm=isEq?m.jEqLand:method;
@@ -1688,7 +1707,7 @@ var DECK=[
  {t:"Design: on the ground",r:function(){
    return dkHead("The design · 4 of 4","On the ground: park, passages and glass pavilions","Views from the predesign, walking the site from the park to the drop-off.")+showcase(["23","27","32","29","31","36"]);}},
  {t:"Render preview",r:function(){
-   return dkHead("Render preview","How it could feel: timber, glass and a working park","A moodboard of render previews for atmosphere and materials. They are not the architect’s final design. Tap one to see it full size.")+showcase(["r3","r2","r4","r5","r1","r6"]);}},
+   return dkHead("Render preview","How it could feel: timber, glass and a working park","A moodboard of render previews for atmosphere and materials. They are not the architect’s final design. Pick a thumbnail to enlarge it; tap the large image for full size.")+slideshow(["r3","r2","r4","r5","r1","r6"]);},a:slideshowWire},
  {t:"Site in 3D",r:function(){var R=compute(M);
    return dkHead("The site in 3D","Seven buildings, their size and what they hold","Pick an area to fly to it, or drag, zoom and tap a building for its floor area, capacity and revenue. Approximate massing, not the architect’s design.","")+
      '<div class="row" style="grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)"><div class="pan" style="padding:0;overflow:hidden"><div class="m3" id="dk3"><div class="msg">Loading the 3D view…</div></div></div>'+
