@@ -1667,7 +1667,14 @@ function flowChart(D){
   function need(k){return src.reduce(function(a,r){return a+Math.max(r[1]*k,ms);},0)+gs*(src.length-1);}
   for(var it=0;it<40&&need(sc)>H-T*2;it++)sc*=.97;
   var gh=g*sc,gy=(H-gh)/2,s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Revenue streams into gross revenue and where it goes">';
-  function rib(x0,y0,x1,y1,h,c){var mx=(x0+x1)/2;return '<path d="M'+x0+','+y0+' C'+mx+','+y0+' '+mx+','+y1+' '+x1+','+y1+' L'+x1+','+(y1+h)+' C'+mx+','+(y1+h)+' '+mx+','+(y0+h)+' '+x0+','+(y0+h)+' Z" fill="'+c+'" opacity=".38"/>';}
+  function rib(x0,y0,x1,y1,h,c){var mx=(x0+x1)/2;return '<path d="M'+x0+','+y0+' C'+mx+','+y0+' '+mx+','+y1+' '+x1+','+y1+' L'+x1+','+(y1+h)+' C'+mx+','+(y1+h)+' '+mx+','+(y0+h)+' '+x0+','+(y0+h)+' Z" fill="'+c+'" opacity=".38"/>'+flow(x0,y0,x1,y1,h,c,mx);}
+  /* particles drifting along each band, more of them in wider bands; skipped when the viewer asks for reduced motion */
+  var still=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches,seed=7;
+  function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  function flow(x0,y0,x1,y1,h,c,mx){if(still||h<1.5)return "";var n=Math.max(1,Math.min(12,Math.round(h/6))),o="";
+    for(var i=0;i<n;i++){var f=n===1?.5:(i+.5)/n,j=(rnd()-.5)*Math.min(4,h/n),a=y0+h*f+j,b=y1+h*f+j,d=2.6+rnd()*1.6,r=h<4?1.4:1.7+rnd()*.9,bg=(rnd()*d).toFixed(2);
+      o+='<circle r="'+r.toFixed(1)+'" fill="'+c+'" opacity="0" style="pointer-events:none"><animateMotion dur="'+d.toFixed(2)+'s" begin="-'+bg+'s" repeatCount="indefinite" path="M'+x0+','+a.toFixed(1)+' C'+mx+','+a.toFixed(1)+' '+mx+','+b.toFixed(1)+' '+x1+','+b.toFixed(1)+'"/><animate attributeName="opacity" values="0;.95;.95;0" keyTimes="0;.12;.85;1" dur="'+d.toFixed(2)+'s" begin="-'+bg+'s" repeatCount="indefinite"/></circle>';}
+    return o;}
   var sy=(H-need(sc))/2,my=gy;
   src.forEach(function(r){var h=r[1]*sc,slot=Math.max(h,ms),ny=sy+(slot-h)/2;s+=rib(xs+nw,ny,xm,my,h,r[2])+'<rect x="'+xs+'" y="'+ny+'" width="'+nw+'" height="'+Math.max(1.5,h)+'" rx="2" fill="'+r[2]+'"/>';
     if(h>=34)s+='<text x="'+(xs-10)+'" y="'+(sy+slot/2-1)+'" text-anchor="end" font-size="13" font-weight="700" class="t-ink">'+esc(r[0])+'</text><text x="'+(xs-10)+'" y="'+(sy+slot/2+14)+'" text-anchor="end" font-size="11.5" class="t-2">'+fmtB(r[1],1)+' · '+pct(r[1]/g*100)+'</text>';
