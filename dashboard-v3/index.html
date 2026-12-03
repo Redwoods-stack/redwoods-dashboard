@@ -464,6 +464,12 @@ table.pl2 td.wn{color:var(--warn)}
 .sl .shw.n3 .th:first-child img{object-fit:contain}
 .sl .shw .th span{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:5px 10px;border-radius:8px;background:rgba(17,20,18,.82);color:#fff;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sl .cov .cr .th{display:block}
+.sl .cov .cr .rot{position:relative;width:100%;aspect-ratio:1600/1130;border-radius:12px;overflow:hidden;background:#fff}
+.sl .cov .cr .rot img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;border:0;border-radius:0;opacity:0;transition:opacity .9s ease}
+.sl .cov .cr .rot img.cv{object-fit:cover}
+.sl .cov .cr .rot img.on{opacity:1}
+.sl .cov .cr .rot .rc{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:5px 10px;border-radius:8px;background:rgba(17,20,18,.82);color:#fff;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.sl .cov .cr .rot img{transition:none}}
 .sl .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .sl .opt{all:unset;cursor:pointer;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);border-top:4px solid var(--c);background:var(--surface-2);min-width:0}
 .sl .opt[aria-pressed="true"]{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--c)}
@@ -1698,13 +1704,25 @@ function eqBars(){var R=compute(M),inv=R.build*M.jFund/100,sp=R.split;
 function eqSide(){var R=compute(M),inv=R.build*M.jFund/100,mirror=M.jEq===M.jFund,imp=M.jEq>0?inv/(M.jEq/100):null;
   return st(fmtB(R.build,1),"Build cost = the project’s value at cost")+st(fmtB(R.build/100,2),"Each 1% of the equity, at cost")+
     st(mirror?"Mirrors cost":(imp==null?"–":fmtB(imp,1)),mirror?"Jaya’s stake equals the share of the build it funds":"Project value implied by Jaya’s terms, "+(imp>R.build?"above":"below")+" the build cost",mirror?"var(--good)":"var(--warn)");}
+/* Cover rotation: the hero view first, then the render previews and every predesign sheet except the text-only title page */
+function covIds(){var all=GAL.map(function(g){return g[0];}).filter(function(id){return id!=="01"&&id!=="23";});
+  return ["23"].concat(all.filter(function(id){return isNaN(+id);}),all.filter(function(id){return !isNaN(+id);}));}
 var DECK=[
  {t:"Cover",dark:1,r:function(){var R=compute(M);
    return '<div class="cov"><div class="cl"><div class="ey">Bintaro · Redwoods Park × BDD Center</div><h1>Redwoods Park v3</h1>'+
      '<p>A design center and performing place at the heart of a working district: the design, the buildings, what they earn and how Jaya can share in it.</p>'+
      '<div class="kr">'+st("15.000 m²","Site")+st(fmtM2(R.buildArea),"Building floor area")+st(fmtB(R.y1.gross,1),"Gross revenue, run rate")+st(fmtB(R.build,1),"Build cost")+'</div>'+
      '<div class="dt">December 2026 · Predesign by hermawan dasmanto</div></div>'+
-     '<div class="cr"><button class="th" data-img="23" data-set="23,21,24,03"><img src="img/p23.jpg" alt="'+esc(GBY["23"][2])+'"></button></div></div>';}},
+     '<div class="cr"><button class="th rot" data-img="23" data-set="'+covIds().join(",")+'" aria-label="Open full size: '+esc(GBY["23"][2])+'"><img class="on" src="img/p23.jpg" alt="'+esc(GBY["23"][2])+'"><img src="" alt=""><span class="rc"></span></button></div></div>';},
+  a:function(el){var ids=covIds(),b=el.querySelector(".rot"),im=b.querySelectorAll("img"),cap=b.querySelector(".rc"),i=0,top=0;
+    function label(){cap.textContent=GBY[ids[i]][2]+" · "+(i+1)+" / "+ids.length;}
+    label();
+    var t=setInterval(function(){if(!el.isConnected){clearInterval(t);return;}
+      var lb=document.getElementById("lb");if(lb&&lb.classList.contains("on"))return;
+      var n=(i+1)%ids.length,g=GBY[ids[n]],nx=im[1-top],pre=new Image();
+      pre.onload=function(){if(!el.isConnected)return;nx.src=pre.src;nx.alt=g[2];nx.className=(isNaN(+ids[n])?"cv ":"")+"on";im[top].classList.remove("on");top=1-top;i=n;
+        b.setAttribute("data-img",ids[i]);b.setAttribute("aria-label","Open full size: "+g[2]);label();};
+      pre.src="img/p"+ids[n]+".jpg";},3500);}},
  {t:"Design: masterplan",r:function(){
    return dkHead("The design · 1 of 4","One key-flow axis ties the site together","Parking and arrival in the west, then the Black Box, the office slab, the Design Center and sport and F&B to the east. Tap a sheet to see it full size.")+showcase(["03","12","06"]);}},
  {t:"Design: Design Center",r:function(){
