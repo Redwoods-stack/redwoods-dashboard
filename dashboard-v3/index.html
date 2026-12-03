@@ -49,7 +49,9 @@ button{font-family:inherit}
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 .rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--line);background:var(--surface);padding:20px 16px 20px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:20px}
 .lock{display:flex;align-items:center;gap:10px}
-.mark{width:36px;height:36px;border-radius:10px;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:-.04em;flex:none}
+.mark,.lg{display:block;width:38px;height:38px;flex:none}
+:root[data-theme="light"] .mark{filter:invert(1)}
+.lg{width:72px;height:72px;margin-bottom:22px}
 .lock b{display:block;font-size:14px;letter-spacing:-.01em}
 .lock span{display:block;font-size:10px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-top:2px}
 .ngroup{display:flex;flex-direction:column;gap:2px}
@@ -499,7 +501,7 @@ table.pl2 .nid{font-style:normal;font-size:10px;letter-spacing:.04em;text-transf
 
 <div class="app">
   <aside class="rail">
-    <div class="lock"><div class="mark" aria-hidden="true">R</div><div><b>Redwoods Park v3</b><span>Financial model + BDD Center</span></div></div>
+    <div class="lock"><img class="mark" src="img/logo.png" alt="Redwoods logo" width="38" height="38"><div><b>Redwoods Park v3</b><span>Financial model + BDD Center</span></div></div>
     <nav class="navwrap" aria-label="Pages">
       <div class="ngroup"><div class="eyebrow">Plan</div>
         <button class="nav" data-p="overview"><i></i>Overview</button>
@@ -1709,7 +1711,7 @@ function covIds(){var all=GAL.map(function(g){return g[0];}).filter(function(id)
   return ["23"].concat(all.filter(function(id){return isNaN(+id);}),all.filter(function(id){return !isNaN(+id);}));}
 var DECK=[
  {t:"Cover",dark:1,r:function(){var R=compute(M);
-   return '<div class="cov"><div class="cl"><div class="ey">Bintaro · Redwoods Park × BDD Center</div><h1>Redwoods Park v3</h1>'+
+   return '<div class="cov"><div class="cl"><img class="lg" src="img/logo.png" alt="Redwoods logo" width="72" height="72"><div class="ey">Bintaro · Redwoods Park × BDD Center</div><h1>Redwoods Park v3</h1>'+
      '<p>A design center and performing place at the heart of a working district: the design, the buildings, what they earn and how Jaya can share in it.</p>'+
      '<div class="kr">'+st("15.000 m²","Site")+st(fmtM2(R.buildArea),"Building floor area")+st(fmtB(R.y1.gross,1),"Gross revenue, run rate")+st(fmtB(R.build,1),"Build cost")+'</div>'+
      '<div class="dt">December 2026 · Predesign by hermawan dasmanto</div></div>'+
