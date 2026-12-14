@@ -581,7 +581,7 @@ table.pl2 .nid{font-style:normal;font-size:10px;letter-spacing:.04em;text-transf
 
 <script>
 /* Redwoods Park v3: V2 saved financial model (redwoods.solutions, read signed in 1 Dec 2026)
-   combined with the BDD Center predesign (hermawan dasmanto, 10 Nov 2026) and Ester's detail areas.
+   combined with the BDD Center predesign (hermawan dasmanto, 10 Nov 2026) and the Detail Area brief.
    Every KPI and chart reads from the live model below. */
 (function(){
 "use strict";
@@ -671,7 +671,7 @@ var ENGB=["Material Library","Co-working and studio rental","Creative and maker 
 var TENANTS=[["o","Hot desk",6],["o","Office suite S",25],["o","Office suite M",50],["o","Half floor",250],["o","Library seat",4],
   ["r","Café",40],["r","Restaurant",200],["r","Mini mart",60],["r","Boutique",30],["r","Salon",35],["r","Pharmacy",50]];
 
-var AREAS=[ /* Ester, "BDD - Redwoods Park - Detail Area", Sep 2026; p = given a room in the predesign */
+var AREAS=[ /* "BDD - Redwoods Park - Detail Area", Sep 2026; p = given a room in the predesign */
   {n:1,t:"BDD · Creative & innovation core",c:"s2",items:[
     ["Production & workshop area","Printing, riso, herbal, woodcraft","50–80 guests",1],["Gallery & curated market","Local brands, IP licensing","Per layout",1],
     ["Broadcast & podcast studio","2–3 units","150–200 m² each"],["Music studio","Production, rehearsal","100–200 m²"],
@@ -1117,22 +1117,22 @@ function zoneDetail(R){
   var base=[["Floor area, site plan",fmtM2(b.gfa)],["Footprint",fmtM2(b.fp)+" · "+b.fl]];
   var Z={
     bb:{c:"s3",facts:base.concat([["Predesign Black Box",fmtM2(PD.bb.total)+", 186–312 seats"]]),
-      ester:["Theater box","Mini event hall"],rev:[["Function hall & events",2.5*k]],note:"The site plan gives 1.580 m², 115 m² less than the predesign’s 1.695 m² Black Box."},
+      spaces:["Theater box","Mini event hall"],rev:[["Function hall & events",2.5*k]],note:"The site plan gives 1.580 m², 115 m² less than the predesign’s 1.695 m² Black Box."},
     sl:{c:"s5",facts:base.concat([["Office rent",fmtRb(M.rentO)+" per m² a month"],["Occupancy, run rate",M.occO+"%"]]),
-      ester:["Office rental","Meeting rooms"],rev:[["Office rent",y.offRent],["Office service charge",y.offSC]],note:"The tallest building and the biggest earner. The model lets all of it at the office rent."},
+      spaces:["Office rental","Meeting rooms"],rev:[["Office rent",y.offRent],["Office service charge",y.offSC]],note:"The tallest building and the biggest earner. The model lets all of it at the office rent."},
     dc:{c:"s2",facts:base.concat([["Upper floors","About 1.010 m² each, confirmed 14 Dec"],["Predesign Design Center",fmtM2(PD.dc[M.brief].total)]]),
-      ester:["Gallery & curated market","Design bookstore","Coworking & library","RWD & BDD office","Production & workshop area"],
+      spaces:["Gallery & curated market","Design bookstore","Coworking & library","RWD & BDD office","Production & workshop area"],
       rev:[["Material Library",1.2*k],["Redwoods Card membership",M.memb]],note:"You confirmed 3.360 m² on 14 Dec: the floors above the 1.340 m² ground floor are smaller, not three full floors."},
     sc:{c:"s1",facts:base.concat([["2 floors × footprint",fmtM2(2*b.fp)],["Rent in the model","Retail rate, "+fmtRb(M.rentR)+" per m² a month"]]),
-      ester:["Wellness","Sport and community"],rev:[["Rent and service charge",(y.retRent+y.retSC)*rS("sc")]],note:"The model uses 1.835 m², as written on the 14 Dec plan."},
+      spaces:["Wellness","Sport and community"],rev:[["Rent and service charge",(y.retRent+y.retSC)*rS("sc")]],note:"The model uses 1.835 m², as written on the 14 Dec plan."},
     rt:{c:"s4",facts:base.concat([["Retail, "+b.rf+" floors",fmtM2(bLet(b))+" let"],["Parking, "+(b.nf-b.rf)+" floors",fmtM2(b.pk||0)+", no rent"],["Rent in the model","Retail rate, "+fmtRb(M.rentR)+" per m² a month"],["Occupancy, run rate",M.occR+"%"]]),
-      ester:["Restaurants & coffee shops","Curated design market","Food market"],rev:[["Rent and service charge",(y.retRent+y.retSC)*rS("rt")]],note:"Retail with parking, set on 14 Dec. The split of 2 retail floors and 3 parking floors is assumed, and parking earns no rent in the model."}
+      spaces:["Restaurants & coffee shops","Curated design market","Food market"],rev:[["Rent and service charge",(y.retRent+y.retSC)*rS("rt")]],note:"Retail with parking, set on 14 Dec. The split of 2 retail floors and 3 parking floors is assumed, and parking earns no rent in the model."}
   }[b.z];
   var col="var(--"+Z.c+")";
   return '<div class="det"><div class="eyebrow" style="color:'+col+'">Selected building · '+b.no+' on the plan</div><h4 style="margin-top:4px">'+esc(b.n)+'</h4>'+
     '<div class="chips">'+[b.fl,fmtM2(b.gfa)+" floor area",fmtM2(b.fp)+" footprint"].map(function(c,i){return '<span class="chip'+(i===1?" g":"")+'">'+esc(c)+'</span>';}).join("")+'</div>'+
     '<div class="sec"><div class="eyebrow">Site plan and model</div><div class="list">'+Z.facts.map(function(f){return li(esc(f[0]),esc(f[1]));}).join("")+'</div></div>'+
-    '<div class="sec"><div class="eyebrow">Ester’s spaces here</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+Z.ester.map(function(e){return '<span class="chip">'+esc(e)+'</span>';}).join("")+'</div></div>'+
+    '<div class="sec"><div class="eyebrow">Spaces planned here</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+Z.spaces.map(function(e){return '<span class="chip">'+esc(e)+'</span>';}).join("")+'</div></div>'+
     '<div class="sec"><div class="eyebrow">Revenue it carries, run rate</div><div class="list">'+Z.rev.map(function(r){return li(esc(r[0]),fmtB(r[1]));}).join("")+'</div></div>'+
     '<p class="cap">'+Z.note+'</p>'+
     (ZIMG[b.z]?'<div class="sec"><div class="eyebrow">In the predesign drawings</div>'+thumbs(ZIMG[b.z],"strip")+'</div>':"")+'</div>';
@@ -1507,7 +1507,7 @@ var DKB={
     cap:function(){return [["≈ "+fmtN(BZ.sl.gfa/10),"desks at 10 m² a desk (assumed)"],[M.occO+"%","office occupancy at run rate"]];},
     rev:function(R){return [["Office rent and service charge",fmtB(R.y1.offRent+R.y1.offSC)],["Covers","All "+fmtM2(R.offA)+" of office in the model"]];}},
   dc:{c:"var(--s2)",img:"21",a:function(){return fmtM2(BZ.dc.gfa);},fl:["3 floors","1.340 m² footprint"],
-    cap:function(){return [["≈ 200","people in the RWD & BDD office, Ester’s brief"],["500 m²","Material Library, ground floor"],["100–150","coworking and library guests"]];},
+    cap:function(){return [["≈ 200","people in the RWD & BDD office, from the brief"],["500 m²","Material Library, ground floor"],["100–150","coworking and library guests"]];},
     rev:function(R){return [["Material Library",fmtB(1.2*M.crea/5.5)],["Redwoods Card membership",fmtB(M.memb)]];}},
   sc:{c:"var(--s1)",img:"03",a:function(){return fmtM2(BZ.sc.gfa);},fl:["2 floors","835 m² footprint"],
     cap:function(){return [[fmtM2(BZ.sc.gfa),"let at the retail rent"],[M.occR+"%","occupancy at run rate"]];},
@@ -2152,7 +2152,7 @@ masterplan:{t:"Site plan",l:"The 14 Dec site plan: a 12.000 m² site with five b
   bindPlan();root.querySelectorAll("tr.zr").forEach(function(r){r.addEventListener("click",function(){pick(r.getAttribute("data-z"));});});
 }},
 
-areas:{t:"Areas & program",l:"Every space Ester listed for Redwoods Park, by area. Filter to see which ones the predesign already gives a room.",r:function(){
+areas:{t:"Areas & program",l:"Every space listed for Redwoods Park, by area. Filter to see which ones the predesign already gives a room.",r:function(){
   var n=0;AREAS.forEach(function(a){a.items.forEach(function(it){if(it[3])n++;});});
   return '<div class="segw">'+seg("afSeg",[["all","All spaces"],["1","Area 1"],["2","Area 2"],["3","Area 3"],["pd","In the predesign · "+n]],AF,"Filter",false)+'</div><div id="areaGrid"></div>'+
     card("Shared facilities","Listed without sizes yet",'<div style="display:flex;gap:6px;flex-wrap:wrap">'+OTHERS.map(function(o){return '<span class="chip">'+o+'</span>';}).join("")+'</div>');
@@ -2230,7 +2230,7 @@ jaya:{t:"Jaya deal scenarios",l:"Jaya owns the land. Pick how Jaya is paid: a pr
 gallery:{t:"Design gallery",l:"The drawings and renders from the BDD Center predesign: 40 of its 44 pages, leaving out the four section dividers. Tap any image to see it full size.",r:function(){
   function n(k){return GAL.filter(function(g){return k==="all"||g[1]===k;}).length;}
   return '<div class="segw">'+seg("gSeg",GGRP.map(function(g){return [g[0],g[1]+" · "+n(g[0])];}),GF,"Show",false)+'</div><div id="galW"></div>'+
-    '<p class="cap">Captions are written here from what each sheet shows. Ester’s Detail Area slides aren’t in the gallery, because Google Drive wouldn’t export a file that large.</p>';
+    '<p class="cap">Captions are written here from what each sheet shows. The Detail Area slides aren’t in the gallery, because Google Drive wouldn’t export a file that large.</p>';
 },after:function(root){
   function draw(){var ids=GAL.filter(function(g){return GF==="all"||g[1]===GF;}).map(function(g){return g[0];});
     var lab=GGRP.filter(function(g){return g[0]===GF;})[0][1];
@@ -2287,7 +2287,7 @@ basis:{t:"Basis of preparation",l:"Where each figure comes from, how the model i
       '<tr><td><b>Redwoods Park financial model, saved state</b><div style="font-size:11px;color:var(--ink-3)">redwoods.solutions, read signed in</div></td><td>Financial model inputs, P&amp;L, 10-year projection, build cost, cap table, land, revenue plan</td><td>Read 1 Dec 2026</td></tr>'+
       '<tr><td><b>Creative Economy tabs</b><div style="font-size:11px;color:var(--ink-3)">Concept, Zone Layout, Revenue Plan</div></td><td>Two engines, zones, phasing, creative revenue, membership</td><td>Read 1 Dec 2026</td></tr>'+
       '<tr><td><b>261110 BDD Center predesign</b><div style="font-size:11px;color:var(--ink-3)">hermawan dasmanto, 44 pages</div></td><td>Masterplan adjustment, site flow, sections, space programs, theater studies</td><td>10 Nov 2026</td></tr>'+
-      '<tr><td><b>BDD · Redwoods Park · Detail Area</b><div style="font-size:11px;color:var(--ink-3)">Ester, Google Slides</div></td><td>Areas 1–3, every space with capacity</td><td>Sep 2026</td></tr>'+
+      '<tr><td><b>BDD · Redwoods Park · Detail Area</b><div style="font-size:11px;color:var(--ink-3)">Google Slides</div></td><td>Areas 1–3, every space with capacity</td><td>Sep 2026</td></tr>'+
     '</tbody></table></div><p class="cap">The financial model calls its figures planning estimates for discussion, not committed projections. The site was only read; nothing was changed there.</p>')+
     card("Units","",'<div class="list">'+li("Rp x,xx B","billion rupiah")+li("Rp x Jt","million rupiah")+li("Rp x rb","thousand rupiah")+li("m²","gross floor area")+li("1F, 2F, 3F","floor levels")+'</div>')+
   '</div>'+
