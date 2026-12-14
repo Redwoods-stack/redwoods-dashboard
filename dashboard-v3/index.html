@@ -201,6 +201,12 @@ table.tb td.n,table.tb th.n{text-align:right;font-variant-numeric:tabular-nums}
 .zone:focus-visible>rect,.zone:focus-visible>path{stroke:var(--accent);stroke-width:3}
 .zlab{cursor:pointer}
 .zlab.sel{fill:var(--accent)}
+.spt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.spt>div{background:var(--surface-2);border-radius:10px;padding:10px 12px;min-width:0}
+.spt b{display:block;font-size:19px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.spt small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:var(--ink-3)}
+@media (max-width:900px){.spt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.legend.spl b{font-weight:700;margin-right:2px}
 .yrhit{cursor:pointer}
 .yrhit:hover{fill:var(--surface-2);fill-opacity:.6}
 tr.zr{cursor:pointer}
@@ -543,7 +549,7 @@ table.pl2 .nid{font-style:normal;font-size:10px;letter-spacing:.04em;text-transf
   <main class="main">
     <header class="top">
       <div>
-        <div class="eyebrow">Redwoods Park v3 · Financial model + BDD Center predesign · Bintaro · 15.000 m² site</div>
+        <div class="eyebrow">Redwoods Park v3 · Financial model + BDD Center predesign · Bintaro · 12.000 m² site, 5 buildings</div>
         <h1 id="h1">Overview</h1>
         <p id="lede"></p>
       </div>
@@ -581,19 +587,39 @@ table.pl2 .nid{font-style:normal;font-size:10px;letter-spacing:.04em;text-transf
 "use strict";
 
 /* ---------- Model inputs (V2 saved state) ---------- */
-var LAND=15000, BENCH=6.75, Y0=2027, PER=8, MULT=2.0;
+/* v3.7: Deddy's site plan, 14 Dec 2026. A 12.000 m² site with five buildings and a build total of 15.175 m², confirmed 14 Dec.
+   v3.8: building 5 is retail with parking floors; parking area (pk) earns no rent.
+   Lettable floor area and the build cost now come from these buildings. */
+var LAND=12000, BLD_TARGET=15175, LRATE=400, BENCH=LRATE*LAND/1e6, /* land payment Rp rb per m² a year; 450 → 400 on 14 Dec */ Y0=2027, PER=8, MULT=2.0;
+var BLD=[ /* no = number on the plan; use: off = let at the office rent, ret = let at the retail rent, bdd = BDD Center streams */
+  {z:"bb",no:1,n:"Teater Blackbox",l:"Black Box Theater",nf:2,fl:"2 floors",gfa:1580,fp:1260,use:"bdd",c:"var(--s3)"},
+  {z:"sl",no:2,n:"Bangunan Komersial",l:"Commercial building",nf:6,fl:"5 floors + rooftop",gfa:6300,fp:1050,use:"off",c:"var(--ink-3)"},
+  {z:"dc",no:3,n:"BDD Center",l:"BDD Center",nf:3,fl:"3 floors",gfa:3360,fp:1340,use:"bdd",c:"var(--s2)"},
+  {z:"sc",no:4,n:"Bangunan Wellness",l:"Wellness building",nf:2,fl:"2 floors",gfa:1835,fp:835,use:"ret",c:"var(--s1)"},
+  {z:"rt",no:5,n:"Bangunan Retail & Parkir",l:"Retail & parking building",nf:5,fl:"5 floors",gfa:2100,fp:420,use:"ret",rf:2,pk:1260,c:"var(--s4)"}]; /* rf retail floors, pk parking m²: the 2 + 3 floor split is assumed */
+function bLet(b){return b.gfa-(b.pk||0);}
+/* v3.9: the Rp 400 rb land rate belongs to the land rent deal only; profit share, topline share and equity views show no rent benchmark */
+function noBench(k){return k!=="rent";}
+function isTop(k){return k==="top"||k==="eq";}
+var BZ={};BLD.forEach(function(b){BZ[b.z]=b;});
+function bSum(f,use){var t=0;BLD.forEach(function(b){if(!use||b.use===use)t+=(use&&f==="gfa")?bLet(b):b[f];});return t;}
+var SP={gfa:bSum("gfa"),fp:bSum("fp")};SP.open=LAND-SP.fp;SP.cov=SP.fp/LAND*100;SP.far=SP.gfa/LAND;SP.gap=SP.gfa-BLD_TARGET;
 var TIERS=[["Basic",350],["Pro",850],["Premium",1750]]; /* Rp rb a month */
 var CREA=[["Function hall & events",2.5],["Material Library",1.2],["Sponsorship / CSR",1.0],["Weekend & design market",0.8]];
 /* Scenarios, as V2's 10-year projection sets them: occupancy in points, escalation as a multiple, opex as a percent uplift */
 var SCEN={bear:{l:"Bear",c:"var(--down)",d:"Occupancy −15 pts, rent escalation halved, opex +5%: the stress test",occ:-15,esc:.5,opex:5},
   base:{l:"Base",c:"var(--accent)",d:"The Live model as set: the saved assumptions unless you moved a slider",occ:0,esc:1,opex:0},
   bull:{l:"Bull",c:"var(--s2)",d:"Occupancy +10 pts (capped at 100%), rent escalation ×1,5: the upside case",occ:10,esc:1.5,opex:0}};
-var DEF={dev:75,off:60,rentO:175,rentR:175,sc:60,occO:95,occR:90,occ1:50,memb:3.0,crea:5.5,opex:35,share:30,esc:5,opg:7,rate:8.0,brief:"latest",scen:"base",jFund:35,jEq:35,jLand:"share",jRent:6.75,jEsc:0,jM:"eq",jRentM:450,jTop:18,jEqLand:"top",jPL:"v2"};
+var DEF={dev:75,off:60,rentO:175,rentR:175,sc:60,occO:95,occR:90,occ1:50,memb:3.0,crea:5.5,opex:35,share:30,esc:5,opg:7,rate:8.0,brief:"latest",scen:"base",jFund:35,jEq:35,jLand:"share",jRent:4.8,jEsc:0,jM:"eq",jRentM:400,jTop:18,jEqLand:"top",jPL:"v2"};
 var M=load();
 function load(){var m={},k;for(k in DEF)m[k]=DEF[k];
   try{var s=JSON.parse(localStorage.getItem("rwv3-model")||"null");if(s)for(k in DEF)if(s[k]!=null&&typeof s[k]===typeof DEF[k])m[k]=s[k];}catch(e){}
   /* the default escalation moved from 9% to 5%: carry a saved model across once */
   try{if(!localStorage.getItem("rwv3-esc5")){if(m.esc===9)m.esc=5;localStorage.setItem("rwv3-esc5","1");}}catch(e){}
+  /* v3.7: the site shrank to 12.000 m², so a land rent saved for 15.000 m² is rescaled once */
+  try{if(!localStorage.getItem("rwv3-site12")){m.jRent=m.jRentM*LAND/1e6;localStorage.setItem("rwv3-site12","1");}}catch(e){}
+  /* the land payment moved from Rp 450 rb to Rp 400 rb a m² on 14 Dec: carry a saved model across once */
+  try{if(!localStorage.getItem("rwv3-rent400")){if(m.jRentM===450)m.jRentM=400;m.jRent=m.jRentM*LAND/1e6;localStorage.setItem("rwv3-rent400","1");}}catch(e){}
   m.brief="latest";if(!SCEN[m.scen])m.scen="base";if(m.jLand!=="rent")m.jLand="share";if(!/^(rent|top|eq)$/.test(m.jM))m.jM="eq";m.jEqLand="top";if(!/^(v2|rent|top|eq)$/.test(m.jPL))m.jPL="v2";
   return m;}
 function save(){try{localStorage.setItem("rwv3-model",JSON.stringify(M));}catch(e){}}
@@ -619,7 +645,7 @@ var PD={
   mini:[["12 × 18 m",135,12,18],["15 × 18 m",180,15,18],["17 × 25,5 m",336,17,25.5]],
   v2dc:3000,v2bb:1000
 };
-function pdExtra(){return (PD.dc[M.brief].total-PD.v2dc)+(PD.bb.total-PD.v2bb);}
+function pdExtra(){return (BZ.dc.gfa-PD.v2dc)+(BZ.bb.gfa-PD.v2bb);} /* site-plan BDD Center and Black Box over the zone plan’s 4.000 m² */
 
 /* ---------- V2 static content ---------- */
 var ZONES=[
@@ -685,14 +711,15 @@ var F={b2:function(v){return fmtB(v,2);},b1:function(v){return fmtB(v,1);},m2:fm
 function compute(m){
   var S=SCEN[m.scen]||SCEN.base,cl=function(v,a){return Math.max(a,Math.min(100,v));};
   var occO=cl(m.occO+S.occ,0),occR=cl(m.occR+S.occ,0),esc=m.esc*S.esc,opx=Math.min(100,m.opex*(1+S.opex/100));
-  var dev=LAND*m.dev/100,offA=dev*m.off/100,retA=dev-offA,k=12/1e6; /* rb × m² × 12 → B */
+  /* v3.7: let area is the site-plan floor area: building 2 at the office rent, buildings 4 and 5 at the retail rent */
+  var offA=bSum("gfa","off"),retA=bSum("gfa","ret"),dev=offA+retA,k=12/1e6; /* rb × m² × 12 → B */
   var y={offRent:m.rentO*k*occO/100*offA,retRent:m.rentR*k*occR/100*retA,offSC:m.sc*k*occO/100*offA,retSC:m.sc*k*occR/100*retA,memb:m.memb,crea:m.crea};
   y.gross=y.offRent+y.retRent+y.offSC+y.retSC+y.memb+y.crea;
   y.opex=y.gross*opx/100;y.netPre=y.gross-y.opex;y.share=y.netPre*m.share/100;y.net=y.netPre-y.share;
   y.margin=y.gross?y.net/y.gross*100:0;y.cov=y.share/BENCH*100;
   var cr=[0.65,0.85],rows=[],cum=0,cumRev=0,cumShare=0,cumNetPre=0,cash=0,capT=0,wc0=0;
-  /* v3: the predesign is the final design, so its Design Center and Black Box areas are always built */
-  var buildArea=dev+pdExtra(),build=buildArea*m.rate/1000,pay=null;
+  /* v3.7: the build cost counts every building on the site plan */
+  var buildArea=SP.gfa,build=buildArea*m.rate/1000,pay=null;
   for(var t=1;t<=10;t++){
     var e=Math.pow(1+esc/100,t-1),raw=t===1?m.occ1:t===2?(m.occ1+100)/2:100,rr=cl(raw+S.occ,10),oO=Math.min(rr,occO)/100,oR=Math.min(rr,occR)/100,r={t:t,yr:Y0+t-1,occ:dev?(oO*offA+oR*retA)/dev*100:0};
     /* the ramp stops at the stabilised occupancy of each use, not at 100% */
@@ -864,35 +891,44 @@ function engines(){
   return s+'</svg>';
 }
 
-var ZLAB={pk:"Parking",bb:"Black Box Theater",sl:"Rent office / retail",sf:"Photo studio",dc:"Design Center",sc:"Sport center",rt:"Rent office / retail"};
+var ZLAB={bb:"1 · Teater Blackbox",sl:"2 · Commercial building",dc:"3 · BDD Center",sc:"4 · Wellness building",rt:"5 · Retail & parking"};
+/* v3.7: traced from Deddy's 14 Dec site plan; units are image pixels, 0,24819 m each, so the boundary encloses 12.000 m² */
+var SPX={site:[[110,225],[162,222],[330,282],[480,371],[630,392],[755,437],[907,460],[907,517],[805,570],[680,600],[530,615],[330,610],[110,597]],
+  road:[[87,640],[330,652],[530,660],[680,640],[805,605],[925,540]],
+  r:{bb:[129.8,313.4,81.4,251.3],sl:[235.0,292.1,60.0,283.9],dc:[303.4,435.6,240.8,90.4],sc:[557.0,429.6,92.0,147.3],rt:[682.3,461.6,113.0,60.4]},
+  circ:[[322.5,352.5,20],[451,413.8,12],[376,429.5,12]],
+  trees:[[215,590],[300,585],[380,560],[470,570],[530,600],[680,560],[700,440],[830,540],[860,490],[440,380],[380,330],[160,260],[225,270],[500,400],[620,410]],px:0.24819};
 function sitePlan(sel){
-  var W=1000,H=430,s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Clickable site plan from the predesign">';
-  s+='<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line-strong)" stroke-width="2"/></pattern>'+
-     '<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="context-stroke"/></marker></defs>';
-  s+='<path d="M60 300 C120 330 190 350 250 330 C300 312 330 300 400 304 L960 280" fill="none" stroke="var(--line-strong)" stroke-width="16" stroke-linecap="round"/>';
-  s+='<circle cx="232" cy="352" r="22" fill="none" stroke="var(--line-strong)" stroke-width="10"/>';
-  s+='<path d="M70 150 L200 132 L330 120 L470 128 L560 150 L700 172 L860 196 L940 214 L930 262 L700 270 L420 284 L330 290 L250 306 C190 318 130 300 82 278 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>';
-  s+='<path d="M110 186 L900 236" fill="none" stroke="var(--ink)" stroke-width="2.5" class="'+A("p5-flow")+'" marker-end="url(#ah)" marker-start="url(#ah)"/>';
-  function z(id,inner){return '<g class="zone'+(sel===id?" sel":"")+'" data-z="'+id+'" tabindex="0" role="button" aria-label="'+ZLAB[id]+'">'+inner+'</g>';}
-  s+=z("pk",'<path d="M76 156 L196 140 L206 286 C160 300 120 290 86 274 Z" fill="url(#hatch)" stroke="var(--line-strong)"/>');
-  var blk=[[360,140,46,128,"var(--s3)","bb"],[416,146,20,120,"var(--ink-3)","sl"],[480,176,150,54,"var(--s2)","dc"],[452,148,22,22,"var(--ink-2)","sf"],[650,188,84,70,"var(--surface-2)","sc"],[770,208,90,44,"var(--surface-2)","rt"]];
-  blk.forEach(function(b){s+=z(b[5],'<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'" rx="3" fill="'+b[4]+'" stroke="var(--line-strong)"/>');});
-  s+='<rect x="498" y="190" width="40" height="14" rx="3" fill="none" stroke="var(--surface)" stroke-width="1.5" pointer-events="none"/><rect x="570" y="188" width="34" height="22" rx="2" fill="none" stroke="var(--surface)" stroke-width="1.5" pointer-events="none"/>';
-  function arrow(x,y1,y2,col,lab){s+='<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'" stroke="'+col+'" stroke-width="4" marker-end="url(#ah)"/>'+
-     '<text x="'+x+'" y="'+(y1+18)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+col+'">'+lab+'</text>';}
-  arrow(290,388,304,"var(--s3)","Service");
-  arrow(360,388,300,"var(--ink-2)","Vehicle");
-  arrow(440,388,292,"var(--s2)","Pedestrian");
-  s+='<line x1="548" y1="306" x2="548" y2="284" stroke="var(--ink-3)" stroke-dasharray="2 3"/><text x="548" y="320" text-anchor="middle" font-size="10.5" class="t-3">Drop-off</text>';
-  var lab=[["pk",140,58,140,148],["bb",383,82,383,140],["sl",426,58,426,146],["sf",470,106,463,148],["dc",555,58,555,176],["sc",692,82,692,188],["rt",815,58,815,208]];
-  lab.forEach(function(l){
-    s+='<line x1="'+l[1]+'" y1="'+(l[2]+6)+'" x2="'+l[3]+'" y2="'+l[4]+'" stroke="var(--axis)" pointer-events="none"/>';
-    s+='<text class="zlab'+(sel===l[0]?" sel":"")+(sel===l[0]?"":" t-ink")+'" data-z="'+l[0]+'" x="'+l[1]+'" y="'+l[2]+'" text-anchor="middle" font-size="11.5" font-weight="600">'+ZLAB[l[0]]+'</text>';});
-  s+='<text x="920" y="200" text-anchor="end" font-size="10.5" class="t-3">Key flow</text>';
-  s+='<text x="60" y="'+(H-12)+'" font-size="10.5" class="t-3">Schematic, not to scale · traced from the predesign site plan · tap a building</text>';
-  s+='<g transform="translate(940,'+(H-40)+')"><circle r="14" fill="none" stroke="var(--ink-3)"/><path d="M0 -10 L4 4 L0 1 L-4 4z" fill="var(--ink-2)"/><text y="-18" text-anchor="middle" font-size="10" class="t-3">N</text></g>';
+  var s='<svg viewBox="70 200 870 505" role="img" aria-label="Site plan, 14 Dec 2026, to scale. Tap a building">';
+  s+='<polyline points="'+SPX.road.map(function(q){return q.join(",");}).join(" ")+'" fill="none" stroke="var(--line-strong)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>';
+  s+='<polygon points="'+SPX.site.map(function(q){return q.join(",");}).join(" ")+'" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>';
+  SPX.trees.forEach(function(t){s+='<circle cx="'+t[0]+'" cy="'+t[1]+'" r="7" fill="var(--s1)" opacity=".28"/>';});
+  SPX.circ.forEach(function(c){s+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="4 3"/>';});
+  BLD.forEach(function(b){var r=SPX.r[b.z],cx=r[0]+r[2]/2,cy=r[1]+r[3]/2;
+    s+='<g class="zone'+(sel===b.z?" sel":"")+'" data-z="'+b.z+'" tabindex="0" role="button" aria-label="'+esc(ZLAB[b.z])+', '+fmtM2(b.gfa)+'">'+
+      '<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" rx="3" fill="'+b.c+'" stroke="var(--line-strong)"/>'+
+      '<circle cx="'+cx+'" cy="'+(cy-12)+'" r="14" fill="var(--surface)" stroke="'+(sel===b.z?"var(--accent)":"var(--line-strong)")+'" stroke-width="2" pointer-events="none"/>'+
+      '<text x="'+cx+'" y="'+(cy-7)+'" text-anchor="middle" font-size="14" font-weight="700" class="t-ink" pointer-events="none">'+b.no+'</text>'+
+      '<rect x="'+(cx-28)+'" y="'+(cy+6)+'" width="56" height="18" rx="9" fill="var(--surface)" opacity=".92" pointer-events="none"/>'+
+      '<text x="'+cx+'" y="'+(cy+19)+'" text-anchor="middle" font-size="11" font-weight="600" class="t-ink" pointer-events="none">'+fmtN(b.gfa)+'</text></g>';});
+  s+='<text x="905" y="236" text-anchor="end" font-size="13" font-weight="700" class="t-ink">Site · '+fmtM2(LAND)+'</text>';
+  var sb=20/SPX.px;s+='<path d="M'+(905-sb)+' 256 v8 h'+sb+' v-8" fill="none" stroke="var(--ink-3)" stroke-width="1.5"/><text x="'+(905-sb/2)+'" y="282" text-anchor="middle" font-size="11" class="t-3">20 m</text>';
+  s+='<text x="430" y="692" text-anchor="middle" font-size="12" class="t-3">Main road</text>';
   return s+'</svg>';
 }
+function spLegend(){return '<div class="legend spl">'+BLD.map(function(b){return '<span><i style="background:'+b.c+'"></i><b>'+b.no+'</b> '+esc(b.n)+' · '+fmtM2(b.gfa)+'</span>';}).join("")+
+  '<span><i style="background:none;border:1.5px dashed var(--ink-3);border-radius:50%"></i>Circled on the plan, not sized</span></div>';}
+/* floor area by building, stacked up to the build total */
+function gfaStack(){var W=640,H=64,mx=17000,x=function(v){return v/mx*W;},s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Floor area by building, stacked up to the build total">',a=0;
+  BLD.forEach(function(b){var w=x(b.gfa);s+='<rect class="'+A("gx")+'" x="'+x(a)+'" y="22" width="'+Math.max(1,w-2)+'" height="24" rx="3" fill="'+b.c+'" data-tip="'+esc(b.no+" "+b.n)+': '+fmtM2(b.gfa)+'"/>';
+    if(w>26)s+='<circle cx="'+(x(a)+w/2-1)+'" cy="34" r="8.5" fill="var(--surface)" pointer-events="none"/><text x="'+(x(a)+w/2-1)+'" y="38" text-anchor="middle" font-size="11" font-weight="700" class="t-ink" pointer-events="none">'+b.no+'</text>';a+=b.gfa;});
+  var t=x(BLD_TARGET);s+='<line x1="'+t+'" y1="14" x2="'+t+'" y2="54" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 2"/>';
+  s+='<text x="'+(t-6)+'" y="11" text-anchor="end" font-size="11.5" font-weight="700" class="t-ink">Build total '+fmtN(SP.gfa)+' m²</text>';
+  s+='<text x="0" y="62" font-size="10.5" class="t-3">0</text><text x="'+x(8000)+'" y="62" text-anchor="middle" font-size="10.5" class="t-3">8.000</text><text x="'+W+'" y="62" text-anchor="end" font-size="10.5" class="t-3">17.000 m²</text>';
+  return s+'</svg>';}
+function spTiles(){function t(v,l){return '<div><b>'+v+'</b><small>'+l+'</small></div>';}
+  return '<div class="spt">'+t(fmtM2(LAND),"Site")+t(fmtM2(SP.gfa),"Floor area, the build total")+t(fmtM2(SP.fp),"Footprint, "+pct(SP.cov)+" of the site")+
+    t(fmtM2(SP.open),"Open land, "+pct(100-SP.cov))+t(dec(SP.far,2)+"×","Floor area against the site")+'</div>';}
 
 function sectionStrip(){
   var W=760,H=210,base=170,s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Key flow section">';
@@ -1003,24 +1039,24 @@ var LIVE={
   ovKpis:function(R){var y=R.y1;return '<div class="grid g6">'+
     kpi("Gross revenue · run rate",y.gross,"b2","All streams at "+M.occO+"% / "+M.occR+"% occupancy")+
     kpi("Redwoods net · run rate",y.net,"b2",pct(y.margin)+" net margin")+
-    kpi("Profit share to Bintaro",y.share,"b2",M.share+"% of net · "+pct(y.cov)+" of benchmark")+
+    kpi("Profit share to Bintaro",y.share,"b2",M.share+"% of net operating income")+
     kpi("Build cost payback",payTxt(R),null,"Against "+fmtB(R.build)+" build cost","hl")+
     kpi("Human capacity",R.cap,"n","People · "+fmtM2(R.dev)+" ÷ 8 m²")+
-    kpi("BDD Center predesign",PD.dc[M.brief].total+PD.bb.total,"m2","Design Center + Black Box","inv")+'</div>';},
+    kpi("Built floor area",SP.gfa,"m2","5 buildings · "+dec(SP.far,2)+"× the "+fmtM2(LAND)+" site","inv")+'</div>';},
   ovWater:function(R){var p=yearP(R,WY),lab=WY?"Yr "+WY+" ("+p.yr+")":"Run rate";
     return '<div class="svgw">'+wfall(p,"Economics "+lab)+'</div><p class="cap">'+lab+': gross '+fmtB(p.gross)+', less '+fmtB(p.opex)+' opex and '+fmtB(p.share)+' to Bintaro, leaves '+fmtB(p.net)+' for Redwoods ('+pct(p.margin)+').</p>';},
-  ovGauge:function(R){var c=R.y1.cov,gap=R.y1.share-BENCH;return '<div class="svgw" style="max-width:340px;margin:0 auto">'+gauge(c,R.rows[9].cov)+'</div><p class="cap">'+(gap>=0?"A surplus of "+fmtB(gap)+" over":"Short by "+fmtB(-gap)+" of")+' the Rp 6,75 B land benchmark at run rate. Year 1 of the ramp covers '+pct(R.rows[0].cov)+'.</p>';},
-  ovTen:function(R){return '<div class="list">'+li("Cumulative revenue",fmtB(R.cumRev))+li("Cumulative Redwoods net",fmtB(R.cumNet))+li("Cumulative to Bintaro",fmtB(R.cumShare))+li("Coverage in Yr 10",pct(R.rows[9].cov))+li("Valuation basis, 2,0× revenue",fmtB(R.val))+'</div><p class="cap">From opening in '+Y0+', with occupancy ramping '+M.occ1+'% → '+pct((M.occ1+100)/2)+' → 100%.</p>';},
+  ovGauge:function(R){return '<div class="svgw">'+barsLine(R,[[function(r){return r.share;},"Profit share",null,function(){return "var(--s4)";}]],null,"Profit share to Bintaro by year",{w:500,h:300,lab:function(r){return dec(r.share,1);}})+'</div><p class="cap">Bintaro receives '+fmtB(R.y1.share)+' a year at run rate and '+fmtB(R.cumShare,1)+' over ten years, '+M.share+'% of net operating income.</p>';},
+  ovTen:function(R){return '<div class="list">'+li("Cumulative revenue",fmtB(R.cumRev))+li("Cumulative Redwoods net",fmtB(R.cumNet))+li("Cumulative to Bintaro",fmtB(R.cumShare))+li("To Bintaro in Yr 10",fmtB(R.rows[9].share))+li("Valuation basis, 2,0× revenue",fmtB(R.val))+'</div><p class="cap">From opening in '+Y0+', with occupancy ramping '+M.occ1+'% → '+pct((M.occ1+100)/2)+' → 100%.</p>';},
   ovImpact:function(R){var ex=pdExtra(),c=ex*M.rate/1000,with_=compute(Object.assign({},M,{pd:1})),wo=compute(Object.assign({},M,{pd:0}));
     return '<div class="grid g3">'+
     card("Predesign adds area","",'<div class="kpi"><div class="v tn">+'+fmtM2(ex)+'</div><div class="d">Design Center '+fmtM2(PD.dc[M.brief].total)+' and Black Box '+fmtM2(PD.bb.total)+' against 4.000 m² in the zone plan</div></div>')+
     card("At the model’s build rate","",'<div class="kpi"><div class="v tn">+'+fmtB(c)+'</div><div class="d">'+fmtM2(ex)+' × Rp '+dec(M.rate,1)+' Jt/m², indicative only</div></div>')+
     card("Payback with the predesign","",'<div class="kpi"><div class="v tn">'+payTxt(with_)+'</div><div class="d">'+(M.pd?"Included in the model now":"Without it: "+payTxt(wo)+" · switch it on in Live model")+'</div></div>')+'</div>';},
   mdKpis:function(R){var y=R.y1;return '<div class="grid g3">'+
-    kpi("Gross revenue · run rate",y.gross,"b2",fmtM2(R.dev)+" built, "+M.off+"% office")+
+    kpi("Gross revenue · run rate",y.gross,"b2",fmtM2(R.dev)+" let, "+fmtM2(R.offA)+" of it office")+
     kpi("Redwoods net · run rate",y.net,"b2",pct(y.margin)+" margin")+
-    kpi("To Bintaro",y.share,"b2",pct(y.cov)+" of the Rp 6,75 B benchmark",y.cov>=100?"":"")+
-    kpi("Payback",payTxt(R),null,"Build "+fmtB(R.build)+" incl. predesign area","hl")+
+    kpi("To Bintaro",y.share,"b2",M.share+"% of net operating income","")+
+    kpi("Payback",payTxt(R),null,"Build "+fmtB(R.build)+" · "+fmtM2(R.buildArea),"hl")+
     kpi("10-year Redwoods net",R.cumNet,"b2","After opex and profit share")+
     kpi("Members needed",R.members,"n","For "+fmtB(M.memb,1)+" a year, equal tier mix")+'</div>';},
   mdWater:function(R){return '<div class="svgw">'+wfall(R.y1,"Run-rate economics")+'</div>';},
@@ -1037,7 +1073,7 @@ var LIVE={
   pjChart:function(R){return '<div class="svgw">'+projChart(R,PY)+'</div>'+stkLegend()+'<p class="cap">Tap a year to see its economics below.</p>';},
   pjYear:function(R){var r=R.rows[PY-1];return '<div class="svgw">'+wfall(r,"Year "+PY)+'</div><div class="mini2">'+
     '<div class="b"><div class="eyebrow">Occupancy</div><div class="v">'+pct(r.occ)+'</div><div class="d">'+(PY<=2?"Ramp year":"Stabilised")+'</div></div>'+
-    '<div class="b'+(r.cov>=100?" hl":"")+'"><div class="eyebrow">Benchmark coverage</div><div class="v">'+pct(r.cov)+'</div><div class="d">'+fmtB(r.share)+' for the land</div></div>'+
+    (noBench(r.dm)?'<div class="b"><div class="eyebrow">'+(r.dm?"Topline share to Jaya":"Profit share to Bintaro")+'</div><div class="v">'+fmtB(r.share)+'</div><div class="d">'+(r.dm?M.jTop+'% of gross revenue':M.share+'% of net operating income')+'</div></div>':'<div class="b'+(r.cov>=100?" hl":"")+'"><div class="eyebrow">Benchmark coverage</div><div class="v">'+pct(r.cov)+'</div><div class="d">'+fmtB(r.share)+' for the land</div></div>')+
     '<div class="b"><div class="eyebrow">Net margin</div><div class="v">'+pct(r.margin)+'</div><div class="d">Opex '+fmtB(r.opex)+'</div></div>'+
     '<div class="b"><div class="eyebrow">Cumulative net</div><div class="v">'+fmtB(r.cum,1)+'</div><div class="d">'+(r.cum>=R.build?"Build cost recovered":"vs "+fmtB(R.build,1)+" build")+'</div></div></div>';},
   pjPay:function(R){return '<div class="svgw">'+payChart(R)+'</div>';},
@@ -1045,7 +1081,7 @@ var LIVE={
     var lines=[["Office rent","offRent"],["Retail rent","retRent"],["Service charge","sc"],["Membership","memb"],["Creative streams","crea"],["Gross revenue","gross",1],["Opex","opex"],["Net before share","netPre"],["Share to Bintaro","share"],["Redwoods net","net",1]];
     var h='<div class="tbw"><table class="tb dense"><thead><tr><th>Rp B</th>'+R.rows.map(function(r){return '<th class="n'+(r.t===PY?" hlc":"")+'">Yr '+r.t+'</th>';}).join("")+'<th class="n">Total</th></tr></thead><tbody>';
     lines.forEach(function(l){var tot=0;h+='<tr><td>'+(l[2]?"<b>"+l[0]+"</b>":l[0])+'</td>'+R.rows.map(function(r){tot+=r[l[1]];return '<td class="n'+(r.t===PY?" hlc":"")+'">'+(l[2]?"<b>"+dec(r[l[1]],2)+"</b>":dec(r[l[1]],2))+'</td>';}).join("")+'<td class="n"><b>'+dec(tot,2)+'</b></td></tr>';});
-    h+='<tr><td>Coverage</td>'+R.rows.map(function(r){return '<td class="n'+(r.t===PY?" hlc":"")+'" style="color:'+(r.cov>=100?"var(--good)":"var(--warn)")+'">'+pct(r.cov)+'</td>';}).join("")+'<td></td></tr>';
+    if(!noBench(R.dm))h+='<tr><td>Coverage</td>'+R.rows.map(function(r){return '<td class="n'+(r.t===PY?" hlc":"")+'" style="color:'+(r.cov>=100?"var(--good)":"var(--warn)")+'">'+pct(r.cov)+'</td>';}).join("")+'<td></td></tr>';
     h+='<tr><td>Occupancy</td>'+R.rows.map(function(r){return '<td class="n'+(r.t===PY?" hlc":"")+'">'+pct(r.occ)+'</td>';}).join("")+'<td></td></tr>';
     return h+'</tbody></table></div>';},
   pjCap:function(R){var y10=R.rows[9].net;return '<div class="tbw"><table class="tb"><thead><tr><th>Owner</th><th class="n">Stake</th><th class="n">Value at 2,0×</th><th class="n">Yr 10 net a year</th></tr></thead><tbody>'+
@@ -1077,45 +1113,33 @@ function wireLive(root){
 
 /* ---------- Zone detail (site plan) ---------- */
 function zoneDetail(R){
-  var y=R.y1,dc=PD.dc[M.brief],Z={
-    dc:{t:"Design Center",c:"s2",chips:["3 floors","Final v3 · "+fmtM2(dc.total),"BDD creative core"],
-      facts:dc.floors.map(function(f){var tot=0;f.items.forEach(function(i){tot+=i[1];});return [f.f,f.items.map(function(i){return i[0];}).join(", ")+" · "+fmtM2(tot)];}),
+  var y=R.y1,b=BZ[ZSEL]||BZ.dc,k=M.crea/5.5,rS=function(z){return R.retA?bLet(BZ[z])/R.retA:0;};
+  var base=[["Floor area, site plan",fmtM2(b.gfa)],["Footprint",fmtM2(b.fp)+" · "+b.fl]];
+  var Z={
+    bb:{c:"s3",facts:base.concat([["Predesign Black Box",fmtM2(PD.bb.total)+", 186–312 seats"]]),
+      ester:["Theater box","Mini event hall"],rev:[["Function hall & events",2.5*k]],note:"The site plan gives 1.580 m², 115 m² less than the predesign’s 1.695 m² Black Box."},
+    sl:{c:"s5",facts:base.concat([["Office rent",fmtRb(M.rentO)+" per m² a month"],["Occupancy, run rate",M.occO+"%"]]),
+      ester:["Office rental","Meeting rooms"],rev:[["Office rent",y.offRent],["Office service charge",y.offSC]],note:"The tallest building and the biggest earner. The model lets all of it at the office rent."},
+    dc:{c:"s2",facts:base.concat([["Upper floors","About 1.010 m² each, confirmed 14 Dec"],["Predesign Design Center",fmtM2(PD.dc[M.brief].total)]]),
       ester:["Gallery & curated market","Design bookstore","Coworking & library","RWD & BDD office","Production & workshop area"],
-      rev:[["Material Library",1.2*M.crea/5.5],["Redwoods Card membership",M.memb]],note:"2.200 m² of the latest brief is office for BDD and Redwoods."},
-    bb:{t:"Black Box Theater",c:"s3",chips:["2 floors","Final v3 · 1.695 m²","186–312 seats"],
-      facts:PD.bb.items.map(function(i){return [i[0]+" · "+i[2],fmtM2(i[1])];}),
-      ester:["Theater box","Mini event hall"],rev:[["Function hall & events",2.5*M.crea/5.5]],note:"Mini cinema upstairs: 15 × 18 m, 180 seats."},
-    sl:{t:"Rent office / retail, west slab",c:"s5",chips:["Office block · 3.000 m², 3F","Revenue anchor"],
-      facts:[["Office area in the model",fmtM2(R.offA)],["Office rent",fmtRb(M.rentO)+" per m² a month"],["Occupancy, run rate",M.occO+"%"]],
-      ester:["Office rental","Meeting rooms"],rev:[["Office rent",y.offRent],["Office service charge",y.offSC]],note:"The slab sits between the Black Box and the Design Center on the key-flow axis."},
-    sf:{t:"Photo studio",c:"s4",chips:["Shown on the predesign section","Not sized yet"],
-      facts:[["In Ester’s list","100–200 m², fashion, product and content"],["Neighbours","Rent office slab and Design Center"]],
-      ester:["Photo studio","Video & podcast studio","Broadcast & podcast studio"],rev:[["Co-working and studio rental","in creative streams"]],note:"Studio income isn’t a separate line in the model."},
-    sc:{t:"Sport center",c:"s1",chips:["Basketball court + function hall","Open, not sized"],
-      facts:[["Function hall","Rp 50 Jt a day, 2–3 days a week"],["Capacity","500–1.000 spectators"]],
-      ester:["Function hall (multi-sport)","Dome hall"],rev:[["Function hall & events",2.5*M.crea/5.5]],note:"The function hall is the largest creative stream."},
-    rt:{t:"Rent office / retail, east",c:"s4",chips:["F&B market · 2.000 m², 3F","Area 3 retail"],
-      facts:[["Retail area in the model",fmtM2(R.retA)],["Retail rent",fmtRb(M.rentR)+" per m² a month"],["Occupancy, run rate",M.occR+"%"]],
-      ester:["Curated design market","Restaurants & coffee shops","Food market"],rev:[["Retail rent",y.retRent],["Retail service charge",y.retSC]],note:"Weekend market of 33–50 stalls spills into the inner park."},
-    pk:{t:"Parking & main entry",c:"s0",chips:["1.531 m²","St. Pd Ranji, south end"],
-      facts:[["Access","Vehicle, service and pedestrian from the main road"],["Drop-off","In front of the Design Center"]],
-      ester:["Parking area"],rev:[],note:"Parking income isn’t modelled."}
-  }[ZSEL];
-  var col=Z.c==="s0"?"var(--ink-3)":"var(--"+Z.c+")";
-  return '<div class="det"><div class="eyebrow" style="color:'+col+'">Selected building</div><h4 style="margin-top:4px">'+Z.t+'</h4>'+
-    '<div class="chips">'+Z.chips.map(function(c,i){return '<span class="chip'+(i===1?" g":"")+'">'+esc(c)+'</span>';}).join("")+'</div>'+
-    '<div class="sec"><div class="eyebrow">Predesign and model</div><div class="list">'+Z.facts.map(function(f){return li(esc(f[0]),esc(f[1]));}).join("")+'</div></div>'+
+      rev:[["Material Library",1.2*k],["Redwoods Card membership",M.memb]],note:"You confirmed 3.360 m² on 14 Dec: the floors above the 1.340 m² ground floor are smaller, not three full floors."},
+    sc:{c:"s1",facts:base.concat([["2 floors × footprint",fmtM2(2*b.fp)],["Rent in the model","Retail rate, "+fmtRb(M.rentR)+" per m² a month"]]),
+      ester:["Wellness","Sport and community"],rev:[["Rent and service charge",(y.retRent+y.retSC)*rS("sc")]],note:"The model uses 1.835 m², as written on the 14 Dec plan."},
+    rt:{c:"s4",facts:base.concat([["Retail, "+b.rf+" floors",fmtM2(bLet(b))+" let"],["Parking, "+(b.nf-b.rf)+" floors",fmtM2(b.pk||0)+", no rent"],["Rent in the model","Retail rate, "+fmtRb(M.rentR)+" per m² a month"],["Occupancy, run rate",M.occR+"%"]]),
+      ester:["Restaurants & coffee shops","Curated design market","Food market"],rev:[["Rent and service charge",(y.retRent+y.retSC)*rS("rt")]],note:"Retail with parking, set on 14 Dec. The split of 2 retail floors and 3 parking floors is assumed, and parking earns no rent in the model."}
+  }[b.z];
+  var col="var(--"+Z.c+")";
+  return '<div class="det"><div class="eyebrow" style="color:'+col+'">Selected building · '+b.no+' on the plan</div><h4 style="margin-top:4px">'+esc(b.n)+'</h4>'+
+    '<div class="chips">'+[b.fl,fmtM2(b.gfa)+" floor area",fmtM2(b.fp)+" footprint"].map(function(c,i){return '<span class="chip'+(i===1?" g":"")+'">'+esc(c)+'</span>';}).join("")+'</div>'+
+    '<div class="sec"><div class="eyebrow">Site plan and model</div><div class="list">'+Z.facts.map(function(f){return li(esc(f[0]),esc(f[1]));}).join("")+'</div></div>'+
     '<div class="sec"><div class="eyebrow">Ester’s spaces here</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+Z.ester.map(function(e){return '<span class="chip">'+esc(e)+'</span>';}).join("")+'</div></div>'+
-    (Z.rev.length?'<div class="sec"><div class="eyebrow">Revenue it carries, run rate</div><div class="list">'+Z.rev.map(function(r){return li(esc(r[0]),typeof r[1]==="number"?fmtB(r[1]):esc(r[1]));}).join("")+'</div></div>':"")+
+    '<div class="sec"><div class="eyebrow">Revenue it carries, run rate</div><div class="list">'+Z.rev.map(function(r){return li(esc(r[0]),fmtB(r[1]));}).join("")+'</div></div>'+
     '<p class="cap">'+Z.note+'</p>'+
-    (ZIMG[ZSEL]?'<div class="sec"><div class="eyebrow">In the predesign drawings</div>'+thumbs(ZIMG[ZSEL],"strip")+'</div>':"")+'</div>';
+    (ZIMG[b.z]?'<div class="sec"><div class="eyebrow">In the predesign drawings</div>'+thumbs(ZIMG[b.z],"strip")+'</div>':"")+'</div>';
 }
 
 /* ---------- Controls ---------- */
 var CTL=[
-  {g:"Land and mix"},
-  {k:"dev",l:"Land developed",min:50,max:95,step:5,f:function(v){return v+"% · "+fmtM2(LAND*v/100);}},
-  {k:"off",l:"Office share of built area",min:30,max:80,step:5,f:function(v){return v+"% office";}},
   {g:"Rent and service charge, per m² a month"},
   {k:"rentO",l:"Office rent",min:90,max:250,step:5,f:fmtRb},
   {k:"rentR",l:"Retail rent",min:90,max:250,step:5,f:fmtRb},
@@ -1140,7 +1164,7 @@ function controls(){
   return CTL.map(function(c){if(c.g)return '<div class="ctlg">'+c.g+'</div>';
     return '<div class="ctl"><label for="c-'+c.k+'">'+c.l+'</label><output id="o-'+c.k+'" class="'+(M[c.k]!==DEF[c.k]?"chg":"")+'">'+c.f(M[c.k])+'</output>'+
       '<input type="range" id="c-'+c.k+'" data-k="'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+M[c.k]+'"></div>';}).join("")+
-    '<p class="cap">Build cost counts the final v3 predesign: '+fmtM2(compute(M).buildArea)+' built, Design Center and Black Box included.</p>';
+    '<p class="cap">Floor area comes from the 14 Dec site plan, not a slider: '+fmtM2(bSum("gfa","off"))+' let as office (building 2), '+fmtM2(bSum("gfa","ret"))+' at the retail rent (building 4 and the retail floors of building 5) and '+fmtM2(bSum("gfa","bdd"))+' in the BDD Center and Black Box. The '+fmtM2(BZ.rt.pk)+' of parking in building 5 earns no rent. Build cost counts all '+fmtM2(SP.gfa)+'.</p>';
 }
 function wireControls(root){
   root.querySelectorAll('input[type=range]').forEach(function(inp){inp.addEventListener("input",function(){
@@ -1205,7 +1229,7 @@ var GAL=[
 var GBY={};GAL.forEach(function(g){GBY[g[0]]=g;});
 var GGRP=[["all","All"],["concept","Concept"],["program","Massing & program"],["plans","Plans & access"],["sections","Sections & elevations"],["views","Perspectives"],["theater","Theater studies"],["render","Render previews"],["precedent","Precedent"]];
 var GF="all";
-var ZIMG={dc:["09","17","21","27"],bb:["10","16","42","15"],sl:["22","29","34","30"],sf:["17","15"],sc:["03","12"],rt:["03","18"],pk:["13","14"]};
+var ZIMG={dc:["09","17","21","27"],bb:["10","16","42","15"]};
 function thumbs(ids,cls){var set=ids.join(",");
   return '<div class="'+(cls||"gal")+'">'+ids.map(function(id){var g=GBY[id];
     return '<button class="th" data-img="'+id+'" data-set="'+set+'" aria-label="Open full size: '+esc(g[2])+'"><img src="img/t'+id+'.jpg" alt="'+esc(g[2])+'" loading="lazy" width="560" height="396"><span>'+esc(g[2])+'<br><em>'+(isNaN(+id)?"Render preview, mood only":"Predesign p. "+(+id))+'</em></span></button>';}).join("")+'</div>';}
@@ -1229,40 +1253,35 @@ if(document.addEventListener){
 
 /* ---------- 3D massing ---------- */
 var M3S={size:"pd",view:"persp",labels:true},M3=null;
-var S3=0.3677,OX=505,OY=215;
+var S3=SPX.px,OX=508.5,OY=418.5; /* v3.7: 14 Dec site plan pixels to metres */
 function P3(x,y){return [(x-OX)*S3,(y-OY)*S3];}
-var L3={dc:"Design Center",bb:"Black Box Theater",sl:"Office slab",sf:"Photo studio",sc:"Sport center",rt:"Retail, east",pk:"Parking"};
+var L3={bb:"Teater Blackbox",sl:"Commercial building",dc:"BDD Center",sc:"Wellness building",rt:"Retail & parking building"};
 /* box: [dx m, dz m, width x m, depth z m, base m, height m, glass?, floors to mark] */
-var B3={
-  bb:{c:[380,204],pd:{b:[[0,0,22,58,0,7],[0,-12,22,26,7,7],[0,16,18,19,7,4.5]],gfa:1618},v2:{b:[[0,0,20,50,0,10]],gfa:1000}},
-  dc:{c:[545,203],pd:{b:[[-4,0,62,16.4,0,4.2,1],[0,0,70,16,4.5,8,0,2]],cols:[[29.5,-6.8],[29.5,6.8],[33.5,-6.8],[33.5,6.8]],gfa:3257},v2:{b:[[0,0,62,16,0,12,0,3]],gfa:2976}},
-  sl:{c:[426,206],all:{b:[[0,0,9,48,0,25.2,0,7]],gfa:3024}},
-  sf:{c:[463,159],all:{b:[[0,0,12,12,0,7]],gfa:144}},
-  sc:{c:[692,223],all:{b:[[0,0,34,28,0,10]],gfa:952}},
-  rt:{c:[815,230],all:{b:[[0,0,34,20,0,12,0,3]],gfa:2040}}
+var B3={ /* footprints sized to the site plan; about 4 m a floor */
+  bb:{c:[170.5,439.05],all:{b:[[0,0,20.2,62.4,0,8],[0,-23.3,20.2,15.8,8,5]],gfa:1580}},
+  sl:{c:[265,434.05],all:{b:[[0,0,14.9,70.45,0,24,0,6]],gfa:6300}},
+  dc:{c:[423.8,480.8],all:{b:[[0,0,59.8,22.4,0,4.5,1],[-7.35,0,45.1,22.4,4.5,8,0,2]],gfa:3360}},
+  sc:{c:[603,503.25],all:{b:[[0,0,22.8,36.6,0,8,0,2]],gfa:1835}},
+  rt:{c:[738.8,491.8],all:{b:[[0,0,28,15,0,20,0,5]],gfa:2100}}
 };
 function b3(z){var d=B3[z];return d.all||d[M3S.size];}
 function cub3(a,b,c,d,n){var o=[];for(var i=1;i<=n;i++){var t=i/n,u=1-t;o.push([u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]]);}return o;}
-var SITE3=[[70,150],[200,132],[330,120],[470,128],[560,150],[700,172],[860,196],[940,214],[930,262],[700,270],[420,284],[330,290],[250,306]].concat(cub3([250,306],[190,318],[130,300],[82,278],10));
-var PK3=[[76,156],[196,140],[206,286]].concat(cub3([206,286],[160,300],[120,290],[86,274],8));
-var ROAD3=[[60,300]].concat(cub3([60,300],[120,330],[190,350],[250,330],14),cub3([250,330],[300,312],[330,300],[400,304],10),[[540,298],[680,292],[820,286],[960,280]]);
-var TREE3=[[232,176],[262,214],[236,250],[296,236],[314,168],[282,272],[330,262],[500,252],[540,262],[590,252],[630,262],[598,170],[630,178],[880,222],[906,240],[760,192],[868,250],[224,212]];
+var SITE3=SPX.site,ROAD3=SPX.road,TREE3=SPX.trees;
 function polyArea(pts){var a=0;for(var i=0;i<pts.length;i++){var p=pts[i],q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1];}return Math.abs(a)/2*S3*S3;}
 
 /* ---------- Site areas (3D tabs) ---------- */
 var SEL3=null,A3K="all";
 var A3=[
-  {k:"all",t:"Whole site",c:"var(--accent)",d:"Five areas along one key-flow axis, from the main entry in the west to the F&B market in the east.",z:null},
-  {k:"arr",t:"Arrival & parking",c:"var(--ink-3)",d:"Main entry, drop-off and surface parking off the main road at the west end.",z:["pk"]},
-  {k:"perf",t:"Black Box",c:"var(--s3)",d:"The performing place: theater, mini cinema upstairs and the plaza in front.",z:["bb"]},
-  {k:"work",t:"Office slab",c:"var(--ink-2)",d:"The office block, the revenue anchor, as a tall slab beside the Design Center.",z:["sl"]},
-  {k:"dc",t:"Design Center & studio",c:"var(--s2)",d:"BDD’s creative core: raised offices over a glass ground floor, with the photo studio.",z:["dc","sf"]},
-  {k:"east",t:"Sport & F&B",c:"var(--s4)",d:"The east end: function hall and court, then the F&B market.",z:["sc","rt"]}
+  {k:"all",t:"Whole site",c:"var(--accent)",d:"Five buildings on the 12.000 m² site, from the Teater Blackbox in the west to the retail and parking building in the east.",z:null},
+  {k:"perf",t:"Teater Blackbox",c:"var(--s3)",d:"Building 1: the performing place, a theater on a 1.260 m² footprint with a smaller upper floor.",z:["bb"]},
+  {k:"work",t:"Commercial building",c:"var(--ink-2)",d:"Building 2: the tallest block, 5 floors and a rooftop, let as office in the model.",z:["sl"]},
+  {k:"dc",t:"BDD Center",c:"var(--s2)",d:"Building 3: BDD’s creative core, a glass ground floor with two floors above.",z:["dc"]},
+  {k:"east",t:"Wellness & retail",c:"var(--s4)",d:"Buildings 4 and 5 at the east end: wellness, and retail with parking floors above.",z:["sc","rt"]}
 ];
 var A3BY={};A3.forEach(function(a){A3BY[a.k]=a;});
 function a3Of(z){for(var i=1;i<A3.length;i++)if(A3[i].z.indexOf(z)>=0)return A3[i].k;return "all";}
-function a3Num(z){var v2=M3S.size==="v2";return {dc:v2?3000:PD.dc[M.brief].total,bb:v2?1000:PD.bb.total,sl:3000,rt:2000,pk:1531}[z]||0;}
-function a3Rev(z,R){var y=R.y1,k=M.crea/5.5;return {dc:1.2*k+y.memb,sl:y.offRent+y.offSC,sc:2.5*k,rt:y.retRent+y.retSC}[z]||0;}
+function a3Num(z){return BZ[z]?BZ[z].gfa:0;}
+function a3Rev(z,R){var y=R.y1,k=M.crea/5.5,rr=function(q){return R.retA?(y.retRent+y.retSC)*bLet(BZ[q])/R.retA:0;};return {bb:2.5*k,dc:1.2*k+y.memb,sl:y.offRent+y.offSC,sc:rr("sc"),rt:rr("rt")}[z]||0;}
 function a3Txt(z,R){return {bb:"In events",sf:"In creative",pk:"Not modelled"}[z]||fmtB(a3Rev(z,R),1);}
 function a3Tabs(id,cur){return '<div class="a3t" id="'+id+'" role="tablist" aria-label="Site areas">'+A3.map(function(a){var on=a.k===cur;
   return '<button role="tab" data-a="'+a.k+'" aria-selected="'+(on?"true":"false")+'" tabindex="'+(on?"0":"-1")+'"><i style="background:'+a.c+'"></i>'+esc(a.t)+'</button>';}).join("")+'</div>';}
@@ -1280,7 +1299,7 @@ function areaPanel(k,R,sel){var a=A3BY[k]||A3[0],g=R.y1.gross,rows,area=0,rev=0,
     site=g-rev;
     rows+='<div class="apr st2"><i style="background:var(--line-strong)"></i><span><b>Site-wide</b><small>Sponsorship and weekend market</small></span><span class="apv"><b>'+fmtB(site,1)+'</b><small>no one building</small></span></div>';
     return '<div class="ap"><div class="aph"><i style="background:'+a.c+'"></i><div><div class="ey">Area breakdown</div><div class="apn">'+esc(a.t)+'</div></div></div><p class="apd">'+esc(a.d)+'</p>'+
-      '<div class="apk">'+apSt(fmtM2(15000),"Site")+apSt(fmtM2(area),"Built floor area, sized buildings")+apSt(fmtB(g,1),"Revenue a year at run rate")+'</div>'+
+      '<div class="apk">'+apSt(fmtM2(LAND),"Site")+apSt(fmtM2(area),"Floor area, five buildings")+apSt(fmtB(g,1),"Revenue a year at run rate")+'</div>'+
       a3Bar(parts)+'<div class="sub3">Tap an area to fly to it</div><div class="aprs">'+rows+'</div></div>';}
   n=a.z.length;
   rows=a.z.map(function(z){var b=DKB[z],c=b.cap()[0],num=a3Num(z);if(z!=="pk"){if(num)area+=num;else unsized++;}rev+=a3Rev(z,R);parts.push([L3[z],z==="pk"?0:num,b.c]);
@@ -1298,15 +1317,12 @@ function apSt(v,l){return '<div class="aps"><b>'+v+'</b><small>'+esc(l)+'</small
 function a3Rows(root,onArea,onZ){root.querySelectorAll(".apr[data-a]").forEach(function(b){b.addEventListener("click",function(){onArea(b.getAttribute("data-a"));});});
   root.querySelectorAll(".apr[data-z]").forEach(function(b){b.addEventListener("click",function(){onZ(b.getAttribute("data-z"));});});}
 function m3Rows(){
-  var dcPD=PD.dc[M.brief].total,pd=M3S.size==="pd";
-  var rows=[["dc",pd?fmtM2(dcPD)+" predesign":"3.000 m²"],["bb",pd?"1.695 m² predesign":"1.000 m²"],["sl","3.000 m² office block"],["sf","Not sized; 100–200 m² in Ester’s list"],
-    ["sc","Not sized; court and function hall"],["rt","2.000 m² F&B market"],["pk","1.531 m²"]];
-  var tot=0;
-  var tr=rows.map(function(r){var g=r[0]==="pk"?Math.round(polyArea(PK3)):b3(r[0]).gfa;if(r[0]!=="pk")tot+=g;
-    return '<tr class="zr'+(r[0]===ZSEL?" sel":"")+'" data-z="'+r[0]+'"><td><b>'+L3[r[0]]+'</b></td><td>'+r[1]+'</td><td class="n">'+fmtN(g)+'</td></tr>';}).join("");
-  return '<div class="tbw"><table class="tb"><thead><tr><th>Building</th><th>Source figure</th><th class="n">Massing m²</th></tr></thead><tbody>'+tr+
-    '<tr><td><b>Built floor area</b></td><td>Parking left out</td><td class="n"><b>'+fmtN(tot)+'</b></td></tr></tbody></table></div>'+
-    '<p class="cap">Massing m² is footprint × floors of the boxes drawn here, so it shows how close the model is to the source figure. Parking is the flat area on the plan.</p>';
+  var tot=0,mt=0;
+  var tr=BLD.map(function(b){var g=0;b3(b.z).b.forEach(function(bx){g+=bx[2]*bx[3]*Math.max(1,bx[7]||1);});g=Math.round(g/5)*5;tot+=b.gfa;mt+=g;
+    return '<tr class="zr'+(b.z===ZSEL?" sel":"")+'" data-z="'+b.z+'"><td><b>'+b.no+' · '+L3[b.z]+'</b></td><td>'+fmtM2(b.gfa)+' · '+esc(b.fl)+'</td><td class="n">'+fmtN(g)+'</td></tr>';}).join("");
+  return '<div class="tbw"><table class="tb"><thead><tr><th>Building</th><th>Site plan figure</th><th class="n">Massing m²</th></tr></thead><tbody>'+tr+
+    '<tr><td><b>Floor area</b></td><td>'+fmtM2(tot)+' on the plan</td><td class="n"><b>'+fmtN(mt)+'</b></td></tr></tbody></table></div>'+
+    '<p class="cap">Massing m² is footprint × floors of the boxes drawn here. The Wellness building is drawn as 2 floors of 835 m², so it shows less than the 1.835 m² on the plan. The model uses the plan’s figures.</p>';
 }
 function loadThree(cb){
   if(window.THREE)return cb(true);
@@ -1381,9 +1397,6 @@ function m3Make(host,onPick){
       pos.push(a[0]+nx,.03,a[1]+nz, a[0]-nx,.03,a[1]-nz, b[0]+nx,.03,b[1]+nz, b[0]+nx,.03,b[1]+nz, a[0]-nx,.03,a[1]-nz, b[0]-nx,.03,b[1]-nz);}
     var rg=new T.BufferGeometry();rg.setAttribute("position",new T.Float32BufferAttribute(pos,3));var nrm=[];for(var j=0;j<pos.length/3;j++)nrm.push(0,1,0);rg.setAttribute("normal",new T.Float32BufferAttribute(nrm,3));
     var road=new T.Mesh(rg,new T.MeshLambertMaterial({color:rc,side:T.DoubleSide}));road.receiveShadow=true;world.add(road);
-    var ring=new T.Mesh(new T.RingGeometry(17*S3,27*S3,48),new T.MeshLambertMaterial({color:rc,side:T.DoubleSide}));var rp=P3(232,352);ring.rotation.x=-Math.PI/2;ring.position.set(rp[0],.03,rp[1]);world.add(ring);
-    var a1=P3(110,186),a2=P3(900,236),kf=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(a1[0],.35,a1[1]),new T.Vector3(a2[0],.35,a2[1])]),new T.LineDashedMaterial({color:C("ink"),dashSize:4,gapSize:3}));
-    kf.computeLineDistances();world.add(kf);
     var tc=mix("s1","surface",.3),kc=mix("ink-3","bg",.3);
     TREE3.forEach(function(t,i){var p=P3(t[0],t[1]),s=.8+((i*37)%10)/25;
       var tr=new T.Mesh(new T.CylinderGeometry(.22,.3,3*s,6),new T.MeshLambertMaterial({color:kc}));tr.position.set(p[0],1.5*s,p[1]);tr.castShadow=true;world.add(tr);
@@ -1403,13 +1416,11 @@ function m3Make(host,onPick){
   }
   function build(){
     clear(bld);picks=[];labs.forEach(function(l){l.el.remove();});labs=[];
-    ["bb","dc","sl","sf","sc","rt"].forEach(function(z){parts[z]={m:[],e:[]};var c=B3[z].c,spec=b3(z),col=zcol(z),top=0,p=P3(c[0],c[1]);
+    ["bb","sl","dc","sc","rt"].forEach(function(z){parts[z]={m:[],e:[]};var c=B3[z].c,spec=b3(z),col=zcol(z),top=0,p=P3(c[0],c[1]);
       spec.b.forEach(function(bx){top=Math.max(top,addBox(z,c,bx,col));});
       (spec.cols||[]).forEach(function(q){var cm=new T.Mesh(new T.CylinderGeometry(.45,.45,4.5,10),new T.MeshLambertMaterial({color:mix("ink-2","surface",.2)}));cm.position.set(p[0]+q[0],2.25,p[1]+q[1]);cm.castShadow=true;bld.add(cm);});
       lab(L3[z]+" · "+CAPS[z],new T.Vector3(p[0],top+1.5,p[1]),z);});
-    parts.pk={m:[],e:[]};var pk=flat(PK3,zcol("pk"),.06,true);pk.userData.z="pk";bld.add(pk);picks.push(pk);parts.pk.m.push(pk);
-    var pp=P3(140,215);lab(L3.pk,new T.Vector3(pp[0],1,pp[1]),"pk");
-    var k1=P3(870,232),k2=P3(640,294);lab("Key flow",new T.Vector3(k1[0],.4,k1[1]),null,"st");lab("Main road",new T.Vector3(k2[0],.1,k2[1]),null,"st");
+    var k2=P3(530,660);lab("Main road",new T.Vector3(k2[0],.1,k2[1]),null,"st");
     select(SEL3||ZSEL,true);
   }
   function inSel(k){return Array.isArray(SEL3)?SEL3.indexOf(k)>=0:k===SEL3;}
@@ -1422,15 +1433,15 @@ function m3Make(host,onPick){
     if(!quiet)req();
   }
   function place(){var s=Math.sin(st.ph);cam.position.set(st.tx+st.r*s*Math.sin(st.th),st.ty+st.r*Math.cos(st.ph),st.tz+st.r*s*Math.cos(st.th));cam.lookAt(st.tx,st.ty,st.tz);}
-  var VIEWS={persp:function(){return {r:270,th:-0.5,ph:0.98,tx:0,ty:0,tz:4};},top:function(){return {r:390,th:0,ph:0.04,tx:0,ty:0,tz:12};},
-    street:function(){var p=P3(560,212);return {r:105,th:0.32,ph:1.47,tx:p[0],ty:7,tz:p[1]};}};
+  var VIEWS={persp:function(){return {r:250,th:-0.5,ph:0.98,tx:0,ty:0,tz:4};},top:function(){return {r:300,th:0,ph:0.04,tx:0,ty:0,tz:4};},
+    street:function(){var p=P3(430,560);return {r:105,th:0.32,ph:1.47,tx:p[0],ty:7,tz:p[1]};}};
   function go(to,d){var dth=to.th-st.th;dth=((dth+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;to.th=st.th+dth;
     tw={a:JSON.parse(JSON.stringify(st)),b:to,t0:performance.now(),d:d||650};req();}
   function view(v,anim){var to=VIEWS[v]();if(!anim){for(var k in to)st[k]=to[k];req();return;}go(to);}
   function focus(list,anim){if(!list||!list.length){view(M3S.view,anim!==false);return;}
     var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,h=2;
     function ext(x,z){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}
-    list.forEach(function(z){if(z==="pk"){PK3.forEach(function(q){var p=P3(q[0],q[1]);ext(p[0],p[1]);});return;}
+    list.forEach(function(z){if(!B3[z])return;
       var p=P3(B3[z].c[0],B3[z].c[1]);b3(z).b.forEach(function(bx){ext(p[0]+bx[0]-bx[2]/2,p[1]+bx[1]-bx[3]/2);ext(p[0]+bx[0]+bx[2]/2,p[1]+bx[1]+bx[3]/2);h=Math.max(h,bx[4]+bx[5]);});});
     var e=Math.max(x1-x0,z1-z0,h*1.6),v=M3S.view,asp=Math.max(.6,Math.min(1.6,(host.clientWidth||1)/(host.clientHeight||1)));
     var to={r:clamp(e*(v==="top"?1.5:1.75)/Math.min(1,asp)+38,70,340),th:v==="top"?0:(v==="street"?0.32:-0.5),ph:v==="top"?0.04:(v==="street"?1.3:0.92),tx:(x0+x1)/2,ty:v==="top"?0:h*0.35,tz:(z0+z1)/2};
@@ -1489,27 +1500,21 @@ function scSeg(id){return seg(id,[["bear","Bear"],["base","Base"],["bull","Bull"
 function dkHead(ey,h,l,extra){return '<div class="dh"><div><div class="ey">'+ey+'</div><h2>'+h+'</h2>'+(l?'<div class="ld">'+l+'</div>':"")+'</div>'+(extra||"")+'</div>';}
 function st(v,l,col){return '<div class="st"><div class="big"'+(col?' style="color:'+col+'"':"")+'>'+v+'</div><small>'+l+'</small></div>';}
 var DKB={
-  dc:{c:"var(--s2)",img:"21",a:function(){return fmtM2(PD.dc[M.brief].total);},fl:["3 floors","Offices raised over a glass ground floor"],
+  bb:{c:"var(--s3)",img:"10",a:function(){return fmtM2(BZ.bb.gfa);},fl:["2 floors","1.260 m² footprint"],
+    cap:function(){return [["312","seats, proscenium layout (predesign)"],["180","seats in the mini cinema (predesign)"],["4","stage layouts, 186 to 312 seats"]];},
+    rev:function(R){return [["Function hall and events",fmtB(2.5*M.crea/5.5)]];}},
+  sl:{c:"var(--ink-3)",img:"29",a:function(){return fmtM2(BZ.sl.gfa);},fl:["5 floors + rooftop","1.050 m² footprint"],
+    cap:function(){return [["≈ "+fmtN(BZ.sl.gfa/10),"desks at 10 m² a desk (assumed)"],[M.occO+"%","office occupancy at run rate"]];},
+    rev:function(R){return [["Office rent and service charge",fmtB(R.y1.offRent+R.y1.offSC)],["Covers","All "+fmtM2(R.offA)+" of office in the model"]];}},
+  dc:{c:"var(--s2)",img:"21",a:function(){return fmtM2(BZ.dc.gfa);},fl:["3 floors","1.340 m² footprint"],
     cap:function(){return [["≈ 200","people in the RWD & BDD office, Ester’s brief"],["500 m²","Material Library, ground floor"],["100–150","coworking and library guests"]];},
     rev:function(R){return [["Material Library",fmtB(1.2*M.crea/5.5)],["Redwoods Card membership",fmtB(M.memb)]];}},
-  bb:{c:"var(--s3)",img:"10",a:function(){return fmtM2(PD.bb.total);},fl:["2 floors","Mini cinema upstairs"],
-    cap:function(){return [["312","seats, proscenium layout"],["180","seats in the mini cinema"],["4","stage layouts, 186 to 312 seats"]];},
-    rev:function(R){return [["Shows and events","Inside the function hall and events line"]];}},
-  sl:{c:"var(--ink-3)",img:"29",a:function(){return "3.000 m²";},fl:["7 floors","In the massing, assumed"],
-    cap:function(){return [["≈ 300","desks at 10 m² a desk (assumed)"],[M.occO+"%","office occupancy at run rate"]];},
-    rev:function(R){return [["Office rent and service charge",fmtB(R.y1.offRent+R.y1.offSC)],["Covers","All "+fmtM2(R.offA)+" of office in the model"]];}},
-  sf:{c:"var(--ink-2)",img:"17",a:function(){return "100–200 m²";},fl:["1 floor","Size from Ester’s list"],
-    cap:function(){return [["1","studio for fashion, product and content"]];},
-    rev:function(R){return [["Studio hire","Inside the creative streams"]];}},
-  sc:{c:"var(--s1)",img:"03",a:function(){return "Not sized";},fl:["1 hall","About 10 m high, assumed"],
-    cap:function(){return [["500–1.000","spectators in the function hall"],["Rp 50 Jt","a day, hired 2–3 days a week"]];},
-    rev:function(R){return [["Function hall and events",fmtB(2.5*M.crea/5.5)]];}},
-  rt:{c:"var(--s4)",img:"18",a:function(){return "2.000 m²";},fl:["3 floors","F&B market"],
-    cap:function(){return [["8","restaurants and coffee shops"],["35","food market booths"],["33–50","weekend market stalls"]];},
-    rev:function(R){return [["Retail rent and service charge",fmtB(R.y1.retRent+R.y1.retSC)],["Covers","All "+fmtM2(R.retA)+" of retail in the model"]];}},
-  pk:{c:"var(--ink-3)",img:"13",a:function(){return "1.531 m²";},fl:["Surface","Parking at the main entry"],
-    cap:function(){return [["≈ 60","cars at 25 m² a bay (assumed)"]];},
-    rev:function(R){return [["Parking","Not modelled"]];}}
+  sc:{c:"var(--s1)",img:"03",a:function(){return fmtM2(BZ.sc.gfa);},fl:["2 floors","835 m² footprint"],
+    cap:function(){return [[fmtM2(BZ.sc.gfa),"let at the retail rent"],[M.occR+"%","occupancy at run rate"]];},
+    rev:function(R){return [["Rent and service charge",fmtB(a3Rev("sc",R))]];}},
+  rt:{c:"var(--s4)",img:"18",a:function(){return fmtM2(BZ.rt.gfa);},fl:["5 floors","420 m² footprint"],
+    cap:function(){return [[fmtM2(bLet(BZ.rt)),"retail, let at the retail rent"],[fmtM2(BZ.rt.pk),"parking, no rent in the model"],[M.occR+"%","retail occupancy at run rate"]];},
+    rev:function(R){return [["Rent and service charge",fmtB(a3Rev("rt",R))]];}}
 };
 function dkBld(z,R){var b=DKB[z];
   return '<div class="bh"><i style="background:'+b.c+'"></i><div><div class="ey" style="color:var(--ink-3)">Selected building</div><div class="bn">'+L3[z]+'</div></div></div>'+
@@ -1573,7 +1578,7 @@ function landBar(R){
   return s+'</svg>';
 }
 /* ---------- v3.6 deck: design showcase, land vs building, land-deal options, build & equity, revenue flow ---------- */
-var CAPS={dc:"≈ 200 people",bb:"312 seats",sl:"≈ 300 desks",sf:"1 studio",sc:"500–1.000 spectators",rt:"8 restaurants, 35 booths",pk:"≈ 60 cars"};
+var CAPS={bb:"2 floors",sl:"5 floors + rooftop",dc:"3 floors",sc:"2 floors",rt:"5 floors"};
 var DM={rent:{l:"Land rent",c:"var(--s4)",d:"A fixed rent per m² of land, whatever the year earns."},
   top:{l:"Topline share",c:"var(--s1)",d:"A share of gross revenue instead of rent, no fixed commitment."},
   eq:{l:"Equity",c:"var(--s2)",d:"Jaya funds part of the build for a stake, plus a topline share. No rent."}};
@@ -1607,11 +1612,11 @@ function deal(m,method){
 function fmtJtM(b){return "Rp "+dec(b*1000,0)+" Jt";} /* Rp B → Rp Jt */
 function yrTxt(p){return p?"Yr "+p.t:"After Yr 10";}
 function dealChart(D){
-  var W=760,H=300,L=52,Rr=14,T=16,B=38,mx=BENCH*1.15,mn=0;
+  var W=760,H=300,L=52,Rr=14,T=16,B=38,nb=D.lm!=="rent",mx=nb?0:BENCH*1.15,mn=0;
   D.rows.forEach(function(o){mx=Math.max(mx,o.land+Math.max(0,o.dj),o.dr);mn=Math.min(mn,o.dr,o.dj);});
   var st=niceStep(Math.max(mx-mn,1),5),top=Math.max(st,Math.ceil(mx/st)*st),bot=Math.min(0,Math.floor(mn/st)*st);
   var y=function(v){return T+(H-T-B)*(top-v)/(top-bot);},slot=(W-L-Rr)/10,bw=slot*.5;
-  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Paid to Jaya by year against the land benchmark, with Redwoods net">';
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Paid to Jaya by year, with Redwoods net">';
   for(var v=bot;v<=top+1e-9;v+=st)s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(Math.abs(v)<1e-9?"var(--axis)":"var(--grid)")+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" class="t-3">'+dec(v,st%1?1:0)+' B</text>';
   var pts=[];
   D.rows.forEach(function(o,i){var cx=L+slot*i+slot/2,x=cx-bw/2,a=y(o.land),b=y(0);
@@ -1621,14 +1626,14 @@ function dealChart(D){
     s+='<text x="'+cx+'" y="'+(H-B+15)+'" text-anchor="middle" font-size="11" class="t-2">Yr '+o.t+'</text><text x="'+cx+'" y="'+(H-B+29)+'" text-anchor="middle" font-size="10" class="t-3">'+o.yr+'</text>';
     pts.push([cx,y(o.dr)]);
     s+='<rect x="'+(L+slot*i)+'" y="'+T+'" width="'+slot+'" height="'+(H-B-T)+'" fill="transparent" data-tip="Yr '+o.t+' ('+o.yr+'): land '+fmtB(o.land)+(o.dj?' + profit share '+fmtB(o.dj):'')+' to Jaya · Rp '+dec(o.m2,0)+' rb per m² · Redwoods net '+fmtB(o.dr)+'"/>';});
-  var by=y(BENCH);s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+by+'" y2="'+by+'" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>';
+  if(!nb){var by=y(BENCH);s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+by+'" y2="'+by+'" stroke="var(--warn)" stroke-width="2" stroke-dasharray="6 4" pointer-events="none"/>';}
   s+='<polyline points="'+pts.map(function(p){return p[0]+","+p[1];}).join(" ")+'" fill="none" stroke="var(--ink)" stroke-width="2.2" pointer-events="none"/>';
   pts.forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.2" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="2" pointer-events="none"/>';});
   return s+'</svg>';}
 function optCards(m){return '<div class="opts">'+["rent","top","eq"].map(function(k){var D=deal(m,k),on=k===M.jM,o=D.rows[4];
   return '<button class="opt" data-m="'+k+'" aria-pressed="'+on+'" style="--c:'+DM[k].c+'"><div class="oh"><span class="on2">'+DM[k].l+'</span><span class="otag">'+(on?"Showing":"Tap to show")+'</span></div><div class="od">'+DM[k].d+'</div>'+
     '<div class="og"><div><b>'+fmtB(D.landT+D.divJ,1)+'</b><span>To Jaya, 10 yrs</span></div><div><b>'+fmtB(D.divR,1)+'</b><span>Redwoods net, 10 yrs</span></div>'+
-    '<div><b>'+(D.fixed?fmtJtM(D.fixed):"None")+'</b><span>Fixed a month</span></div><div><b>Rp '+dec(o.m2,0)+' rb</b><span>Per m² land, Yr 5</span></div></div></button>';}).join("")+'</div>';}
+    '<div><b>'+(D.fixed?fmtJtM(D.fixed):"None")+'</b><span>Fixed a month</span></div>'+(D.lm==="rent"?'<div><b>Rp '+dec(o.m2,0)+' rb</b><span>Per m² land, Yr 5</span></div>':'<div><b>'+fmtB(o.land,1)+'</b><span>Topline share, Yr 5</span></div>')+'</div></button>';}).join("")+'</div>';}
 var OCTL={jRentM:{l:"Land rent per m² a year",min:0,max:900,step:25,f:function(v){return "Rp "+fmtN(v)+" rb · "+fmtB(v*LAND/1e6)+" a year";}},
   jEsc:{l:"Rent escalation a year",min:0,max:10,step:.5,f:function(v){return dec(v,1)+"%";}},
   jTop:{l:"Share of gross revenue",min:5,max:40,step:1,f:function(v){return v+"% of topline";}},
@@ -1639,9 +1644,9 @@ function optCtl(){var m=M.jM,lm=m==="eq"?M.jEqLand:m,s="";
   if(m==="eq")s+=optSl("jFund")+optSl("jEq");
   s+=lm==="rent"?optSl("jRentM")+optSl("jEsc"):optSl("jTop");
   return s;}
-function optNote(D){var o=D.rows[4],need=D.lm==="top"&&M.jTop>0?BENCH/(M.jTop/100):null;
-  return '<div class="two">'+st("Rp "+dec(o.m2,0)+" rb","Jaya per m² of land, Yr 5 · benchmark Rp 450 rb")+st(D.cv?"Yr "+D.cv.t+" ("+D.cv.yr+")":"Not in 10 yrs","Land payment first covers the benchmark")+'</div>'+
-    '<p class="cap2">'+(D.lm==="rent"?"Rent is due whatever the year earns: "+fmtJtM(D.fixed)+" a month from opening.":"No fixed commitment: the payment follows revenue. Gross revenue of "+fmtB(need,1)+" a year covers the Rp 6,75 B benchmark.")+
+function optNote(D){var o=D.rows[4],rent=D.lm==="rent";
+  return '<div class="two">'+(rent?st("Rp "+dec(o.m2,0)+" rb","Jaya per m² of land, Yr 5 · rent set at Rp "+fmtN(M.jRentM)+" rb")+st(fmtB(D.fixed*12,2),"Land rent a year at opening"):st(fmtB(o.land,2),"Topline share to Jaya, Yr 5")+st(fmtB(D.landT,1),"Topline share to Jaya, 10 years"))+'</div>'+
+    '<p class="cap2">'+(rent?"Rent is due whatever the year earns: "+fmtJtM(D.fixed)+" a month from opening.":"No fixed commitment and no land rent: the payment follows revenue.")+
     (D.method==="eq"?" Jaya’s investment pays back from its profit share in "+yrTxt(D.pj)+".":"")+'</p>';}
 function optWire(el,redraw){
   el.querySelectorAll('input[id^="o-"]').forEach(function(inp){inp.addEventListener("input",function(){var k=inp.getAttribute("data-k");M[k]=+inp.value;if(k==="jRentM")M.jRent=M.jRentM*LAND/1e6;
@@ -1652,12 +1657,12 @@ function dmSeg(){return seg("dmSeg",[["rent","Land rent"],["top","Topline share"
 /* Land against building floor area, drawn to scale as two squares */
 function landSquares(R){
   var W=560,H=330,k=250/Math.sqrt(LAND),a=Math.sqrt(LAND)*k,b=Math.sqrt(R.buildArea)*k,x1=10,x2=300,by=H-46;
-  var open=LAND-R.dev,s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Land area against building floor area, to scale">';
+  var open=SP.open,s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Land area against building floor area, to scale">';
   var oh=a*open/LAND;
   s+='<rect x="'+x1+'" y="'+(by-a)+'" width="'+a+'" height="'+oh+'" fill="var(--accent-soft)" stroke="var(--accent)"/><rect x="'+x1+'" y="'+(by-a+oh)+'" width="'+a+'" height="'+(a-oh)+'" fill="var(--surface)" stroke="var(--line-strong)"/>';
   s+='<text x="'+(x1+10)+'" y="'+(by-a+oh/2+4)+'" font-size="12" font-weight="700" class="t-ink">Open space · '+fmtM2(open)+'</text>';
-  s+='<text x="'+(x1+10)+'" y="'+(by-a+oh+22)+'" font-size="12" font-weight="700" class="t-ink">Developed · '+fmtM2(R.dev)+'</text><text x="'+(x1+10)+'" y="'+(by-a+oh+38)+'" font-size="11" class="t-3">'+M.dev+'% of the land carries buildings</text>';
-  var parts=[["Office",R.offA,"var(--s2)"],["Retail & F&B",R.retA,"var(--s4)"],["BDD Center additions",R.buildArea-R.dev,"var(--s3)"]],yy=by-b;
+  s+='<text x="'+(x1+10)+'" y="'+(by-a+oh+22)+'" font-size="12" font-weight="700" class="t-ink">Footprint · '+fmtM2(SP.fp)+'</text><text x="'+(x1+10)+'" y="'+(by-a+oh+38)+'" font-size="11" class="t-3">'+pct(SP.cov)+' of the land carries buildings</text>';
+  var parts=[["Office",R.offA,"var(--s2)"],["Retail & wellness",R.retA,"var(--s4)"],["BDD Center & Black Box",R.buildArea-R.dev,"var(--s3)"]],yy=by-b;
   parts.forEach(function(p){var h=b*p[1]/R.buildArea;s+='<rect x="'+x2+'" y="'+yy+'" width="'+b+'" height="'+h+'" fill="'+p[2]+'" opacity=".9" data-tip="'+p[0]+': '+fmtM2(p[1])+'"/>';
     if(h>26)s+='<text x="'+(x2+10)+'" y="'+(yy+h/2+4)+'" font-size="12" font-weight="700" fill="#fff">'+p[0]+' · '+fmtM2(p[1])+'</text>';yy+=h;});
   s+='<text x="'+x1+'" y="'+(by+20)+'" font-size="13" font-weight="700" class="t-ink">Land · '+fmtM2(LAND)+'</text><text x="'+x1+'" y="'+(by+36)+'" font-size="11" class="t-3">Earns nothing on its own</text>';
@@ -1713,7 +1718,7 @@ var DECK=[
  {t:"Cover",dark:1,r:function(){var R=compute(M);
    return '<div class="cov"><div class="cl"><img class="lg" src="img/logo.png" alt="Redwoods logo" width="72" height="72"><div class="ey">Bintaro · Redwoods Park × BDD Center</div><h1>Redwoods Park v3</h1>'+
      '<p>A design center and performing place at the heart of a working district: the design, the buildings, what they earn and how Jaya can share in it.</p>'+
-     '<div class="kr">'+st("15.000 m²","Site")+st(fmtM2(R.buildArea),"Building floor area")+st(fmtB(R.y1.gross,1),"Gross revenue, run rate")+st(fmtB(R.build,1),"Build cost")+'</div>'+
+     '<div class="kr">'+st(fmtM2(LAND),"Site")+st(fmtM2(R.buildArea),"Building floor area")+st(fmtB(R.y1.gross,1),"Gross revenue, run rate")+st(fmtB(R.build,1),"Build cost")+'</div>'+
      '<div class="dt">December 2026 · Predesign by hermawan dasmanto</div></div>'+
      '<div class="cr"><button class="th rot" data-img="23" data-set="'+covIds().join(",")+'" aria-label="Open full size: '+esc(GBY["23"][2])+'"><img class="on" src="img/p23.jpg" alt="'+esc(GBY["23"][2])+'"><img src="" alt=""><span class="rc"></span></button></div></div>';},
   a:function(el){var ids=covIds(),b=el.querySelector(".rot"),im=b.querySelectorAll("img"),cap=b.querySelector(".rc"),i=0,top=0;
@@ -1726,17 +1731,17 @@ var DECK=[
         b.setAttribute("data-img",ids[i]);b.setAttribute("aria-label","Open full size: "+g[2]);label();};
       pre.src="img/p"+ids[n]+".jpg";},3500);}},
  {t:"Design: masterplan",r:function(){
-   return dkHead("The design · 1 of 4","One key-flow axis ties the site together","Parking and arrival in the west, then the Black Box, the office slab, the Design Center and sport and F&B to the east. Tap a sheet to see it full size.")+showcase(["03","12","06"]);}},
+   return dkHead("The design · 1 of 4","One key-flow axis ties the site together","These sheets are from the predesign. The 14 Dec site plan keeps the idea with five buildings: the Teater Blackbox in the west, a commercial building, the BDD Center, then wellness and a retail and parking building to the east.")+showcase(["03","12","06"]);}},
  {t:"Design: Design Center",r:function(){
-   return dkHead("The design · 2 of 4","Design Center: offices raised over a glass ground floor","3.280 m² over 3 floors: the Material Library, gallery and bookstore at park level, the RWD and BDD offices above.")+showcase(["21","24","17"]);}},
+   return dkHead("The design · 2 of 4","Design Center: offices raised over a glass ground floor","3.360 m² over 3 floors on the site plan: the Material Library, gallery and bookstore at park level, the RWD and BDD offices above.")+showcase(["21","24","17"]);}},
  {t:"Design: Black Box",r:function(){
-   return dkHead("The design · 3 of 4","Black Box: a performing place for 186 to 312 seats","1.695 m² over 2 floors, four stage layouts, a 180-seat mini cinema upstairs and an outdoor plaza in front.")+showcase(["10","16","42"]);}},
+   return dkHead("The design · 3 of 4","Black Box: a performing place for 186 to 312 seats","1.580 m² over 2 floors on the site plan (1.695 m² in the predesign), four stage layouts, a 180-seat mini cinema upstairs and a plaza in front.")+showcase(["10","16","42"]);}},
  {t:"Design: on the ground",r:function(){
    return dkHead("The design · 4 of 4","On the ground: park, passages and glass pavilions","Views from the predesign, walking the site from the park to the drop-off.")+showcase(["23","27","32","29","31","36"]);}},
  {t:"Render preview",r:function(){
    return dkHead("Render preview","How it could feel: timber, glass and a working park","A moodboard of render previews for atmosphere and materials. They are not the architect’s final design. Pick a thumbnail to enlarge it; tap the large image for full size.")+slideshow(["r3","r2","r4","r5","r1","r6"]);},a:slideshowWire},
  {t:"Site in 3D",r:function(){var R=compute(M);
-   return dkHead("The site in 3D","Seven buildings, their size and what they hold","Pick an area to fly to it, or drag, zoom and tap a building for its floor area, capacity and revenue. Approximate massing, not the architect’s design.","")+
+   return dkHead("The site in 3D","Five buildings, their size and what they hold","Pick an area to fly to it, or drag, zoom and tap a building for its floor area, capacity and revenue. Approximate massing, not the architect’s design.","")+
      '<div class="row" style="grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)"><div class="pan" style="padding:0;overflow:hidden"><div class="m3" id="dk3"><div class="msg">Loading the 3D view…</div></div></div>'+
      '<div class="pan bp" id="dkB" role="tabpanel" aria-live="polite">'+areaPanel(A3K,R,ZSEL)+'</div></div>'+
      a3Tabs("dkAreas",A3K);},
@@ -1749,36 +1754,37 @@ var DECK=[
     loadThree(function(ok){if(!host.isConnected)return;if(!ok){host.innerHTML=M3FAIL;return;}
       SEL3=A3K==="all"?ZSEL:A3BY[A3K].z;
       try{M3=m3Make(host,pick);if(A3K!=="all")M3.focus(A3BY[A3K].z,false);}catch(e){M3=null;host.innerHTML=M3FAIL;}});}},
- {t:"Land vs building",r:function(){var R=compute(scM(DSC)),y=R.y1,bdd=PD.dc[M.brief].total+PD.bb.total;
-   var rows=[["Office · "+fmtM2(R.offA),(y.offRent+y.offSC)/R.offA*1000,"var(--s2)"],["Retail & F&B · "+fmtM2(R.retA),(y.retRent+y.retSC)/R.retA*1000,"var(--s4)"],["BDD Center · "+fmtM2(bdd),(y.memb+y.crea)/bdd*1000,"var(--s1)"],
-     ["All building floor area",y.gross/R.buildArea*1000,"var(--ink-2)"],["Per m² of land",y.gross/LAND*1000,"var(--ink-3)"],["Land rent benchmark",BENCH/LAND*1000,"var(--warn)"]];
+ {t:"Land vs building",r:function(){var R=compute(scM(DSC)),y=R.y1,bdd=BZ.dc.gfa+BZ.bb.gfa;
+   var rows=[["Office · "+fmtM2(R.offA),(y.offRent+y.offSC)/R.offA*1000,"var(--s2)"],["Retail & wellness · "+fmtM2(R.retA),(y.retRent+y.retSC)/R.retA*1000,"var(--s4)"],["BDD Center · "+fmtM2(bdd),(y.memb+y.crea)/bdd*1000,"var(--s1)"],
+     ["All building floor area",y.gross/R.buildArea*1000,"var(--ink-2)"],["Per m² of land",y.gross/LAND*1000,"var(--ink-3)"]];if(!noBench(M.jM))rows.push(["Land rent benchmark",BENCH/LAND*1000,"var(--warn)"]);
    var mx=0;rows.forEach(function(r){mx=Math.max(mx,r[1]);});
    return dkHead("Land vs building · "+SCN[DSC].l,"The land holds it, the buildings earn it","Both squares are drawn to the same scale. Revenue is the run rate a year.",scSeg("scB"))+
      '<div class="row" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)"><div class="pan"><h4>Size, to scale</h4><div class="cv">'+landSquares(R)+'</div></div>'+
      '<div class="pan"><h4>Revenue a year per m², Rp Jt</h4><div class="cv">'+hbars(rows.map(function(r){return [r[0],r[1],""];}),mx*1.05,function(r,i){return rows[i][2];},function(v){return "Rp "+dec(v,2)+" Jt";},{w:520,lw:190,rh:36,vw:96,label:"Revenue a year per m²"})+'</div>'+
-       '<div class="three">'+st(fmtB(y.gross,1),"Revenue a year")+st(dec(y.gross/BENCH,1)+"×","Revenue against the land rent benchmark")+st(pct(R.buildArea/LAND*100),"Floor area against land")+'</div>'+
-       '<p class="cap2">BDD Center is the Design Center and Black Box, earning the creative streams and membership. Office and retail areas are the model’s rentable floor area.</p></div></div>';},
+       '<div class="three">'+st(fmtB(y.gross,1),"Revenue a year")+(noBench(M.jM)?st("Rp "+dec(y.gross/R.buildArea*1000,2)+" Jt","Revenue per m² of floor area"):st(dec(y.gross/BENCH,1)+"×","Revenue against the land rent benchmark"))+st(pct(R.buildArea/LAND*100),"Floor area against land")+'</div>'+
+       '<p class="cap2">BDD Center here is building 3 with the Teater Blackbox, earning the creative streams and membership. Office is building 2; retail and wellness are buildings 4 and 5.</p></div></div>';},
   a:function(el){wireSeg(el,"scB",function(v){setScen(v);});}},
  {t:"Scenarios",r:function(){var Ds={},Rs={};["bear","base","bull"].forEach(function(k){var D=deal(scM(k));Ds[k]=D;Rs[k]={cumNet:D.cumNet,build:D.build,rows:D.rows,pay:D.pay};});
    function row(l,f,cls){return '<tr'+(cls?' class="'+cls+'"':"")+'><td>'+l+'</td>'+["bear","base","bull"].map(function(k){return '<td class="n">'+f(Ds[k])+'</td>';}).join("")+'</tr>';}
-   return dkHead("Financial projection","Three scenarios on one page","Ten years from opening in "+Y0+", with Jaya paid by "+DM[M.jM].l.toLowerCase()+". The chart is cumulative profit after the land payment, against the build cost.",dmSeg())+
+   return dkHead("Financial projection","Three scenarios on one page","Ten years from opening in "+Y0+", with Jaya paid by "+DM[M.jM].l.toLowerCase()+". The chart is cumulative profit after "+(noBench(M.jM)?"Jaya’s topline share":"the land payment")+", against the build cost.",dmSeg())+
      '<div class="row" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)"><div class="pan"><div class="lg2">'+["bear","base","bull"].map(function(k){return '<span><i style="background:'+SCN[k].c+'"></i>'+SCN[k].l+'</span>';}).join("")+'</div><div class="cv">'+scenChart(Rs)+'</div></div>'+
      '<div class="pan"><table class="pl sm"><thead><tr><th>Rp B</th>'+["bear","base","bull"].map(function(k){return '<th class="n" style="color:'+SCN[k].c+'">'+SCN[k].l+'</th>';}).join("")+'</tr></thead><tbody>'+
        row("Gross revenue, run rate a year",function(D){return dec(D.y.gross,1);},"b")+
        row("Gross revenue, 10 years",function(D){return dec(D.R.cumRev,1);})+
        row("Net operating income, 10 years",function(D){return dec(D.R.cumNetPre,1);})+
-       row("Paid to Jaya for the land, 10 years",function(D){return dec(D.landT,1);},"b")+
+       row(noBench(M.jM)?"Topline share to Jaya, 10 years":"Paid to Jaya for the land, 10 years",function(D){return dec(D.landT,1);},"b")+
+       (noBench(M.jM)?row("Topline share to Jaya, Yr 5",function(D){return dec(D.rows[4].land,1);}):
        row("Land payment per m² a year, Yr 5",function(D){return "Rp "+dec(D.rows[4].m2,0)+" rb";})+
-       row("First year it covers Rp 450 rb per m²",function(D){return D.cv?"Yr "+D.cv.t:"Not in 10 yrs";})+
+       row("First year it covers Rp "+fmtN(LRATE)+" rb per m²",function(D){return D.cv?"Yr "+D.cv.t:"Not in 10 yrs";}))+
        (M.jM==="eq"?row("Jaya’s "+M.jEq+"% profit share, 10 years",function(D){return dec(D.divJ,1);}):"")+
        row("Redwoods net, 10 years",function(D){return dec(D.divR,1);},"hl")+
        row("Build cost paid back",function(D){return yrTxt(D.pay);},"b")+
-       '</tbody></table><p class="cap2">The land rent benchmark is Rp 450 rb per m² a year × 15.000 m² = Rp 6,75 B a year, or Rp 562,5 Jt a month. Bear: occupancy −15 pts, escalation halved, opex +5%. Bull: occupancy +10 pts, escalation ×1,5.</p></div></div>';},
+       '</tbody></table><p class="cap2">'+(noBench(M.jM)?"No land rent in this structure: Jaya takes "+M.jTop+"% of gross revenue"+(M.jM==="eq"?" plus its profit share":"")+". ":'The land rent benchmark is Rp '+fmtN(LRATE)+' rb per m² a year × '+fmtM2(LAND)+' = '+fmtB(BENCH)+' a year, or '+fmtJt(BENCH/12*1000)+' a month. ')+'Bear: occupancy −15 pts, escalation halved, opex +5%. Bull: occupancy +10 pts, escalation ×1,5.</p></div></div>';},
   a:function(el){wireSeg(el,"dmSeg",function(v){M.jM=v;save();dkShow(DK.i);});}},
  {t:"Jaya’s options",r:function(){var m=scM(DSC),D=deal(m);
    return dkHead("Jaya’s options · "+SCN[DSC].l,"Three ways to pay Jaya for the land","Tap an option, then move the sliders. Bars are what Jaya receives each year; the line is Redwoods net.",scSeg("scO"))+
      '<div id="optC" style="flex:none">'+optCards(m)+'</div>'+
-     '<div class="row" style="grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)"><div class="pan"><div class="lg2"><span><i style="background:var(--s4)"></i>Land payment to Jaya</span>'+(D.eq>0?'<span><i style="background:var(--s2)"></i>Jaya’s share of profit</span>':"")+'<span><i style="background:var(--ink);border-radius:50%"></i>Redwoods net</span><span><i style="background:var(--warn);height:3px;vertical-align:3px"></i>Rent benchmark, Rp 6,75 B · Rp 450 rb per m²</span></div><div class="cv" id="optG">'+dealChart(D)+'</div></div>'+
+     '<div class="row" style="grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)"><div class="pan"><div class="lg2"><span><i style="background:var(--s4)"></i>'+(D.lm==="rent"?"Land rent to Jaya":"Topline share to Jaya")+'</span>'+(D.eq>0?'<span><i style="background:var(--s2)"></i>Jaya’s share of profit</span>':"")+'<span><i style="background:var(--ink);border-radius:50%"></i>Redwoods net</span>'+(D.lm==="rent"?'<span><i style="background:var(--warn);height:3px;vertical-align:3px"></i>Rent benchmark, '+fmtB(BENCH)+' · Rp '+fmtN(LRATE)+' rb per m²</span>':"")+'</div><div class="cv" id="optG">'+dealChart(D)+'</div></div>'+
      '<div class="pan octl"><h4>'+DM[M.jM].l+' terms</h4>'+optCtl()+'<div id="optN" style="display:flex;flex-direction:column;gap:8px;margin-top:auto">'+optNote(D)+'</div></div></div>';},
   a:function(el){
     function cards(){el.querySelectorAll(".opt").forEach(function(b){b.addEventListener("click",function(){M.jM=b.getAttribute("data-m");save();dkShow(DK.i);});});}
@@ -1852,8 +1858,8 @@ function plRows(R){return [
   {l:"Redwoods net profit",f:function(r){return r.net;},c:"tot"},
   {l:"Net margin",f:function(r){return r.margin;},c:"in",p:1,tf:function(){return R.cumNet/R.cumRev*100;}},
   {h:"Memo"},
-  {l:"Paid for the land per m² a year, Rp rb",f:function(r){return r.share*1e6/LAND;},c:"in",nt:1,na:1}],
-  [
+  ].concat(noBench(R.dm)?[]:[{l:"Paid for the land per m² a year, Rp rb",f:function(r){return r.share*1e6/LAND;},c:"in",nt:1,na:1}]),
+  noBench(R.dm)?[]:[
   {l:"Rent benchmark, for comparison only (not paid)",f:function(){return BENCH;},c:"in",na:1},
   {l:"Land payment against the benchmark",f:function(r){return r.cov;},c:"in",p:1,col:function(v){return v>=100?" gd":" wn";},tf:function(){return R.cumShare/(BENCH*10)*100;}}],[
   {l:"Depreciation, 20 yrs straight line",f:function(r){return r.depr;},c:"in",neg:1,na:1},
@@ -1866,11 +1872,11 @@ function paidRows(k,g){
   var land=k==="v2"?v2:k==="rent"?rent:top,eqs=function(r){return (g(r).noi-top(r))*M.jEq/100;};
   return [{h:"Paid to Jaya · "+{v2:"profit share",rent:"land rent",top:"topline share",eq:"topline share and equity"}[k]},
     {l:"Profit share ("+M.share+"% of net operating income)",f:v2,off:k!=="v2",c:"in",neg:1,inv:1},
-    {l:"Land rent (Rp "+fmtN(M.jRentM)+" rb per m² a year"+(M.jEsc?", +"+dec(M.jEsc,1)+"% a year":"")+")",f:rent,off:k!=="rent",c:"in",neg:1,inv:1},
+    {l:"Land rent (Rp "+fmtN(M.jRentM)+" rb per m² a year"+(M.jEsc?", +"+dec(M.jEsc,1)+"% a year":"")+")",f:rent,off:k!=="rent",rr:1,c:"in",neg:1,inv:1},
     {l:"Topline share ("+M.jTop+"% of gross revenue)",f:top,off:!(k==="top"||k==="eq"),c:"in",neg:1,inv:1},
     {l:"Net profit after the land payment",f:function(r){return g(r).noi-land(r);},c:"sub"},
     {l:"Jaya’s equity share ("+M.jEq+"% of net profit after topline share)",f:eqs,off:k!=="eq",c:"in",neg:1,inv:1},
-    {l:"Total paid to Jaya",f:function(r){return land(r)+(k==="eq"?eqs(r):0);},c:"sub",neg:1,inv:1}];}
+    {l:"Total paid to Jaya",f:function(r){return land(r)+(k==="eq"?eqs(r):0);},c:"sub",neg:1,inv:1}].filter(function(x){return !(x.rr&&k!=="rent");});}
 function plPaid(R){return paidRows(R.dm||"v2",function(r){return {noi:r.netPre,gross:r.gross,t:r.t};});}
 function cfRows(){var b=curR().build;return [
   {h:"Operating"},
@@ -1897,7 +1903,7 @@ function bsRows(){return [
   {l:"Retained earnings after depreciation",f:function(r){return r.ret;},c:"in",nt:1},
   {l:"Total equity",f:function(r){return r.equity;},c:"tot",nt:1}];}
 function barsLine(R,ser,line,label,opt){
-  opt=opt||{};var W=900,H=opt.h||260,L=56,Rr=16,T=18,B=40,mx=0,mn=0;
+  opt=opt||{};var W=opt.w||900,H=opt.h||260,L=56,Rr=16,T=18,B=40,mx=0,mn=0;
   R.rows.forEach(function(r){ser.forEach(function(s){var v=s[0](r);mx=Math.max(mx,v);mn=Math.min(mn,v);});if(line){var v=line[0](r);mx=Math.max(mx,v);mn=Math.min(mn,v);}});
   if(opt.ref!=null)mx=Math.max(mx,opt.ref*1.12);
   var st=niceStep(Math.max(mx-mn,1),4),top=Math.max(st,Math.ceil(mx/st)*st),bot=Math.min(0,Math.floor(mn/st)*st);
@@ -1921,8 +1927,8 @@ function lg(items){return '<div class="legend">'+items.map(function(i){return '<
 function covChart(R,o){return barsLine(R,[[function(r){return r.share;},"Profit share",null,function(v){return v>=BENCH?"var(--good)":"var(--bad)";}]],null,"Land benchmark coverage by year",
   Object.assign({ref:BENCH,refL:"Benchmark "+fmtB(BENCH),lab:function(r){return pct(r.cov);}},o||{}));}
 function covNote(R){var f=null;R.rows.forEach(function(r){if(f==null&&r.cov>=100)f=r;});
-  return '<p class="cap">'+(f?"The land payment first covers the Rp 6,75 B benchmark in Yr "+f.t+" ("+f.yr+"). ":"The land payment doesn’t reach the benchmark within ten years. ")+
-    "Over ten years it pays "+fmtB(R.cumShare,1)+" against "+fmtB(BENCH*10,1)+", "+pct(R.cumShare/(BENCH*10)*100)+" coverage. The benchmark is Rp 450 rb a m² a year × 15.000 m².</p>";}
+  return '<p class="cap">'+(f?"The land payment first covers the "+fmtB(BENCH)+" benchmark in Yr "+f.t+" ("+f.yr+"). ":"The land payment doesn’t reach the benchmark within ten years. ")+
+    "Over ten years it pays "+fmtB(R.cumShare,1)+" against "+fmtB(BENCH*10,1)+", "+pct(R.cumShare/(BENCH*10)*100)+" coverage. The benchmark is Rp "+fmtN(LRATE)+" rb a m² a year × "+fmtM2(LAND)+".</p>";}
 function recList(R){return R.rows.map(function(r){var p=Math.max(0,Math.min(100,r.cum/R.build*100)),done=r.cum>=R.build;
   return '<div class="rec"><b>Yr '+r.t+' <span style="color:var(--ink-3);font-weight:400">'+r.yr+'</span></b><div class="bar"><i style="width:'+p.toFixed(1)+'%;background:'+(done?"var(--good)":"var(--accent)")+'"></i></div>'+
     '<span class="tn" style="color:var(--ink-2)">'+(r.net>=0?"+":"")+fmtB(r.net)+'</span><span class="chip'+(done?" g":"")+'">'+(done?"Paid back":pct(p))+'</span></div>';}).join("");}
@@ -1967,14 +1973,14 @@ function jChart(J){
   pts.forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" pointer-events="none"/>';});
   var last=pts[pts.length-1];s+='<text x="'+(last[0]-8)+'" y="'+(last[1]-10)+'" text-anchor="end" font-size="11.5" font-weight="700" class="t-ink">'+fmtB(J.rows[9].posJ,1)+' net by Yr 10</text>';
   return s+'</svg>';}
-function jLegend(){return lg([["Land income","var(--s4)"],["Share of net profit","var(--s2)"],["Jaya’s investment","var(--down)"],["Cumulative, after investment","var(--ink)",1]]);}
+function jLegend(){return lg([[isTop(M.jPL)?"Topline share":M.jPL==="rent"?"Land rent":"Profit share","var(--s4)"],["Share of net profit","var(--s2)"],["Jaya’s investment","var(--down)"],["Cumulative, after investment","var(--ink)",1]]);}
 var DNAME={v2:"Profit share",rent:"Land rent",top:"Topline share",eq:"Equity"};
 function dealSub(){var k=M.jPL;return k==="v2"?"Jaya takes "+M.share+"% of net operating income":k==="rent"?"Jaya is paid Rp "+fmtN(M.jRentM)+" rb per m² a year in rent":k==="top"?"Jaya takes "+M.jTop+"% of gross revenue, no rent":"Jaya funds "+M.jFund+"% of the build for "+M.jEq+"% of the equity, plus "+M.jTop+"% of gross revenue";}
 
 Object.assign(LIVE,{
   pjScen:function(){return '<div class="grid g3">'+["bear","base","bull"].map(function(k){var R=dealView(Object.assign({},M,{scen:k}),M.jPL),S=SCEN[k],on=k===M.scen;
     return '<button class="scx" data-scen="'+k+'" aria-pressed="'+on+'" style="--c:'+S.c+'"><div class="eyebrow" style="color:'+S.c+'">'+(on?"Showing now":"Tap to show")+'</div><div class="scn">'+S.l+'</div>'+
-      '<div class="scxg">'+sx(fmtB(R.y1.gross,1),"Gross, run rate")+sx(fmtB(R.cumNet,1),"Redwoods net, 10 yrs")+sx(payTxt(R).split(" (")[0],M.jPL==="eq"?"Redwoods payback":"Build payback")+sx(pct(R.rows[9].cov),"Land coverage, Yr 10")+'</div>'+
+      '<div class="scxg">'+sx(fmtB(R.y1.gross,1),"Gross, run rate")+sx(fmtB(R.cumNet,1),"Redwoods net, 10 yrs")+sx(payTxt(R).split(" (")[0],M.jPL==="eq"?"Redwoods payback":"Build payback")+(noBench(M.jPL)?sx(fmtB(R.rows[9].share,1),(isTop(M.jPL)?"Topline share":"Profit share")+", Yr 10"):sx(pct(R.rows[9].cov),"Land coverage, Yr 10"))+'</div>'+
       '<div class="scd">'+S.d+'</div></button>';}).join("")+'</div>';},
   pjSub:function(R){
     if(PT==="cf")return card("Cash flow","Rp B a year · tap a year to highlight it",'<div class="svgw">'+barsLine(R,[[function(r){return r.ocf;},"Operating cash flow","var(--s1)"],[function(r){return r.fcf;},"Free cash flow","var(--s2)"]],[function(r){return r.cash;},"Cumulative cash","var(--ink)"],"Cash flow by year")+'</div>'+
@@ -1989,7 +1995,7 @@ Object.assign(LIVE,{
       card("Year-by-year recovery","Each year’s Redwoods net and how much of the build cost it has recovered",'<div>'+recList(R)+'</div>');}
     return card("Revenue by stream and Redwoods net","Rp B a year · tap a year",'<div class="svgw">'+projChart(R,PY)+'</div>'+stkLegend())+
       '<div class="grid g2">'+card("Economics of the selected year","",LIVE.pjYear(R))+
-        card("Land benchmark coverage, year by year",(R.dm?"Land payment to Jaya":"Profit share to Bintaro")+" against Rp 6,75 B a year",'<div class="svgw">'+covChart(R)+'</div>'+covNote(R))+'</div>'+
+        (noBench(R.dm)?card((R.dm?"Topline share to Jaya":"Profit share to Bintaro")+", year by year",(R.dm?M.jTop+"% of gross revenue":M.share+"% of net operating income")+" · no land rent in this structure",'<div class="svgw">'+barsLine(R,[[function(r){return r.share;},R.dm?"Topline share":"Profit share",null,function(){return "var(--s4)";}]],null,(R.dm?"Topline share to Jaya":"Profit share to Bintaro")+" by year",{w:640,h:250,lab:function(r){return dec(r.share,1);}})+'</div><p class="cap">Over ten years '+(R.dm?"Jaya":"Bintaro")+' receives '+fmtB(R.cumShare,1)+' from the '+(R.dm?"topline share":"profit share")+(R.dm==="eq"?', plus '+fmtB(R.cumJeq,1)+' as its profit share':'')+'.</p>'):card("Land benchmark coverage, year by year",(R.dm?"Land payment to Jaya":"Profit share to Bintaro")+" against "+fmtB(BENCH)+" a year",'<div class="svgw">'+covChart(R)+'</div>'+covNote(R)))+'</div>'+
       card("10-year P&amp;L detail","Rp B · selected year highlighted · ▲▼ against the year before",detailTable(R,plRows(R)),arwT());},
   ovJaya:function(){var J=jaya(M),r5=J.rows[4];
     return card("Jaya deal · "+DNAME[J.k],dealSub(),
@@ -1998,7 +2004,7 @@ Object.assign(LIVE,{
       '<button class="btn" data-go="jaya">Open the scenario</button>');},
   jKpis:function(){var J=jaya(M),r5=J.rows[4];return '<div class="grid g3">'+
     kpi("Jaya invests",J.inv?fmtB(J.inv):"Nothing",null,J.inv?M.jFund+"% of the "+fmtB(J.R.build,1)+" build cost":"No equity in this structure","long")+
-    kpi("Jaya income, Yr 5",fmtB(r5.tj),null,J.inv?"Topline share "+fmtB(r5.land,1)+" + equity share "+fmtB(r5.dj,1):DNAME[J.k]+", Rp "+dec(r5.m2,0)+" rb per m² of land","hl long")+
+    kpi("Jaya income, Yr 5",fmtB(r5.tj),null,J.inv?"Topline share "+fmtB(r5.land,1)+" + equity share "+fmtB(r5.dj,1):DNAME[J.k]+(noBench(J.k)?", "+(isTop(J.k)?M.jTop+"% of gross revenue":M.share+"% of net operating income"):", Rp "+dec(r5.m2,0)+" rb per m² of land"),"hl long")+
     kpi("Jaya, 10 years",fmtB(J.landT+J.divJ),null,J.inv?"Topline share "+fmtB(J.landT,1)+" + equity share "+fmtB(J.divJ,1):DNAME[J.k]+" over ten years","long")+
     kpi("Investment payback",jPay(J),null,J.inv?"From Jaya’s "+J.eqPct+"% share of net profit":"Jaya puts no money in","long")+
     kpi("Jaya equity IRR, 10 yrs",irrTxt(J.irr[0].j),null,J.inv?"Equity share only, no exit value":"Needs an investment to measure","long")+
@@ -2023,12 +2029,12 @@ Object.assign(LIVE,{
     {h:"The project"},
     {l:"Net operating income",f:function(o){return o.noi;},c:"sub"}].concat(paidRows(J.k,function(o){return {noi:o.noi,gross:o.gross,t:o.t};}),[
     {h:"Jaya"+(J.eqPct?" · "+J.eqPct+"% equity":"")},
-    {l:"Jaya total income",f:function(o){return o.tj;},c:"tot"},
-    {l:"Per m² of land a year, Rp rb",f:function(o){return o.m2;},c:"in",nt:1,na:1},
+    {l:"Jaya total income",f:function(o){return o.tj;},c:"tot"}].concat(noBench(J.k)?[]:[
+    {l:"Per m² of land a year, Rp rb",f:function(o){return o.m2;},c:"in",nt:1,na:1}],[
     {l:J.inv?"Cumulative, after investing "+fmtB(J.inv,1):"Cumulative",f:function(o){return o.posJ;},c:"in",nt:1},
     {h:"Redwoods · "+(100-J.eqPct)+"% equity"},
     {l:"Redwoods net profit",f:function(o){return o.dr;},c:"tot"},
-    {l:"Cumulative, after investing "+fmtB(J.rinv,1),f:function(o){return o.posR;},c:"in",nt:1}]));}
+    {l:"Cumulative, after investing "+fmtB(J.rinv,1),f:function(o){return o.posR;},c:"in",nt:1}])));}
 });
 
 /* ---------- v3.8: deal structures on the P&L page ---------- */
@@ -2068,8 +2074,8 @@ Object.assign(LIVE,{pjDeals:function(){var Ds=PLD.map(function(p){return deal(M,
     row("Basis",function(D,k){var lm=k==="eq"?M.jEqLand:k;return lm==="v2"?M.share+"% of NOI":lm==="rent"?"Rp "+fmtN(M.jRentM)+" rb per m²":M.jTop+"% of gross";},"in")+
     row("Fixed commitment a month",function(D){return D.fixed?fmtJtM(D.fixed):"None";},"in")+
     row("Land payment, Yr 5",function(D){return b(D.rows[4].land);},"in")+
-    row("Per m² of land, Yr 5 · benchmark Rp 450 rb",function(D){return "Rp "+dec(D.rows[4].m2,0)+" rb";},"in")+
-    row("First year it covers the benchmark",function(D){return D.cv?"Yr "+D.cv.t:"Not in 10 yrs";},"in")+
+    row("Per m² of land, Yr 5 · rent benchmark Rp "+fmtN(LRATE)+" rb",function(D,k){return noBench(k)?"–":"Rp "+dec(D.rows[4].m2,0)+" rb";},"in")+
+    row("First year it covers the rent benchmark",function(D,k){return noBench(k)?"–":D.cv?"Yr "+D.cv.t:"Not in 10 yrs";},"in")+
     row("Land payment, 10 years",function(D){return b(D.landT);},"sub")+
     '<tr class="hd"><td>Jaya</td><td colspan="4"></td></tr>'+
     row("Invests in the build",function(D){return D.inv?b(D.inv):"–";},"in")+
@@ -2090,10 +2096,11 @@ var PAGES={
 
 overview:{t:"Overview",l:"The saved Redwoods Park financial model and the BDD Center predesign in one place. Every figure is live: change an assumption in Live model and the whole dashboard follows.",r:function(){
   return L("ovKpis")+
+  card("Site plan · 14 Dec 2026","Five buildings on a "+fmtM2(LAND)+" site, "+fmtN(SP.gfa)+" m² build total",spTiles()+'<div class="svgw" style="margin-top:14px">'+gfaStack()+'</div>'+spLegend(),'<button class="btn" data-go="masterplan">Open the site plan</button>')+
   '<div class="grid g-73">'+
     card("Economics by year","Gross revenue less operating costs and the profit share to Bintaro",L("ovWater"),
       seg("wySeg",[[0,"Run rate"]].concat([1,2,3,5,10].map(function(t){return [t,"Yr "+t];})),WY,"Year"))+
-    card("Land benchmark coverage","Profit share to Bintaro against the Rp 6,75 B benchmark",L("ovGauge"))+
+    card("Profit share to Bintaro","Rp B a year · "+M.share+"% of net operating income",L("ovGauge"))+
   '</div>'+
   '<div class="grid g-37">'+card("10-year outlook","From opening",L("ovTen"))+
     card("Two engines","The commercial core pays the bills; the BDD Center gives the district its identity",'<div class="svgw">'+engines()+'</div>')+'</div>'+
@@ -2116,28 +2123,26 @@ projection:{t:"P&L & projection",l:"The 10-year P&L, cash flow, balance sheet an
     card("Cap table","Two owners, 70 / 30",L("pjCap"));
 },after:function(root){wireSeg(root,"ptSeg",function(v){PT=v;var el=root.querySelector('[data-live="pjSub"]');ANIM=true;el.innerHTML=LIVE.pjSub(curR());bindTips(el);stagger(el);wireLive(root);});plWire(root);}},
 
-masterplan:{t:"Site plan",l:"The predesign site plan with key flow and access. Tap a building to see what the predesign puts there, what the zone plan allocated and the revenue it carries.",r:function(){
-  var R=compute(M),zmax=3300,zrows=ZONES.map(function(z){
-    var col=z[4]==="s0"?"var(--ink-3)":"var(--"+z[4]+")";
-    return '<tr class="'+(z[5]?"zr":"")+(z[5]&&z[5]===ZSEL?" sel":"")+'"'+(z[5]?' data-z="'+z[5]+'"':"")+'><td><b>'+z[0]+'</b><div style="font-size:11px;color:var(--ink-3)">'+z[1]+'</div></td>'+
-      '<td style="width:40%">'+(z[2]?'<div class="bar"><i style="width:'+(z[2]/zmax*100)+'%;background:'+col+'"></i></div>':'<span class="chip">Open area, not sized</span>')+'</td>'+
-      '<td class="n">'+(z[2]?fmtN(z[2]):"–")+'</td><td class="n">'+(z[3]?z[3]+"F":"–")+'</td></tr>';}).join("");
-  var tot=0,prod=0,rev=0;PARCELS.forEach(function(p){tot+=p[1];prod+=p[4];rev+=p[5];});
-  var prow=PARCELS.map(function(p){return '<tr><td><b>'+p[0]+'</b><div style="font-size:11px;color:var(--ink-3)">'+p[3]+'</div></td><td class="n">'+fmtN(p[1])+'</td><td style="width:26%"><div class="bar"><i style="width:'+p[2]+'%"></i></div></td><td class="n">'+p[2]+'%</td><td class="n">'+fmtN(p[4])+'</td><td class="n">'+fmtB(p[5])+'</td></tr>';}).join("")+
-    '<tr><td><b>Total</b></td><td class="n"><b>'+fmtN(tot)+'</b></td><td></td><td class="n">94%</td><td class="n"><b>'+fmtN(prod)+'</b></td><td class="n"><b>'+fmtB(rev)+'</b></td></tr>';
-  var open=tot-11759;
+masterplan:{t:"Site plan",l:"The 14 Dec site plan: a 12.000 m² site with five buildings and 15.175 m² of floor area. Tap a building to see its figures and the revenue it carries.",r:function(){
+  var rows=BLD.map(function(b){return [b.no+" · "+b.n,b.gfa,""];});
   return '<div class="grid g-73">'+
-      card("Site plan · predesign","Black Box Theater at the west of the core, Design Center in the middle, one key-flow axis end to end",
-      '<div class="svgw" id="planW">'+sitePlan(ZSEL)+'</div><div class="legend" style="margin-top:8px"><span><i style="background:var(--s3)"></i>Black Box Theater</span><span><i style="background:var(--s2)"></i>Design Center</span><span><i style="background:var(--ink-3)"></i>Office slab</span><span><i style="background:var(--surface-2);border:1px solid var(--line-strong)"></i>Sport center, retail</span></div>')+
+      card("Site plan · 14 Dec 2026","Traced from your plan and scaled to the 12.000 m² site",
+      '<div class="svgw" id="planW">'+sitePlan(ZSEL)+'</div>'+spLegend())+
       card("","",L("zDet"))+
     '</div>'+
     '<div class="grid g-73">'+
-      card("Zone layout","North to south · Design Center and Black Box at their final v3 areas · rows with a building on the plan are clickable",'<div class="tbw"><table class="tb"><thead><tr><th>Zone</th><th>Area</th><th class="n">m²</th><th class="n">Floors</th></tr></thead><tbody>'+zrows+'</tbody></table></div><p class="cap">Sized zones add up to 14.506 m², including 1.531 m² of parking.</p>')+
-      card("Land plan","Land visualisation",'<div class="svgw" style="max-width:220px;margin:0 auto">'+donut([["Developed",11759,"var(--accent)"],["Open space / park",open,"var(--surface-2)"]],"Land plan")+'</div>'+
-        '<div class="list" style="margin-top:6px">'+li("Developed / commercialised",fmtM2(11759))+li("Open space / park",fmtM2(open))+li("Built area in the model",fmtM2(R.dev))+'</div>')+
+      card("Floor area by building","As written on the plan · build total "+fmtM2(SP.gfa),'<div class="svgw">'+hbars(rows,6300,function(r,i){return BLD[i].c;},fmtM2,{w:560,lw:210,rh:34,vw:84,label:"Floor area by building"})+'</div>'+
+        '<div class="svgw" style="margin-top:12px">'+gfaStack()+'</div>')+
+      card("Site coverage","How much of the land the buildings sit on",'<div class="svgw" style="max-width:220px;margin:0 auto">'+donut([["Footprint",SP.fp,"var(--accent)"],["Open land",SP.open,"var(--surface-2)"]],"Site coverage")+'</div>'+
+        '<div class="list" style="margin-top:6px">'+li("Site",fmtM2(LAND))+li("Footprint",fmtM2(SP.fp)+" · "+pct(SP.cov))+li("Open land",fmtM2(SP.open)+" · "+pct(100-SP.cov))+li("Floor ratio",dec(SP.far,2)+"×")+'</div>')+
     '</div>'+
-    card("From the predesign","Masterplan, access and key flow drawings · tap to enlarge",thumbs(["03","12","13","14","06","04"],"strip"),'<button class="btn" data-go="massing">Open in 3D</button>')+
-    card("Parcels","As the land plan sets them",'<div class="tbw"><table class="tb"><thead><tr><th>Parcel</th><th class="n">m²</th><th>Occupancy</th><th class="n"></th><th class="n">Productive m²</th><th class="n">Revenue a year</th></tr></thead><tbody>'+prow+'</tbody></table></div><p class="cap">The four parcels add up to 15.679 m², more than the 15.000 m² site the model uses.</p>');
+    card("Checks on the site plan figures","Confirmed on 14 Dec · the model keeps the floor areas as written",'<div class="grid g2" style="gap:10px">'+
+      '<div class="note"><div class="ic g">✓</div><div><b>Build total: '+fmtM2(SP.gfa)+', confirmed</b><p>The five floor areas add up to '+fmtM2(SP.gfa)+' on the '+fmtM2(LAND)+' site. The build cost counts all of it.</p></div></div>'+
+      '<div class="note"><div class="ic g">✓</div><div><b>BDD Center: 3.360 m², confirmed</b><p>You confirmed 3.360 m² on 14 Dec. The floors above the 1.340 m² ground floor are smaller, about 1.010 m² each, not three full floors.</p></div></div>'+
+      '<div class="note"><div class="ic g">✓</div><div><b>Wellness: 1.835 m², as on the plan</b><p>Kept as written on the 14 Dec plan: 2 floors over an 835 m² footprint.</p></div></div>'+
+      '<div class="note"><div class="ic w">!</div><div><b>Building 5: retail and parking</b><p>Set on 14 Dec. The model assumes 2 retail floors, '+fmtM2(bLet(BZ.rt))+' at the retail rent, and 3 parking floors, '+fmtM2(BZ.rt.pk)+' with no rent. The split is an assumption. The small circled items aren’t sized, so they’re left out of the area and the build cost.</p></div></div>'+
+    '</div>')+
+    card("From the predesign","Masterplan, access and key flow drawings from the earlier predesign · tap to enlarge",thumbs(["03","12","13","14","06","04"],"strip"),'<button class="btn" data-go="massing">Open in 3D</button>');
 },after:function(root){
   function pick(z){ZSEL=z;var w=root.querySelector("#planW");w.innerHTML=sitePlan(ZSEL);bindPlan();
     root.querySelectorAll("tr.zr").forEach(function(r){r.classList.toggle("sel",r.getAttribute("data-z")===z);});
@@ -2233,10 +2238,10 @@ gallery:{t:"Design gallery",l:"The drawings and renders from the BDD Center pred
   draw();wireSeg(root,"gSeg",function(v){GF=v;draw();});
 }},
 
-massing:{t:"3D massing model",l:"The site in 3D, built from the predesign plan and program. Drag to turn, scroll or pinch to zoom, and tap a building to see its figures.",r:function(){
-  return '<div class="card '+A("v6-panel")+'" style="padding:12px 16px"><div class="note" style="padding:0"><div class="ic w">!</div><div><b>Approximate massing model, not the architect’s design</b><p>Drawn here from the predesign’s site plan, program areas and renders to show scale and position. Footprints and heights are assumptions, listed below.</p></div></div></div>'+
+massing:{t:"3D massing model",l:"The site in 3D, built from the 14 Dec site plan. Drag to turn, scroll or pinch to zoom, and tap a building to see its figures.",r:function(){
+  return '<div class="card '+A("v6-panel")+'" style="padding:12px 16px"><div class="note" style="padding:0"><div class="ic w">!</div><div><b>Approximate massing model, not the architect’s design</b><p>Drawn from the 14 Dec site plan’s footprints and floor counts to show scale and position. Heights are assumptions at about 4 m a floor, listed below.</p></div></div></div>'+
   '<div class="grid g-73">'+
-    card("Site in 3D","Black Box, office slab and Design Center along one key-flow axis",
+    card("Site in 3D","Five buildings from the 14 Dec site plan, to scale",
       '<div class="tools3" style="margin-bottom:10px">'+seg("m3View",[["persp","3D"],["top","Top"],["street","Street"]],M3S.view,"Camera")+
         '<button class="btn" id="m3Lab" aria-pressed="'+(M3S.labels?"true":"false")+'">'+(M3S.labels?"Labels on":"Labels off")+'</button><button class="btn" id="m3Reset">Reset view</button></div>'+
       a3Tabs("m3Areas",A3K)+
@@ -2249,12 +2254,12 @@ massing:{t:"3D massing model",l:"The site in 3D, built from the predesign plan a
   '</div>'+
   '<div class="grid">'+
     card("Assumptions","How the massing was put together",'<div class="list two">'+
-      li("Site","Predesign site plan traced and scaled to the model’s 15.000 m², about 320 × 70 m. Positions follow pages 12–14 and are approximate.")+
-      li("Design Center","Glass ground floor about 62 × 16 m, with two raised office floors of 70 × 16 m on columns, 4 m a floor. The open bay at the east end is the drop-off seen in the renders.")+
-      li("Black Box Theater","A 22 × 58 m base 7 m high, a 14 m high theater volume and the 2nd-floor mini cinema on top. The PDF gives areas, not heights.")+
-      li("Office slab","9 × 48 m and 7 floors, sized to the 3.000 m² office block. The renders show a tall timber-clad slab.")+
-      li("Other buildings","Sport center, east retail and photo studio sized from the financial model or Ester’s list; the predesign doesn’t size them.")+
-      li("Left out","Landscape, roofs, facades, the sustainable hub and mini golf, which the plan doesn’t place.")+'</div>')+
+      li("Site","The 14 Dec site plan traced and scaled so the boundary holds 12.000 m², about 200 × 100 m. Footprints match the plan’s figures; positions are approximate.")+
+      li("Teater Blackbox","The 1.260 m² footprint 8 m high for the theater, with a 320 m² upper floor to reach the 1.580 m² on the plan.")+
+      li("Commercial building","The 1.050 m² footprint, 5 floors and a rooftop level at 4 m each: 6.300 m².")+
+      li("BDD Center","A glass ground floor over the 1.340 m² footprint, then two floors of about 1.010 m² to reach the 3.360 m² you confirmed on 14 Dec.")+
+      li("Wellness, retail and parking","Wellness is drawn as 2 floors on 835 m²; the model uses the plan’s 1.835 m². Building 5, retail and parking, is 5 floors on 420 m², 2.100 m².")+
+      li("Left out","Landscape, roofs, facades, parking and the small circled items on the plan, which have no sizes.")+'</div>')+
   '</div>';
 },after:function(root){m3Init(root);}},
 
@@ -2278,6 +2283,7 @@ deck:{t:"Presentation",l:"The story in 13 slides: the design, a render preview, 
 basis:{t:"Basis of preparation",l:"Where each figure comes from, how the model is rebuilt, and the gaps found while combining the sources.",r:function(){
   return '<div class="grid g-73">'+
     card("Sources","",'<div class="tbw"><table class="tb"><thead><tr><th>Source</th><th>What it gives</th><th>Vintage</th></tr></thead><tbody>'+
+      '<tr><td><b>Site plan, 14 Dec 2026</b><div style="font-size:11px;color:var(--ink-3)">From Deddy, one image</div></td><td>Site 12.000 m², build total 15.175 m², five buildings with floor area, footprint and floors</td><td>14 Dec 2026</td></tr>'+
       '<tr><td><b>Redwoods Park financial model, saved state</b><div style="font-size:11px;color:var(--ink-3)">redwoods.solutions, read signed in</div></td><td>Financial model inputs, P&amp;L, 10-year projection, build cost, cap table, land, revenue plan</td><td>Read 1 Dec 2026</td></tr>'+
       '<tr><td><b>Creative Economy tabs</b><div style="font-size:11px;color:var(--ink-3)">Concept, Zone Layout, Revenue Plan</div></td><td>Two engines, zones, phasing, creative revenue, membership</td><td>Read 1 Dec 2026</td></tr>'+
       '<tr><td><b>261110 BDD Center predesign</b><div style="font-size:11px;color:var(--ink-3)">hermawan dasmanto, 44 pages</div></td><td>Masterplan adjustment, site flow, sections, space programs, theater studies</td><td>10 Nov 2026</td></tr>'+
@@ -2286,20 +2292,20 @@ basis:{t:"Basis of preparation",l:"Where each figure comes from, how the model i
     card("Units","",'<div class="list">'+li("Rp x,xx B","billion rupiah")+li("Rp x Jt","million rupiah")+li("Rp x rb","thousand rupiah")+li("m²","gross floor area")+li("1F, 2F, 3F","floor levels")+'</div>')+
   '</div>'+
   card("How the model is rebuilt","These formulas reproduce the saved figures to two decimals",'<div class="list two">'+
-    li("Built area","15.000 m² × land developed; office share of it, retail the rest")+
+    li("Built area","The site plan’s floor area, "+fmtM2(SP.gfa)+" in five buildings. Building 2 is let at the office rent, buildings 4 and 5 at the retail rent; building 3 and the Teater Blackbox earn the creative streams")+
     li("Run-rate rent and service charge","rate × 12 × occupancy × area")+
     li("Projection, year t","rates × (1 + escalation)^(t−1); occupancy Yr 1, midway to 100% in Yr 2, then held at the stabilised occupancy of each use (office and retail), never above it")+
     li("Membership and creative ramp","membership 50% in Yr 1; creative 65%, 85%, then full, escalated")+
     li("Opex and share","opex ratio × gross × (1 + opex growth)^(t−1); share % of net before share")+
     li("Build cost and payback","built m² × build rate; payback is the year cumulative Redwoods net reaches it")+'</div>')+
   card("Data notes","Differences found between and inside the sources",'<div>'+
-    '<div class="note"><div class="ic g">i</div><div><b>Saved state vs public view</b><p>Signed out, the site showed older defaults: Rp 28,47 B gross, Rp 54,00 B build cost and payback in Yr 5. This dashboard uses the saved state: Rp 38,00 B run-rate gross, Rp 90,00 B build cost, payback in Yr 6.</p></div></div>'+
-    '<div class="note"><div class="ic w">!</div><div><b>Two kinds of Year 1</b><p>The headline Rp 38,00 B uses 95% / 90% occupancy. Its projection Yr 1 is Rp 20,94 B at the 50% ramp. The Revenue Plan labels its Yr 1 to Yr 3 an optimistic case while the projection is set to Base.</p></div></div>'+
+    '<div class="note"><div class="ic g">i</div><div><b>Saved state vs public view</b><p>Signed out, the site showed older defaults: Rp 28,47 B gross, Rp 54,00 B build cost and payback in Yr 5. This dashboard started from the saved state: Rp 38,00 B run-rate gross, Rp 90,00 B build cost, payback in Yr 6. The 14 Dec site plan has since replaced its areas.</p></div></div>'+
+    '<div class="note"><div class="ic w">!</div><div><b>Two kinds of Year 1</b><p>The headline run-rate gross, '+fmtB(compute(M).y1.gross)+', uses '+M.occO+'% / '+M.occR+'% occupancy. Projection Yr 1 is '+fmtB(compute(M).rows[0].gross)+' at the '+M.occ1+'% ramp. The Revenue Plan labels its Yr 1 to Yr 3 an optimistic case while the projection is set to Base.</p></div></div>'+
     '<div class="note"><div class="ic w">!</div><div><b>Opening year</b><p>The projection opens in 2027, but the Dashboard waterfall’s year list labels Yr 1 as 2026. This page uses 2027.</p></div></div>'+
-    '<div class="note"><div class="ic w">!</div><div><b>Office and retail mix</b><p>The model splits built area 60% office, 40% retail. The source’s mix card shows 70 / 30 by area and 71 / 29 by revenue, taken from the parcels.</p></div></div>'+
-    '<div class="note"><div class="ic w">!</div><div><b>Site area</b><p>The model uses 15.000 m², but the four parcels add up to 15.679 m², and the land plan’s 11.759 m² developed is 75% of that.</p></div></div>'+
+    '<div class="note"><div class="ic w">!</div><div><b>Office and retail mix</b><p>The saved model split built area 60% office, 40% retail. It now follows the site plan: '+fmtM2(BZ.sl.gfa)+' office in building 2 and '+fmtM2(bSum("gfa","ret"))+' at the retail rent in building 4 and the retail floors of building 5.</p></div></div>'+
+    '<div class="note"><div class="ic w">!</div><div><b>Site area</b><p>The site is now 12.000 m², down from 15.000 m². The land rent is Rp '+fmtN(LRATE)+' rb a m² a year, lowered from Rp 450 rb on 14 Dec: Rp '+fmtN(LRATE)+' rb × 12.000 m² = '+fmtB(BENCH)+' a year. It applies to the Land rent deal only; the profit share, topline share and equity structures carry no land rent.</p></div></div><div class="note"><div class="ic w">!</div><div><b>Site plan figures</b><p>The build total is '+fmtM2(SP.gfa)+', confirmed on 14 Dec. BDD Center is 3.360 m², with smaller upper floors. Wellness is 1.835 m², as on the plan. Building 5 is retail with parking: '+fmtM2(bLet(BZ.rt))+' let and '+fmtM2(BZ.rt.pk)+' of parking with no rent, a split that is assumed.</p></div></div>'+
     '<div class="note"><div class="ic w">!</div><div><b>Black Box program</b><p>Its rooms add up to 1.696 m²; the PDF total says 1.695 m². Transverse seating is 312 on one page and 260 on another.</p></div></div>'+
-    '<div class="note"><div class="ic g">i</div><div><b>v3 is the predesign</b><p>The BDD Center predesign is the final v3 design. The build cost counts its Design Center ('+fmtM2(PD.dc.latest.total)+') and Black Box ('+fmtM2(PD.bb.total)+'): '+fmtM2(compute(M).buildArea)+' built in all, at the model’s build rate.</p></div></div>'+
+    '<div class="note"><div class="ic g">i</div><div><b>Build cost</b><p>The build cost counts all five buildings on the site plan, '+fmtM2(compute(M).buildArea)+', at the model’s build rate. The room programs on the BDD Center page still come from the predesign.</p></div></div>'+
     '<div class="note"><div class="ic g">i</div><div><b>Scenarios and statements</b><p>Bear and Bull follow the source model’s 10-year projection. The cash flow and balance sheet are simplified: the build is funded by equity with no debt, and the buildings depreciate over 20 years.</p></div></div>'+
     '<div class="note"><div class="ic g">i</div><div><b>Not read</b><p>The source’s Low and High scenarios and its Economy and Premium cost presets weren’t opened, since that would change the saved state.</p></div></div>'+
   '</div>');
