@@ -514,6 +514,7 @@ table.pl2 .nid{font-style:normal;font-size:10px;letter-spacing:.04em;text-transf
         <button class="nav" data-p="deck"><i></i>Presentation</button>
         <button class="nav" data-p="model"><i></i>Live model</button>
         <button class="nav" data-p="projection"><i></i>P&amp;L &amp; projection</button>
+        <button class="nav" data-p="build"><i></i>Build cost</button>
       </div>
       <div class="ngroup"><div class="eyebrow">Site</div>
         <button class="nav" data-p="masterplan"><i></i>Site plan</button>
@@ -565,6 +566,7 @@ table.pl2 .nid{font-style:normal;font-size:10px;letter-spacing:.04em;text-transf
     <section class="page" id="p-overview"></section>
     <section class="page" id="p-model"></section>
     <section class="page" id="p-projection"></section>
+    <section class="page" id="p-build"></section>
     <section class="page" id="p-masterplan"></section>
     <section class="page" id="p-massing"></section>
     <section class="page" id="p-areas"></section>
@@ -602,7 +604,7 @@ function bLet(b){return b.gfa-(b.pk||0);}
 function noBench(k){return k!=="rent";}
 function isTop(k){return k==="top"||k==="eq";}
 var BZ={};BLD.forEach(function(b){BZ[b.z]=b;});
-function bSum(f,use){var t=0;BLD.forEach(function(b){if(!use||b.use===use)t+=(use&&f==="gfa")?bLet(b):b[f];});return t;}
+function bSum(f,use){var t=0;BLD.forEach(function(b){if(!use||b.use===use)t+=(use&&f==="gfa")?bLet(b):(b[f]||0);});return t;}
 var SP={gfa:bSum("gfa"),fp:bSum("fp")};SP.open=LAND-SP.fp;SP.cov=SP.fp/LAND*100;SP.far=SP.gfa/LAND;SP.gap=SP.gfa-BLD_TARGET;
 var TIERS=[["Basic",350],["Pro",850],["Premium",1750]]; /* Rp rb a month */
 var CREA=[["Function hall & events",2.5],["Material Library",1.2],["Sponsorship / CSR",1.0],["Weekend & design market",0.8]];
@@ -610,7 +612,7 @@ var CREA=[["Function hall & events",2.5],["Material Library",1.2],["Sponsorship 
 var SCEN={bear:{l:"Bear",c:"var(--down)",d:"Occupancy −15 pts, rent escalation halved, opex +5%: the stress test",occ:-15,esc:.5,opex:5},
   base:{l:"Base",c:"var(--accent)",d:"The Live model as set: the saved assumptions unless you moved a slider",occ:0,esc:1,opex:0},
   bull:{l:"Bull",c:"var(--s2)",d:"Occupancy +10 pts (capped at 100%), rent escalation ×1,5: the upside case",occ:10,esc:1.5,opex:0}};
-var DEF={dev:75,off:60,rentO:175,rentR:175,sc:60,occO:95,occR:90,occ1:50,memb:3.0,crea:5.5,opex:35,share:30,esc:5,opg:7,rate:8.0,brief:"latest",scen:"base",jFund:35,jEq:35,jLand:"share",jRent:4.8,jEsc:0,jM:"eq",jRentM:400,jTop:18,jEqLand:"top",jPL:"v2"};
+var DEF={dev:75,off:60,rentO:175,rentR:175,sc:60,occO:95,occR:90,occ1:50,memb:3.0,crea:5.5,opex:35,share:30,esc:5,opg:7,rate:8.0,pkPct:100,lsRate:0,brief:"latest",scen:"base",jFund:35,jEq:35,jLand:"share",jRent:4.8,jEsc:0,jM:"eq",jRentM:400,jTop:18,jEqLand:"top",jPL:"v2"};
 var M=load();
 function load(){var m={},k;for(k in DEF)m[k]=DEF[k];
   try{var s=JSON.parse(localStorage.getItem("rwv3-model")||"null");if(s)for(k in DEF)if(s[k]!=null&&typeof s[k]===typeof DEF[k])m[k]=s[k];}catch(e){}
@@ -719,7 +721,9 @@ function compute(m){
   y.margin=y.gross?y.net/y.gross*100:0;y.cov=y.share/BENCH*100;
   var cr=[0.65,0.85],rows=[],cum=0,cumRev=0,cumShare=0,cumNetPre=0,cash=0,capT=0,wc0=0;
   /* v3.7: the build cost counts every building on the site plan */
-  var buildArea=SP.gfa,build=buildArea*m.rate/1000,pay=null;
+  /* v3.10: build cost in tiers, from the V2 Build Cost tab: earning floor area at the build rate, parking floors at a share of it, park and landscape per m² of open land.
+     The defaults (parking at 100%, landscape at 0) leave the total at floor area × build rate. */
+  var buildArea=SP.gfa,pkA=bSum("pk"),commA=buildArea-pkA,cCost=commA*m.rate/1000,pCost=pkA*m.rate*m.pkPct/100/1000,lCost=SP.open*m.lsRate/1000,bldCost=cCost+pCost,build=bldCost+lCost,pay=null;
   for(var t=1;t<=10;t++){
     var e=Math.pow(1+esc/100,t-1),raw=t===1?m.occ1:t===2?(m.occ1+100)/2:100,rr=cl(raw+S.occ,10),oO=Math.min(rr,occO)/100,oR=Math.min(rr,occR)/100,r={t:t,yr:Y0+t-1,occ:dev?(oO*offA+oR*retA)/dev*100:0};
     /* the ramp stops at the stabilised occupancy of each use, not at 100% */
@@ -739,7 +743,7 @@ function compute(m){
   return {dev:dev,offA:offA,retA:retA,y1:y,rows:rows,build:build,buildArea:buildArea,pay:pay,
     cumRev:cumRev,cumNet:cum,cumShare:cumShare,cumNetPre:cumNetPre,cap:dev/PER,occO:occO,occR:occR,esc:esc,opx:opx,S:S,
     members:m.memb>0?Math.ceil(m.memb*1e6/(avgTier*12)):0,val:cumRev*MULT,allO:m.rentO+m.sc,allR:m.rentR+m.sc,
-    split:{struct:build*.55,fit:build*.30,mep:build*.15}};
+    split:{struct:bldCost*.55,fit:bldCost*.30,mep:bldCost*.15,site:lCost},cost:{commA:commA,pkA:pkA,comm:cCost,pk:pCost,ls:lCost,bld:bldCost}};
 }
 function payTxt(R){return R.pay?"Yr "+R.pay.t+" ("+R.pay.yr+")":"After Yr 10";}
 
@@ -1158,7 +1162,7 @@ var CTL=[
   {k:"esc",l:"Rent escalation a year",min:0,max:12,step:.5,f:function(v){return dec(v,1)+"%";}},
   {k:"opg",l:"Opex growth a year",min:0,max:12,step:.5,f:function(v){return dec(v,1)+"%";}},
   {g:"Build"},
-  {k:"rate",l:"Build rate per m²",min:2,max:20,step:.5,f:function(v){return "Rp "+dec(v,1)+" Jt";}}
+  {k:"rate",l:"Build rate per m²",min:2,max:20,step:.25,f:function(v){return "Rp "+dec(v,1)+" Jt";}}
 ];
 function controls(){
   return CTL.map(function(c){if(c.g)return '<div class="ctlg">'+c.g+'</div>';
@@ -1703,7 +1707,7 @@ function flowChart(D){
 function eqBars(){var R=compute(M),inv=R.build*M.jFund/100,sp=R.split;
   function bar(parts){return '<div class="eqb">'+parts.filter(function(p){return p[1]>0;}).map(function(p){return '<span style="flex:'+p[1]+' 1 0;background:'+p[2]+'"><b>'+p[0]+'</b><em>'+p[3]+'</em></span>';}).join("")+'</div>';}
   var imp=M.jEq>0?inv/(M.jEq/100):null,vals=[["At build cost",R.build,"What it costs to build, the base for the stakes"],["Implied by Jaya’s terms",imp,fmtB(inv,1)+" for "+M.jEq+"%"],["Revenue-multiple valuation, for reference",R.val,"Ten years of revenue × 2,0"]];
-  return '<div class="eqw"><h4>What the build cost is made of · '+fmtM2(R.buildArea)+' × Rp '+dec(M.rate,1)+' Jt a m²</h4>'+bar([["Structure",sp.struct,"var(--ink-3)",fmtB(sp.struct,1)],["Fit-out",sp.fit,"var(--s5)",fmtB(sp.fit,1)],["MEP",sp.mep,"var(--s3)",fmtB(sp.mep,1)]])+
+  return '<div class="eqw"><h4>What the build cost is made of · '+(R.build===R.buildArea*M.rate/1000?fmtM2(R.buildArea)+' × Rp '+dec(M.rate,2)+' Jt a m²':fmtB(R.build,1)+' in total')+'</h4>'+bar([["Structure",sp.struct,"var(--ink-3)",fmtB(sp.struct,1)],["Fit-out",sp.fit,"var(--s5)",fmtB(sp.fit,1)],["MEP",sp.mep,"var(--s3)",fmtB(sp.mep,1)],["Landscape",sp.site,"var(--s1)",fmtB(sp.site,1)]])+
     '<h4>Who pays for it</h4>'+bar([["Jaya",inv,"var(--s4)",fmtB(inv,1)+" · "+M.jFund+"%"],["Redwoods",R.build-inv,"var(--accent)",fmtB(R.build-inv,1)+" · "+(100-M.jFund)+"%"]])+
     '<h4>Who owns it</h4>'+bar([["Jaya",M.jEq,"var(--s4)",M.jEq+"% of the equity"],["Redwoods",100-M.jEq,"var(--accent)",(100-M.jEq)+"% of the equity"]])+
     '<table class="pl" style="margin-top:4px"><thead><tr><th>Project value</th><th class="n">Value</th><th class="n">Jaya’s '+M.jEq+'%</th><th class="n">Redwoods’ '+(100-M.jEq)+'%</th></tr></thead><tbody>'+
@@ -2305,7 +2309,7 @@ basis:{t:"Basis of preparation",l:"Where each figure comes from, how the model i
     '<div class="note"><div class="ic w">!</div><div><b>Office and retail mix</b><p>The saved model split built area 60% office, 40% retail. It now follows the site plan: '+fmtM2(BZ.sl.gfa)+' office in building 2 and '+fmtM2(bSum("gfa","ret"))+' at the retail rent in building 4 and the retail floors of building 5.</p></div></div>'+
     '<div class="note"><div class="ic w">!</div><div><b>Site area</b><p>The site is now 12.000 m², down from 15.000 m². The land rent is Rp '+fmtN(LRATE)+' rb a m² a year, lowered from Rp 450 rb on 14 Dec: Rp '+fmtN(LRATE)+' rb × 12.000 m² = '+fmtB(BENCH)+' a year. It applies to the Land rent deal only; the profit share, topline share and equity structures carry no land rent.</p></div></div><div class="note"><div class="ic w">!</div><div><b>Site plan figures</b><p>The build total is '+fmtM2(SP.gfa)+', confirmed on 14 Dec. BDD Center is 3.360 m², with smaller upper floors. Wellness is 1.835 m², as on the plan. Building 5 is retail with parking: '+fmtM2(bLet(BZ.rt))+' let and '+fmtM2(BZ.rt.pk)+' of parking with no rent, a split that is assumed.</p></div></div>'+
     '<div class="note"><div class="ic w">!</div><div><b>Black Box program</b><p>Its rooms add up to 1.696 m²; the PDF total says 1.695 m². Transverse seating is 312 on one page and 260 on another.</p></div></div>'+
-    '<div class="note"><div class="ic g">i</div><div><b>Build cost</b><p>The build cost counts all five buildings on the site plan, '+fmtM2(compute(M).buildArea)+', at the model’s build rate. The room programs on the BDD Center page still come from the predesign.</p></div></div>'+
+    '<div class="note"><div class="ic g">i</div><div><b>Build cost</b><p>The build cost counts all five buildings on the site plan, '+fmtM2(compute(M).buildArea)+', at the model’s build rate. The Build cost page, brought over from V2, can price the parking floors lower and add park and landscape; both are off by default. The room programs on the BDD Center page still come from the predesign.</p></div></div>'+
     '<div class="note"><div class="ic g">i</div><div><b>Scenarios and statements</b><p>Bear and Bull follow the source model’s 10-year projection. The cash flow and balance sheet are simplified: the build is funded by equity with no debt, and the buildings depreciate over 20 years.</p></div></div>'+
     '<div class="note"><div class="ic g">i</div><div><b>Not read</b><p>The source’s Low and High scenarios and its Economy and Premium cost presets weren’t opened, since that would change the saved state.</p></div></div>'+
   '</div>');
@@ -2313,6 +2317,62 @@ basis:{t:"Basis of preparation",l:"Where each figure comes from, how the model i
 };
 
 /* ---------- Router ---------- */
+
+/* ---------- v3.10: Build cost page, from the V2 Build Cost tab, on the V3 site plan ---------- */
+var BCTL={rate:{l:"Cost per m², earning floor area",min:2,max:20,step:.25,f:function(v){return "Rp "+dec(v,2)+" Jt";}},
+  pkPct:{l:"Parking floors, share of that rate",min:20,max:100,step:5,f:function(v){return v+"% · Rp "+dec(M.rate*v/100,2)+" Jt";}},
+  lsRate:{l:"Park and landscape, per m² of open land",min:0,max:8,step:.25,f:function(v){return v?"Rp "+dec(v,2)+" Jt":"Not included";}}};
+function bcSl(k){var c=BCTL[k];return '<div class="ctl"><label for="b-'+k+'">'+c.l+'</label><output id="bo-'+k+'" class="'+(M[k]!==DEF[k]?"chg":"")+'">'+c.f(M[k])+'</output><input type="range" id="b-'+k+'" data-k="'+k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+M[k]+'"></div>';}
+function bcPre(){return M.rate<=3.5?"3":M.rate<=6?"4.5":"8";}
+function bcBldCost(b){return ((b.gfa-(b.pk||0))*M.rate+(b.pk||0)*M.rate*M.pkPct/100)/1000;}
+function bcSensChart(R){var rs=[2,4,6,8,10,12,14,16,18,20],W=640,H=236,L=44,Rr=8,T=22,B=34,c=R.cost,tot=function(r){return (c.commA*r+c.pkA*r*M.pkPct/100)/1000+c.ls;},mx=tot(20),stp=niceStep(mx,4),top=Math.ceil(mx/stp)*stp;
+  var y=function(v){return T+(H-T-B)*(1-v/top);},slot=(W-L-Rr)/rs.length,bw=slot*.58,near=rs.reduce(function(a,r){return Math.abs(r-M.rate)<Math.abs(a-M.rate)?r:a;},rs[0]);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Total build cost across the build rate range">';
+  for(var v=0;v<=top+1e-9;v+=stp)s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(v?"var(--grid)":"var(--axis)")+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" class="t-3">'+dec(v,0)+' B</text>';
+  rs.forEach(function(r,i){var cx=L+slot*i+slot/2,v=tot(r),on=r===near;
+    s+='<rect class="'+A("gy")+'" x="'+(cx-bw/2)+'" y="'+y(v)+'" width="'+bw+'" height="'+Math.max(.5,y(0)-y(v))+'" rx="3" fill="'+(on?"var(--accent)":"var(--line-strong)")+'" data-tip="Rp '+r+' Jt a m²: '+fmtB(v,1)+'"/>';
+    s+='<text x="'+cx+'" y="'+(y(v)-6)+'" text-anchor="middle" font-size="11" font-weight="'+(on?700:400)+'" class="'+(on?"t-ink":"t-2")+'">'+dec(v,0)+'</text>';
+    s+='<text x="'+cx+'" y="'+(H-B+16)+'" text-anchor="middle" font-size="11" font-weight="'+(on?700:400)+'" class="'+(on?"t-ink":"t-2")+'">'+r+' Jt</text>';});
+  return s+'</svg>';}
+Object.assign(LIVE,{
+  bcKpis:function(R){var c=R.cost;return '<div class="grid g4">'+
+    kpi("Total build cost",R.build,"b2",fmtM2(c.commA)+" earning + "+fmtM2(c.pkA)+" parking"+(c.ls?" + landscape":""),"hl")+
+    kpi("Blended cost per m²","Rp "+dec(R.build/R.buildArea*1000,2)+" Jt",null,"Total ÷ "+fmtM2(R.buildArea)+" of floor area")+
+    kpi("Total built area",fmtM2(R.buildArea),null,pct(c.commA/R.buildArea*100)+" of it earns rent or income")+
+    kpi("Cost against 10-year net",dec(R.cumNet>0?R.build/R.cumNet:0,2)+"×",null,"Redwoods net "+fmtB(R.cumNet,1)+" · payback "+payTxt(R))+'</div>';},
+  bcSplit:function(R){var c=R.cost,parts=[["Earning floor area",c.comm,"var(--s1)"],["Parking floors",c.pk,"var(--ink-3)"],["Park and landscape",c.ls,"var(--s4)"]].filter(function(p){return p[1]>0;});
+    return '<div style="display:flex;gap:2px;height:26px;border-radius:6px;overflow:hidden" role="img" aria-label="Build cost by earning and non-earning space">'+parts.map(function(p){return '<span style="flex:'+p[1]+' 1 0;background:'+p[2]+'" data-tip="'+p[0]+': '+fmtB(p[1])+'"></span>';}).join("")+'</div>'+
+      '<div style="margin-top:10px">'+lg(parts.map(function(p){return [p[0]+" · "+fmtB(p[1],1)+" · "+pct(p[1]/R.build*100),p[2]];}))+'</div>'+
+      '<p class="cap">'+fmtB(c.pk+c.ls,1)+' of the build, '+pct((c.pk+c.ls)/R.build*100)+', goes into space that earns no rent: the '+fmtM2(c.pkA)+' of parking in building 5'+(c.ls?' and the '+fmtM2(SP.open)+' of open land':'')+'.</p>';},
+  bcBld:function(R){var rows=BLD.map(function(b){return [b.no+" · "+b.l,bcBldCost(b),""];}),mx=0;if(R.cost.ls)rows.push(["Park and landscape",R.cost.ls,""]);rows.forEach(function(r){mx=Math.max(mx,r[1]);});
+    return '<div class="svgw">'+hbars(rows,mx*1.02,function(r,i){return BLD[i]?BLD[i].c:"var(--s4)";},function(v){return fmtB(v,1);},{w:560,lw:210,rh:34,vw:84,label:"Build cost by building"})+'</div>';},
+  bcComp:function(R){var c=R.cost,sp=R.split,rows=[["Structure and shell","55% of buildings",sp.struct],["Fit-out and interiors","30% of buildings",sp.fit],["MEP and services","15% of buildings",sp.mep],["Park and landscape",c.ls?fmtM2(SP.open)+" of open land":"Not included",c.ls]];
+    return '<div class="tbw"><table class="tb"><thead><tr><th>Component</th><th>Basis</th><th class="n">Cost</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td class="n">'+(r[2]?fmtB(r[2]):"–")+'</td></tr>';}).join("")+
+      '<tr><td><b>Total build cost</b></td><td>'+fmtM2(R.buildArea)+' built</td><td class="n"><b>'+fmtB(R.build)+'</b></td></tr></tbody></table></div>';},
+  bcSens:function(R){var c=R.cost;return '<div class="svgw">'+bcSensChart(R)+'</div><p class="cap">Built area is '+fmtM2(R.buildArea)+': '+fmtM2(c.commA)+' earning and '+fmtM2(c.pkA)+' of parking. At Rp '+dec(M.rate,2)+' Jt a m² the build costs '+fmtB(R.build)+', '+dec(R.cumNet>0?R.build/R.cumNet:0,2)+'× the 10-year Redwoods net of '+fmtB(R.cumNet,1)+', and is paid back '+(R.pay?'in Yr '+R.pay.t+' ('+R.pay.yr+')':'after Yr 10')+'.</p>';}
+});
+PAGES.build={t:"Build cost",l:"What it costs to build the five buildings on the site plan, how much of that goes into space that earns nothing, and how the total moves with the rate per m². The rate here is the same one behind payback, the balance sheet and the deal pages.",r:function(){
+  var R=compute(M),c=R.cost;
+  return L("bcKpis")+'<div class="grid g-37">'+
+    '<div class="card ctlwrap '+A("v6-panel")+'"><div class="chead"><div><h3>Build cost rate</h3><div class="sub">Shared with the Live model</div></div><button class="btn" id="bcReset">Reset</button></div>'+
+      '<div style="padding:2px 0 10px">'+seg("bcPre",[["3","Economy"],["4.5","Standard"],["8","Premium"]],bcPre(),"Cost preset")+'</div>'+
+      bcSl("rate")+bcSl("pkPct")+bcSl("lsRate")+
+      '<div class="list" style="margin-top:10px">'+li("Earning floor area",fmtM2(c.commA))+li("Parking floors, building 5",fmtM2(c.pkA))+li("Total built area",fmtM2(R.buildArea))+li("Earning share",pct(c.commA/R.buildArea*100))+li("Open land",fmtM2(SP.open))+'</div>'+
+      '<p class="cap">Presets set the rate at Rp 3, 4,5 or 8 Jt a m². Parking at 100% and landscape not included give floor area × rate, the figure the rest of V3 uses.</p></div>'+
+    '<div style="display:flex;flex-direction:column;gap:16px;min-width:0">'+
+      card("Earning and non-earning cost","Where the build money goes",L("bcSplit"))+
+      card("Cost by building","Floor area on the 14 Dec site plan × the rate",L("bcBld"))+
+      card("What the cost is made of","Structure, fit-out and services",L("bcComp"))+
+      card("Sensitivity to the rate","Total build cost in Rp B, by rate per m²",L("bcSens"))+
+    '</div></div>';
+},after:function(root){
+  wireSeg(root,"bcPre",function(v){M.rate=+v;save();show("build");});
+  root.querySelector("#bcReset").addEventListener("click",function(){["rate","pkPct","lsRate"].forEach(function(k){M[k]=DEF[k];});save();show("build");});
+  root.querySelectorAll('input[id^="b-"]').forEach(function(inp){inp.addEventListener("input",function(){var k=inp.getAttribute("data-k");M[k]=+inp.value;
+    ["rate","pkPct","lsRate"].forEach(function(q){var o=root.querySelector("#bo-"+q);o.textContent=BCTL[q].f(M[q]);o.className=M[q]!==DEF[q]?"chg":"";});
+    var p=bcPre();root.querySelectorAll("#bcPre button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===p?"true":"false");});
+    save();ANIM=false;fillLive(root);ANIM=true;pills();});});
+}};
 function show(id){
   if(!PAGES[id])id="overview";
   CUR=id;m3Kill();dkKill();
