@@ -205,6 +205,17 @@ button.pill{cursor:pointer;font-family:inherit}button.pill:hover{border-color:va
 .svi .nm em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-left:6px}
 .svi .ac{display:flex;gap:6px;flex-wrap:wrap}
 .svfoot{font-size:11.5px;color:var(--ink-3);margin:12px 0 0;line-height:1.5}
+
+/* v3.13: share link activity */
+.acrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acurl{flex:1 1 260px;min-width:0;font-size:12.5px;font-variant-numeric:tabular-nums;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;color:var(--ink)}
+.acform{display:flex;flex-direction:column;gap:8px;max-width:340px}.acform .svin{flex:none}
+.acwho{display:flex;flex-direction:column;gap:8px}
+.acv{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.acv .nm{flex:1 1 200px;min-width:0}.acv .nm b{display:block;font-size:13.5px;overflow-wrap:anywhere}.acv .nm span{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px;overflow-wrap:anywhere}
+.acv .nu{display:flex;gap:16px}.acv .nu div{text-align:right}.acv .nu b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.acv .nu span{font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.actag{display:inline-block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-left:6px;vertical-align:1px}
+table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:break-word}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 12px;padding:7px 0;border-top:1px solid var(--line)}
 .ctl label{font-size:12.5px;color:var(--ink-2);min-width:0}
 .ctl output{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -557,6 +568,7 @@ table.pl2 .nid{font-style:normal;font-size:10px;letter-spacing:.04em;text-transf
       </div>
       <div class="ngroup"><div class="eyebrow">Setup</div>
         <button class="nav" data-p="basis"><i></i>Basis of preparation</button>
+        <button class="nav" data-p="activity" id="navAct"><i></i>Share activity</button>
       </div>
     </nav>
     <div class="partners">
@@ -603,6 +615,7 @@ table.pl2 .nid{font-style:normal;font-size:10px;letter-spacing:.04em;text-transf
     <section class="page" id="p-jaya"></section>
     <section class="page" id="p-revenue"></section>
     <section class="page" id="p-basis"></section>
+    <section class="page" id="p-activity"></section>
   </main>
 </div>
 <div class="tip" id="tip"></div>
@@ -1844,7 +1857,7 @@ var DECK=[
 function dkFoot(i){return '<div class="foot"><span>Redwoods Park v3 · BDD Center predesign</span><span>'+(edited()?"Edited model":"Saved model")+' · '+(i+1)+' / '+DECK.length+'</span></div>';}
 function dkFit(){var w=DK.wrap,s=DK.stage;if(!w||!s)return;var W=w.clientWidth,H=w.clientHeight,sc=Math.min(W/1280,H/720);
   s.style.transform="translate("+((W-1280*sc)/2)+"px,"+((H-720*sc)/2)+"px) scale("+sc+")";}
-function dkShow(i){if(!DK.stage)return;m3Kill();DK.i=(i+DECK.length)%DECK.length;var d=DECK[DK.i];
+function dkShow(i){if(!DK.stage)return;m3Kill();DK.i=(i+DECK.length)%DECK.length;var d=DECK[DK.i];trk("view","deck:"+(DK.i+1));
   ANIM=true;DK.stage.innerHTML='<div class="sl'+(d.dark?" dark":"")+'">'+d.r()+dkFoot(DK.i)+'</div>';
   var el=DK.stage.firstChild;if(d.a)d.a(el);bindTips(el);
   var c=document.getElementById("dkCnt");if(c)c.textContent=(DK.i+1)+" / "+DECK.length;
@@ -2455,9 +2468,77 @@ document.getElementById("svw").addEventListener("click",function(e){
     SV=SV.filter(function(q){return q.id!==id;});if(SVC===id)SVC=null;svStore();SVMSG="Deleted “"+x.name+"”.";SVDEL=null;svDraw();pills();}});
 document.addEventListener("keydown",function(e){if(!document.getElementById("svw").classList.contains("on"))return;
   if(e.key==="Escape"){e.stopPropagation();svShut();}else if(e.key==="Enter"&&e.target.id==="svN"){e.preventDefault();svAdd();}},true);
+
+/* ---------- v3.13: share link activity ----------
+   The copy at share.redwoods.solutions records each open and each page viewed (never on other hosts).
+   The log is read on redwoods.solutions, after sign-in, from the Share activity page. */
+var SHARE_HOST="share.redwoods.solutions",ON_SHARE=location.hostname===SHARE_HOST,ON_MAIN=/^(www\.)?redwoods\.solutions$/.test(location.hostname);
+var TRK={vid:null,label:"",last:"",lastT:0,off:false,opened:false,link:"redwoodspark"};
+(function(){if(!ON_SHARE)return;
+  var seg=location.pathname.split("/").filter(Boolean)[0];if(seg&&/^[a-z0-9-]{1,40}$/.test(seg))TRK.link=seg;
+  try{if(/[?&]notrack\b/.test(location.search))localStorage.setItem("rwv3-notrack","1");TRK.off=localStorage.getItem("rwv3-notrack")==="1";
+    var v=localStorage.getItem("rwv3-vid");if(!/^[a-z0-9]{8,24}$/.test(v||"")){v=(Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/g,"").slice(0,16);localStorage.setItem("rwv3-vid",v);}TRK.vid=v;
+    var m=/[?&]for=([^&#]*)/.exec(location.search);if(m){var l=decodeURIComponent(m[1].replace(/\+/g," ")).trim().slice(0,60);if(l)localStorage.setItem("rwv3-for",l);}
+    TRK.label=localStorage.getItem("rwv3-for")||"";
+  }catch(e){if(!TRK.vid)TRK.vid=(Math.random().toString(36).slice(2)+"00000000").replace(/[^a-z0-9]/g,"").slice(0,12);}
+  var nb=document.getElementById("navAct");if(nb)nb.parentNode.removeChild(nb);})();
+function trk(ev,page){if(!ON_SHARE||TRK.off||!TRK.vid)return;var now=Date.now();if(ev==="view"&&page===TRK.last&&now-TRK.lastT<30000)return;TRK.last=page;TRK.lastT=now;
+  try{fetch("/t.php",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json","X-RWD":"1"},body:JSON.stringify({link:TRK.link,event:ev,page:page,vid:TRK.vid,label:TRK.label,ref:(document.referrer||"").slice(0,200)})}).catch(function(){});}catch(e){}}
+var AC={days:30,data:null,state:"idle",err:"",name:""};
+function acApi(action,opt){opt=opt||{};return fetch("/api/api.php?action="+action+(opt.q||""),{method:opt.method||"GET",credentials:"same-origin",headers:{"Content-Type":"application/json","X-RWD":"1"},body:opt.body||null}).then(function(r){return r.json().catch(function(){return null;}).then(function(j){return {ok:r.ok,status:r.status,j:j};});});}
+function acUA(u){u=u||"";var os=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Mac OS X|Macintosh/.test(u)?"Mac":/Linux/.test(u)?"Linux":"Unknown device";
+  var br=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/Firefox\//.test(u)?"Firefox":/Chrome\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":"browser";return br+" on "+os;}
+function acPage(p){var m=/^deck:(\d+)$/.exec(p||"");if(m){var d=DECK[+m[1]-1];return "Presentation · slide "+m[1]+(d?" · "+d.t:"");}return PAGES[p]?PAGES[p].t:(p||"–");}
+function acWhen(t){var d=new Date(t);if(isNaN(d))return "–";return d.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}
+function acAgo(t,now){var s=Math.max(0,(now-new Date(t))/1000);if(s<90)return "just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" h ago";var d=Math.round(s/86400);return d+(d===1?" day ago":" days ago");}
+function acWho(e){return e.label?e.label:"Visitor "+String(e.visitor||"").slice(0,4).toUpperCase();}
+function acLink(){var n=AC.name.trim();return "https://"+SHARE_HOST+"/redwoodspark/"+(n?"?for="+encodeURIComponent(n).replace(/%20/g,"+"):"");}
+function acDayChart(ev,days,now){var n=Math.min(days,30),W=560,H=240,L=30,Rr=8,T=22,B=30,by={},mx=1,i,k;
+  ev.forEach(function(e){if(e.event!=="open")return;var d=new Date(e.ts);k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();by[k]=(by[k]||0)+1;});
+  var ds=[];for(i=n-1;i>=0;i--){var d=new Date(now.getTime()-i*86400000);k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();ds.push({d:d,v:by[k]||0});mx=Math.max(mx,by[k]||0);}
+  var stp=Math.max(1,niceStep(mx,4)),top=Math.ceil(mx/stp)*stp,y=function(v){return T+(H-T-B)*(1-v/top);},slot=(W-L-Rr)/n,bw=Math.min(22,slot*.62),s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Opens of the share link per day">';
+  for(var v=0;v<=top+1e-9;v+=stp)s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(v?"var(--grid)":"var(--axis)")+'"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" class="t-3">'+Math.round(v)+'</text>';
+  var every=n>20?7:n>10?2:1;
+  ds.forEach(function(o,i){var cx=L+slot*i+slot/2,lab=o.d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+    if(o.v)s+='<rect x="'+(cx-bw/2)+'" y="'+y(o.v)+'" width="'+bw+'" height="'+(y(0)-y(o.v))+'" rx="3" fill="var(--accent)" data-tip="'+lab+': '+o.v+(o.v===1?" open":" opens")+'"/><text x="'+cx+'" y="'+(y(o.v)-5)+'" text-anchor="middle" font-size="11" font-weight="700" class="t-ink">'+o.v+'</text>';
+    if((n-1-i)%every===0)s+='<text x="'+cx+'" y="'+(H-B+16)+'" text-anchor="middle" font-size="10.5" class="t-2">'+lab+'</text>';});
+  return s+'</svg>';}
+function acDraw(root){var w=root.querySelector("#actW");if(!w)return;var h="";
+  if(!ON_MAIN){w.innerHTML=card("Share link activity","Who opened the share link, when, and what they looked at",'<p class="cap" style="margin:0">The log is kept on the server and can only be read on the main dashboard, after signing in. Open <b>redwoods.solutions/dashboard-v3/#activity</b> to see it.</p>');return;}
+  if(AC.state==="loading"||AC.state==="idle"){w.innerHTML=card("Share link activity","",'<p class="cap" style="margin:0">Loading the log…</p>');return;}
+  if(AC.state==="signin"){w.innerHTML=card("Sign in to see share activity","The log is private. Use your Redwoods Hub account.",'<form class="acform" id="acF"><input class="svin" id="acU" placeholder="Username" autocomplete="username" aria-label="Username"><input class="svin" id="acP" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password"><p class="svmsg" id="acM" role="alert" style="color:var(--bad);margin:0">'+esc(AC.err)+'</p><div><button class="btn pri" type="submit">Sign in</button></div></form>');
+    root.querySelector("#acF").addEventListener("submit",function(e){e.preventDefault();var u=root.querySelector("#acU").value.trim(),p=root.querySelector("#acP").value;if(!u||!p){AC.err="Enter your username and password.";acDraw(root);return;}
+      acApi("login",{method:"POST",body:JSON.stringify({username:u,password:p})}).then(function(r){if(r.ok&&r.j&&r.j.ok){AC.err="";acLoad(root);}else{AC.err=(r.j&&r.j.error)||"Could not sign in.";acDraw(root);}}).catch(function(){AC.err="Could not reach the server.";acDraw(root);});});return;}
+  if(AC.state==="error"){w.innerHTML=card("Share link activity","",'<p class="cap" style="margin:0 0 10px">'+esc(AC.err)+'</p><button class="btn" id="acRe" type="button">Try again</button>');root.querySelector("#acRe").addEventListener("click",function(){acLoad(root);});return;}
+  var ev=AC.data.events||[],now=new Date(AC.data.now||Date.now()),opens=ev.filter(function(e){return e.event==="open";}),vis={},pages={},order=[];
+  ev.forEach(function(e){var key=e.label?"l:"+e.label.toLowerCase():"v:"+e.visitor,v=vis[key];if(!v){v=vis[key]={id:e.visitor,label:e.label||"",opens:0,pg:{},dev:{},last:e.ts,first:e.ts,ip:e.ip,ua:e.ua};order.push(v);}
+    v.dev[e.visitor]=1;if(e.event==="open")v.opens++;v.pg[e.page]=1;if(e.ts<v.first)v.first=e.ts;if(e.ts>v.last){v.last=e.ts;v.ip=e.ip;v.ua=e.ua;}
+    if(e.event==="view"||e.event==="open")pages[e.page]=(pages[e.page]||0)+1;});
+  var top=Object.keys(pages).sort(function(a,b){return pages[b]-pages[a];}),last=ev[0];
+  h+='<div class="grid g4">'+kpi("Opens",String(opens.length),null,"In the last "+AC.days+" days")+kpi("People",String(order.length),null,order.filter(function(v){return v.label;}).length+" came through a named link")+
+    kpi("Last activity",last?acAgo(last.ts,now):"None yet",null,last?esc(acWho(last))+" · "+esc(acPage(last.page)):"Nobody has opened the link in this period","hl")+
+    kpi("Most viewed",top.length?esc(acPage(top[0])):"–",null,top.length?pages[top[0]]+(pages[top[0]]===1?" view":" views"):"No views yet")+'</div>';
+  h+='<div class="grid g2">'+card("Share link","Send this address. Add a name to know who opened it.",
+      '<div class="acrow"><input class="svin" id="acN" maxlength="60" placeholder="Name of the person, e.g. Jaya Property" aria-label="Name for the link" value="'+esc(AC.name)+'"><button class="btn" id="acCp" type="button">Copy link</button></div><div class="acurl" id="acUrl" style="margin-top:8px">'+esc(acLink())+'</div><p class="cap" id="acCm">A named link records that name each time it is opened. The plain link shows visitors as numbered devices.</p>',
+      '<div style="display:flex;gap:8px;align-items:center">'+seg("acDays",[["7","7 days"],["30","30 days"],["90","90 days"]],AC.days,"Period")+'<button class="btn" id="acRf" type="button">Refresh</button></div>')+
+    card("Opens per day","Each time the link was opened, last "+Math.min(AC.days,30)+" days",'<div class="svgw">'+acDayChart(ev,AC.days,now)+'</div>')+'</div>';
+  h+='<div class="grid g2">'+card("Who opened it",order.length?order.length+(order.length===1?" person":" people")+", most recent first":"",order.length?'<div class="acwho">'+order.slice(0,40).map(function(v){return '<div class="acv"><div class="nm"><b>'+esc(v.label||"Visitor "+String(v.id).slice(0,4).toUpperCase())+(v.label?'<em class="actag">Named link</em>':"")+'</b><span>'+esc(acUA(v.ua))+' · IP '+esc(v.ip||"unknown")+(Object.keys(v.dev).length>1?" · "+Object.keys(v.dev).length+" devices":"")+'</span><span>Last seen '+esc(acWhen(v.last))+' · first seen '+esc(acWhen(v.first))+'</span></div><div class="nu"><div><b>'+v.opens+'</b><span>Opens</span></div><div><b>'+Object.keys(v.pg).length+'</b><span>Pages</span></div></div></div>';}).join("")+'</div>':'<p class="cap" style="margin:0">Nobody has opened the link in this period.</p>')+
+    card("What they looked at","Views by page",top.length?'<div class="svgw">'+hbars(top.slice(0,12).map(function(p){return [acPage(p),pages[p],""];}),pages[top[0]]*1.02,function(){return "var(--s2)";},function(v){return String(Math.round(v));},{w:520,lw:270,rh:32,vw:40,label:"Views by page"})+'</div>':'<p class="cap" style="margin:0">No pages viewed in this period.</p>')+'</div>';
+  h+=card("Activity log","Newest first · times are in your local time"+(ev.length>300?" · latest 300 of "+ev.length:""),ev.length?'<div class="tbw"><table class="tb aclog"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Device</th><th>IP</th></tr></thead><tbody>'+ev.slice(0,300).map(function(e){return '<tr><td style="white-space:nowrap">'+esc(acWhen(e.ts))+'</td><td class="wr"><b>'+esc(acWho(e))+'</b></td><td class="wr">'+(e.event==="open"?"Opened the link · ":"")+esc(acPage(e.page))+'</td><td class="wr">'+esc(acUA(e.ua))+'</td><td>'+esc(e.ip||"–")+'</td></tr>';}).join("")+'</tbody></table></div>':'<p class="cap" style="margin:0">Nothing recorded yet. Activity appears here once someone opens '+SHARE_HOST+'/redwoodspark.</p>');
+  w.innerHTML=h;bindTips(w);
+  wireSeg(w,"acDays",function(v){AC.days=+v;acLoad(root);});
+  w.querySelector("#acRf").addEventListener("click",function(){acLoad(root);});
+  var ni=w.querySelector("#acN");ni.addEventListener("input",function(){AC.name=ni.value;w.querySelector("#acUrl").textContent=acLink();});
+  w.querySelector("#acCp").addEventListener("click",function(){var t=acLink(),m=w.querySelector("#acCm"),ok=function(){m.textContent="Copied: "+t;},no=function(){m.textContent="Copy didn’t work here. Select the address above and copy it.";};
+    try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,no);else no();}catch(e){no();}});}
+function acLoad(root){if(!ON_MAIN){acDraw(root);return;}AC.state="loading";acDraw(root);
+  acApi("share_log",{q:"&days="+AC.days}).then(function(r){if(r.status===401){AC.state="signin";}else if(r.ok&&r.j&&r.j.ok){AC.data=r.j;AC.state="ok";}else{AC.state="error";AC.err=(r.j&&r.j.error)||"The activity log isn’t available right now.";}
+    if(CUR==="activity")acDraw(root);}).catch(function(){AC.state="error";AC.err="Could not reach the server.";if(CUR==="activity")acDraw(root);});}
+PAGES.activity={t:"Share activity",l:"Who opened the share link, when they opened it and which pages they looked at. Recorded only on share.redwoods.solutions, and visible here after signing in.",r:function(){return '<div id="actW" style="display:flex;flex-direction:column;gap:16px"></div>';},after:function(root){acLoad(root);}};
+if(ON_SHARE)delete PAGES.activity;
 function show(id){
   if(!PAGES[id])id="overview";
-  CUR=id;m3Kill();dkKill();
+  CUR=id;m3Kill();dkKill();trk(TRK.opened?"view":"open",id);TRK.opened=true;
   document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("on",p.id==="p-"+id);});
   document.querySelectorAll(".nav").forEach(function(n){if(n.getAttribute("data-p")===id)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current");});
   var root=document.getElementById("p-"+id);

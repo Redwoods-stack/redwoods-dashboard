@@ -2,7 +2,7 @@
 // ============================================================================
 // Redwoods dashboard — cloud sync API (single router)
 // Per-user accounts; saves each user's dashboard state per project.
-// Endpoints (via ?action=):  register | login | logout | me | load | save
+// Endpoints (via ?action=):  register | login | logout | me | load | save | share_log
 // ============================================================================
 declare(strict_types=1);
 
@@ -67,8 +67,8 @@ function body(): array {
   return is_array($j) ? $j : [];
 }
 function db(array $c): PDO {
-  $dsn = "mysql:host={$c['db_host']};dbname={$c['db_name']};charset=utf8mb4";
-  return new PDO($dsn, $c['db_user'], $c['db_pass'], [
+  $dsn = $c['db_dsn'] ?? "mysql:host={$c['db_host']};dbname={$c['db_name']};charset=utf8mb4";
+  return new PDO($dsn, $c['db_user'] ?? null, $c['db_pass'] ?? null, [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     PDO::ATTR_EMULATE_PREPARES   => false,
@@ -167,6 +167,25 @@ switch ($action) {
     );
     $st->execute([$_SESSION['uid'], $proj, $data]);
     out(['ok' => true]);
+  }
+
+  // Share link activity (written by track.php). Signed-in users only.
+  case 'share_log': {
+    if (!isset($_SESSION['uid'])) out(['error' => 'Not logged in.'], 401);
+    $days = max(1, min(365, (int)($_GET['days'] ?? 30)));
+    try {
+      $st = $pdo->prepare(
+        'SELECT ts, link, event, page, visitor, label, ip, ua, ref FROM share_events
+         WHERE ts > ? ORDER BY id DESC LIMIT 2000'
+      );
+      $st->execute([gmdate('Y-m-d H:i:s', time() - $days * 86400)]);
+      $rows = $st->fetchAll();
+    } catch (Throwable $e) {
+      $rows = [];   // nobody has opened the link yet, so the table does not exist
+    }
+    foreach ($rows as &$r) { $r['ts'] = str_replace(' ', 'T', (string)$r['ts']) . 'Z'; }
+    unset($r);
+    out(['ok' => true, 'days' => $days, 'now' => gmdate('Y-m-d\TH:i:s\Z'), 'events' => $rows]);
   }
 
   default:
