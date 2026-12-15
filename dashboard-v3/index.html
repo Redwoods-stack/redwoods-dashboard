@@ -425,6 +425,7 @@ table.pl2 th small{display:block;font-weight:400;letter-spacing:0;text-transform
 table.pl2 th:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--surface);z-index:1}
 table.pl2 td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--ink)}
 table.pl2 td:first-child{text-align:left;padding-left:0;color:var(--ink-2);position:sticky;left:0;background:var(--surface);min-width:200px;z-index:1}
+table.pl2 td:first-child{white-space:normal;min-width:150px}
 table.pl2 tr.in td:first-child{padding-left:14px}
 table.pl2 tr.hd td{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding-top:14px;border-bottom-color:var(--line-strong)}
 table.pl2 tr.sub td{font-weight:700;background:var(--surface-2)}
@@ -603,7 +604,8 @@ var BLD=[ /* no = number on the plan; use: off = let at the office rent, ret = l
 function bLet(b){return b.gfa-(b.pk||0);}
 /* v3.9: the Rp 400 rb land rate belongs to the land rent deal only; profit share, topline share and equity views show no rent benchmark */
 function noBench(k){return k!=="rent";}
-function isTop(k){return k==="top"||k==="eq";}
+/* v3.11: one structure at a time. Equity is equity only: no rent and no topline share on top of the stake */
+function isTop(k){return k==="top";}
 var BZ={};BLD.forEach(function(b){BZ[b.z]=b;});
 function bSum(f,use){var t=0;BLD.forEach(function(b){if(!use||b.use===use)t+=(use&&f==="gfa")?bLet(b):(b[f]||0);});return t;}
 var SP={gfa:bSum("gfa"),fp:bSum("fp")};SP.open=LAND-SP.fp;SP.cov=SP.fp/LAND*100;SP.far=SP.gfa/LAND;SP.gap=SP.gfa-BLD_TARGET;
@@ -613,7 +615,7 @@ var CREA=[["Function hall & events",2.5],["Material Library",1.2],["Sponsorship 
 var SCEN={bear:{l:"Bear",c:"var(--down)",d:"Occupancy −15 pts, rent escalation halved, opex +5%: the stress test",occ:-15,esc:.5,opex:5},
   base:{l:"Base",c:"var(--accent)",d:"The Live model as set: the saved assumptions unless you moved a slider",occ:0,esc:1,opex:0},
   bull:{l:"Bull",c:"var(--s2)",d:"Occupancy +10 pts (capped at 100%), rent escalation ×1,5: the upside case",occ:10,esc:1.5,opex:0}};
-var DEF={dev:75,off:60,rentO:175,rentR:175,sc:60,occO:95,occR:90,occ1:50,memb:3.0,crea:5.5,opex:35,share:30,esc:5,opg:7,rate:8.0,pkPct:100,lsRate:0,brief:"latest",scen:"base",jFund:35,jEq:35,jLand:"share",jRent:4.8,jEsc:0,jM:"eq",jRentM:400,jTop:18,jEqLand:"top",jPL:"v2"};
+var DEF={dev:75,off:60,rentO:175,rentR:175,sc:60,occO:95,occR:90,occ1:50,memb:3.0,crea:5.5,opex:35,share:30,esc:5,opg:7,rate:8.0,pkPct:100,lsRate:0,brief:"latest",scen:"base",jFund:35,jEq:35,jLand:"share",jRent:4.8,jEsc:0,jM:"eq",jRentM:400,jTop:18,jEqLand:"none",jPL:"v2"};
 var M=load();
 function load(){var m={},k;for(k in DEF)m[k]=DEF[k];
   try{var s=JSON.parse(localStorage.getItem("rwv3-model")||"null");if(s)for(k in DEF)if(s[k]!=null&&typeof s[k]===typeof DEF[k])m[k]=s[k];}catch(e){}
@@ -623,7 +625,7 @@ function load(){var m={},k;for(k in DEF)m[k]=DEF[k];
   try{if(!localStorage.getItem("rwv3-site12")){m.jRent=m.jRentM*LAND/1e6;localStorage.setItem("rwv3-site12","1");}}catch(e){}
   /* the land payment moved from Rp 450 rb to Rp 400 rb a m² on 14 Dec: carry a saved model across once */
   try{if(!localStorage.getItem("rwv3-rent400")){if(m.jRentM===450)m.jRentM=400;m.jRent=m.jRentM*LAND/1e6;localStorage.setItem("rwv3-rent400","1");}}catch(e){}
-  m.brief="latest";if(!SCEN[m.scen])m.scen="base";if(m.jLand!=="rent")m.jLand="share";if(!/^(rent|top|eq)$/.test(m.jM))m.jM="eq";m.jEqLand="top";if(!/^(v2|rent|top|eq)$/.test(m.jPL))m.jPL="v2";
+  m.brief="latest";if(!SCEN[m.scen])m.scen="base";if(m.jLand!=="rent")m.jLand="share";if(!/^(rent|top|eq)$/.test(m.jM))m.jM="eq";m.jEqLand="none";if(!/^(v2|rent|top|eq)$/.test(m.jPL))m.jPL="v2";
   return m;}
 function save(){try{localStorage.setItem("rwv3-model",JSON.stringify(M));}catch(e){}}
 function edited(){for(var k in DEF){if(/^(brief|scen|j[A-Z])/.test(k))continue;if(M[k]!==DEF[k])return true;}return false;}
@@ -789,7 +791,7 @@ function wfall(p,label){
   var W=640,H=270,L=54,R=12,T=28,B=42,nm=niceMax(Math.max(p.gross,1),3),max=nm.max;
   var y=function(v){return T+(H-T-B)*(1-v/max);};
   var bars=[["Gross revenue",0,p.gross,"var(--s1)"],["Operating costs",p.gross-p.opex,p.gross,"var(--down)"],
-    [p.jeq>0?"Land and Jaya equity":p.dm?"Land payment to Jaya":"Profit share to Bintaro",p.net,p.gross-p.opex,"var(--s4)"],["Redwoods net",0,p.net,"var(--ink)"]];
+    [p.dm==="eq"?"Jaya equity share":p.dm?"Land payment to Jaya":"Profit share to Bintaro",p.net,p.gross-p.opex,"var(--s4)"],["Redwoods net",0,p.net,"var(--ink)"]];
   var slot=(W-L-R)/4,bw=78,s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label||"Waterfall")+'">';
   for(var v=0;v<=max+1e-9;v+=nm.step){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--grid)"/>'+
     '<text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="11" class="t-3">'+dec(v,0)+' B</text>';}
@@ -798,7 +800,7 @@ function wfall(p,label){
     s+='<rect class="'+A("gy")+'" style="animation-delay:'+(i*120)+'ms" x="'+x+'" y="'+top+'" width="'+bw+'" height="'+h+'" rx="5" fill="'+b[3]+'" data-tip="'+esc(b[0])+': '+(neg?"− ":"")+fmtB(val)+'"/>';
     if(i<3){var ny=y(i===0?b[2]:b[1]);s+='<line x1="'+(x+bw)+'" x2="'+(x+slot)+'" y1="'+ny+'" y2="'+ny+'" stroke="var(--axis)" stroke-dasharray="3 3"/>';}
     s+='<text x="'+(x+bw/2)+'" y="'+(top-8)+'" text-anchor="middle" font-size="12" font-weight="700" class="t-ink">'+(neg?"− ":"")+fmtB(val)+'</text>';
-    var lab=b[0]==="Profit share to Bintaro"?["Profit share","to Bintaro"]:b[0]==="Land and Jaya equity"?["Land and","Jaya equity"]:b[0]==="Land payment to Jaya"?["Land payment","to Jaya"]:b[0].split(" ");
+    var lab=b[0]==="Profit share to Bintaro"?["Profit share","to Bintaro"]:b[0]==="Jaya equity share"?["Jaya’s","equity share"]:b[0]==="Land payment to Jaya"?["Land payment","to Jaya"]:b[0].split(" ");
     s+='<text x="'+(x+bw/2)+'" y="'+(H-B+16)+'" text-anchor="middle" font-size="11" class="t-2">'+esc(lab[0])+'</text>';
     if(lab[1])s+='<text x="'+(x+bw/2)+'" y="'+(H-B+30)+'" text-anchor="middle" font-size="11" class="t-2">'+esc(lab[1])+'</text>';
   });
@@ -1073,12 +1075,12 @@ var LIVE={
     li("Opex, "+M.opex+"%","− "+fmtB(y.opex))+li("Profit share, "+M.share+"%","− "+fmtB(y.share))+
     '<div class="li"><b>Redwoods net</b><span style="color:var(--accent);font-weight:700">'+fmtB(y.net)+'</span></div></div>';},
   pjKpis:function(R){return '<div class="grid g4">'+
-    kpi("Cumulative revenue",R.cumRev,"b2","All streams, 10 years")+kpi("Cumulative Redwoods net",R.cumNet,"b2",R.dm==="eq"?"After opex, land and Jaya’s equity share":"After opex and the land payment")+
-    kpi(R.dm?"Paid for the land":"Cumulative to Bintaro",R.cumShare,"b2",(R.dm?dealLbl(R.dm,1):"Profit share")+", 10 years")+kpi("Payback",payTxt(R),null,"Against "+fmtB(R.build)+(R.dm==="eq"?", Redwoods’ share of the build":""),"hl")+'</div>';},
+    kpi("Cumulative revenue",R.cumRev,"b2","All streams, 10 years")+kpi("Cumulative Redwoods net",R.cumNet,"b2",R.dm==="eq"?"After opex and Jaya’s equity share":"After opex and the land payment")+
+    (R.dm==="eq"?kpi("Jaya’s profit share",R.cumJeq,"b2",M.jEq+"% of net profit, 10 years"):kpi(R.dm?"Paid for the land":"Cumulative to Bintaro",R.cumShare,"b2",(R.dm?dealLbl(R.dm,1):"Profit share")+", 10 years"))+kpi("Payback",payTxt(R),null,"Against "+fmtB(R.build)+(R.dm==="eq"?", Redwoods’ share of the build":""),"hl")+'</div>';},
   pjChart:function(R){return '<div class="svgw">'+projChart(R,PY)+'</div>'+stkLegend()+'<p class="cap">Tap a year to see its economics below.</p>';},
   pjYear:function(R){var r=R.rows[PY-1];return '<div class="svgw">'+wfall(r,"Year "+PY)+'</div><div class="mini2">'+
     '<div class="b"><div class="eyebrow">Occupancy</div><div class="v">'+pct(r.occ)+'</div><div class="d">'+(PY<=2?"Ramp year":"Stabilised")+'</div></div>'+
-    (noBench(r.dm)?'<div class="b"><div class="eyebrow">'+(r.dm?"Topline share to Jaya":"Profit share to Bintaro")+'</div><div class="v">'+fmtB(r.share)+'</div><div class="d">'+(r.dm?M.jTop+'% of gross revenue':M.share+'% of net operating income')+'</div></div>':'<div class="b'+(r.cov>=100?" hl":"")+'"><div class="eyebrow">Benchmark coverage</div><div class="v">'+pct(r.cov)+'</div><div class="d">'+fmtB(r.share)+' for the land</div></div>')+
+    (noBench(r.dm)?'<div class="b"><div class="eyebrow">'+(r.dm==="eq"?"Jaya’s profit share":r.dm?"Topline share to Jaya":"Profit share to Bintaro")+'</div><div class="v">'+fmtB(r.dm==="eq"?r.jeq:r.share)+'</div><div class="d">'+(r.dm==="eq"?M.jEq+'% of net profit':r.dm?M.jTop+'% of gross revenue':M.share+'% of net operating income')+'</div></div>':'<div class="b'+(r.cov>=100?" hl":"")+'"><div class="eyebrow">Benchmark coverage</div><div class="v">'+pct(r.cov)+'</div><div class="d">'+fmtB(r.share)+' for the land</div></div>')+
     '<div class="b"><div class="eyebrow">Net margin</div><div class="v">'+pct(r.margin)+'</div><div class="d">Opex '+fmtB(r.opex)+'</div></div>'+
     '<div class="b"><div class="eyebrow">Cumulative net</div><div class="v">'+fmtB(r.cum,1)+'</div><div class="d">'+(r.cum>=R.build?"Build cost recovered":"vs "+fmtB(R.build,1)+" build")+'</div></div></div>';},
   pjPay:function(R){return '<div class="svgw">'+payChart(R)+'</div>';},
@@ -1586,7 +1588,7 @@ function landBar(R){
 var CAPS={bb:"2 floors",sl:"5 floors + rooftop",dc:"3 floors",sc:"2 floors",rt:"5 floors"};
 var DM={rent:{l:"Land rent",c:"var(--s4)",d:"A fixed rent per m² of land, whatever the year earns."},
   top:{l:"Topline share",c:"var(--s1)",d:"A share of gross revenue instead of rent, no fixed commitment."},
-  eq:{l:"Equity",c:"var(--s2)",d:"Jaya funds part of the build for a stake, plus a topline share. No rent."}};
+  eq:{l:"Equity",c:"var(--s2)",d:"Jaya funds part of the build for a share of the profit."}};
 function showcase(ids){var set=ids.join(",");
   return '<div class="shw n'+ids.length+'">'+ids.map(function(id,i){var g=GBY[id];
     return '<button class="th" data-img="'+id+'" data-set="'+set+'" aria-label="Open full size: '+esc(g[2])+'"><img src="img/'+(i===0||ids.length<=3?"p":"t")+id+'.jpg" alt="'+esc(g[2])+'"><span>'+esc(g[2])+'</span></button>';}).join("")+'</div>';}
@@ -1599,11 +1601,11 @@ function slideshowWire(el){var big=el.querySelector(".ssb"),tabs=[].slice.call(e
     tabs.forEach(function(b){b.setAttribute("aria-selected",String(b.getAttribute("data-k")===id));});}
   tabs.forEach(function(b,i){b.addEventListener("click",function(e){e.stopPropagation();pick(b.getAttribute("data-k"));});
     b.addEventListener("keydown",function(e){var d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();e.stopPropagation();var n=tabs[(i+d+tabs.length)%tabs.length];n.focus();pick(n.getAttribute("data-k"));});});}
-/* One land deal on one model: method is rent, top (share of gross revenue) or eq (equity plus a land payment) */
+/* One land deal on one model: method is rent, top (share of gross revenue) or eq (equity only: a stake in the profit, no land payment) */
 function deal(m,method){
   method=method||m.jM;var R=compute(m),isEq=method==="eq",eq=isEq?m.jEq/100:0,inv=isEq?R.build*m.jFund/100:0,rinv=R.build-inv,lm=isEq?m.jEqLand:method;
   var rent0=m.jRentM*LAND/1e6,rows=[],cl=0,cdj=0,cdr=0,cp=0,pay=null,pr=null,pj=null,cv=null;
-  function land(g,t,noi){return lm==="v2"?noi*m.share/100:lm==="rent"?rent0*Math.pow(1+m.jEsc/100,t-1):g*m.jTop/100;}
+  function land(g,t,noi){return lm==="none"?0:lm==="v2"?noi*m.share/100:lm==="rent"?rent0*Math.pow(1+m.jEsc/100,t-1):g*m.jTop/100;}
   R.rows.forEach(function(r){var l=land(r.gross,r.t,r.netPre),net=r.netPre-l,dj=net*eq,dr=net-dj,prev=cp;cl+=l;cdj+=dj;cdr+=dr;cp+=net;
     if(pay==null&&cp>=R.build&&net>0)pay={t:r.t,yr:r.yr,frac:(r.t-1)+(R.build-prev)/(cp-prev)};
     if(pr==null&&cdr>=rinv&&dr>0)pr={t:r.t,yr:r.yr};
@@ -1638,7 +1640,7 @@ function dealChart(D){
 function optCards(m){return '<div class="opts">'+["rent","top","eq"].map(function(k){var D=deal(m,k),on=k===M.jM,o=D.rows[4];
   return '<button class="opt" data-m="'+k+'" aria-pressed="'+on+'" style="--c:'+DM[k].c+'"><div class="oh"><span class="on2">'+DM[k].l+'</span><span class="otag">'+(on?"Showing":"Tap to show")+'</span></div><div class="od">'+DM[k].d+'</div>'+
     '<div class="og"><div><b>'+fmtB(D.landT+D.divJ,1)+'</b><span>To Jaya, 10 yrs</span></div><div><b>'+fmtB(D.divR,1)+'</b><span>Redwoods net, 10 yrs</span></div>'+
-    '<div><b>'+(D.fixed?fmtJtM(D.fixed):"None")+'</b><span>Fixed a month</span></div>'+(D.lm==="rent"?'<div><b>Rp '+dec(o.m2,0)+' rb</b><span>Per m² land, Yr 5</span></div>':'<div><b>'+fmtB(o.land,1)+'</b><span>Topline share, Yr 5</span></div>')+'</div></button>';}).join("")+'</div>';}
+    '<div><b>'+(D.fixed?fmtJtM(D.fixed):"None")+'</b><span>Fixed a month</span></div>'+(D.lm==="rent"?'<div><b>Rp '+dec(o.m2,0)+' rb</b><span>Per m² land, Yr 5</span></div>':D.lm==="none"?'<div><b>'+fmtB(o.dj,1)+'</b><span>Profit share, Yr 5</span></div>':'<div><b>'+fmtB(o.land,1)+'</b><span>Topline share, Yr 5</span></div>')+'</div></button>';}).join("")+'</div>';}
 var OCTL={jRentM:{l:"Land rent per m² a year",min:0,max:900,step:25,f:function(v){return "Rp "+fmtN(v)+" rb · "+fmtB(v*LAND/1e6)+" a year";}},
   jEsc:{l:"Rent escalation a year",min:0,max:10,step:.5,f:function(v){return dec(v,1)+"%";}},
   jTop:{l:"Share of gross revenue",min:5,max:40,step:1,f:function(v){return v+"% of topline";}},
@@ -1646,10 +1648,12 @@ var OCTL={jRentM:{l:"Land rent per m² a year",min:0,max:900,step:25,f:function(
   jEq:{l:"Jaya’s equity stake",min:0,max:100,step:1,f:function(v){return v+"%";}}};
 function optSl(k){var c=OCTL[k];return '<div class="ctl"><label for="o-'+k+'">'+c.l+'</label><output id="oo-'+k+'">'+c.f(M[k])+'</output><input type="range" id="o-'+k+'" data-k="'+k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+M[k]+'"></div>';}
 function optCtl(){var m=M.jM,lm=m==="eq"?M.jEqLand:m,s="";
-  if(m==="eq")s+=optSl("jFund")+optSl("jEq");
+  if(m==="eq")return optSl("jFund")+optSl("jEq");
   s+=lm==="rent"?optSl("jRentM")+optSl("jEsc"):optSl("jTop");
   return s;}
 function optNote(D){var o=D.rows[4],rent=D.lm==="rent";
+  if(D.lm==="none")return '<div class="two">'+st(fmtB(o.dj,2),"Jaya’s profit share, Yr 5")+st(fmtB(D.divJ,1),"Jaya’s profit share, 10 years")+'</div>'+
+    '<p class="cap2">No rent and no topline share: Jaya is paid only through its '+M.jEq+'% stake. Its investment pays back from that share in '+yrTxt(D.pj)+'.</p>';
   return '<div class="two">'+(rent?st("Rp "+dec(o.m2,0)+" rb","Jaya per m² of land, Yr 5 · rent set at Rp "+fmtN(M.jRentM)+" rb")+st(fmtB(D.fixed*12,2),"Land rent a year at opening"):st(fmtB(o.land,2),"Topline share to Jaya, Yr 5")+st(fmtB(D.landT,1),"Topline share to Jaya, 10 years"))+'</div>'+
     '<p class="cap2">'+(rent?"Rent is due whatever the year earns: "+fmtJtM(D.fixed)+" a month from opening.":"No fixed commitment and no land rent: the payment follows revenue.")+
     (D.method==="eq"?" Jaya’s investment pays back from its profit share in "+yrTxt(D.pj)+".":"")+'</p>';}
@@ -1657,7 +1661,7 @@ function optWire(el,redraw){
   el.querySelectorAll('input[id^="o-"]').forEach(function(inp){inp.addEventListener("input",function(){var k=inp.getAttribute("data-k");M[k]=+inp.value;if(k==="jRentM")M.jRent=M.jRentM*LAND/1e6;
     el.querySelector("#oo-"+k).textContent=OCTL[k].f(M[k]);save();redraw();});});
   wireSeg(el,"oLand",function(v){M.jEqLand=v;save();dkShow(DK.i);});
-  wireSeg(el,"dmSeg",function(v){M.jM=v;save();dkShow(DK.i);});}
+  wireSeg(el,"dmSeg",function(v){M.jM=v;M.jPL=v;save();dkShow(DK.i);});}
 function dmSeg(){return seg("dmSeg",[["rent","Land rent"],["top","Topline share"],["eq","Equity"]],M.jM,"How Jaya is paid");}
 /* Land against building floor area, drawn to scale as two squares */
 function landSquares(R){
@@ -1771,28 +1775,28 @@ var DECK=[
   a:function(el){wireSeg(el,"scB",function(v){setScen(v);});}},
  {t:"Scenarios",r:function(){var Ds={},Rs={};["bear","base","bull"].forEach(function(k){var D=deal(scM(k));Ds[k]=D;Rs[k]={cumNet:D.cumNet,build:D.build,rows:D.rows,pay:D.pay};});
    function row(l,f,cls){return '<tr'+(cls?' class="'+cls+'"':"")+'><td>'+l+'</td>'+["bear","base","bull"].map(function(k){return '<td class="n">'+f(Ds[k])+'</td>';}).join("")+'</tr>';}
-   return dkHead("Financial projection","Three scenarios on one page","Ten years from opening in "+Y0+", with Jaya paid by "+DM[M.jM].l.toLowerCase()+". The chart is cumulative profit after "+(noBench(M.jM)?"Jaya’s topline share":"the land payment")+", against the build cost.",dmSeg())+
+   return dkHead("Financial projection","Three scenarios on one page","Ten years from opening in "+Y0+", with Jaya paid by "+DM[M.jM].l.toLowerCase()+". The chart is cumulative profit "+(M.jM==="eq"?"before the equity split":noBench(M.jM)?"after Jaya’s topline share":"after the land payment")+", against the build cost.",dmSeg())+
      '<div class="row" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)"><div class="pan"><div class="lg2">'+["bear","base","bull"].map(function(k){return '<span><i style="background:'+SCN[k].c+'"></i>'+SCN[k].l+'</span>';}).join("")+'</div><div class="cv">'+scenChart(Rs)+'</div></div>'+
      '<div class="pan"><table class="pl sm"><thead><tr><th>Rp B</th>'+["bear","base","bull"].map(function(k){return '<th class="n" style="color:'+SCN[k].c+'">'+SCN[k].l+'</th>';}).join("")+'</tr></thead><tbody>'+
        row("Gross revenue, run rate a year",function(D){return dec(D.y.gross,1);},"b")+
        row("Gross revenue, 10 years",function(D){return dec(D.R.cumRev,1);})+
        row("Net operating income, 10 years",function(D){return dec(D.R.cumNetPre,1);})+
-       row(noBench(M.jM)?"Topline share to Jaya, 10 years":"Paid to Jaya for the land, 10 years",function(D){return dec(D.landT,1);},"b")+
-       (noBench(M.jM)?row("Topline share to Jaya, Yr 5",function(D){return dec(D.rows[4].land,1);}):
+       (M.jM==="eq"?"":row(noBench(M.jM)?"Topline share to Jaya, 10 years":"Paid to Jaya for the land, 10 years",function(D){return dec(D.landT,1);},"b"))+
+       (M.jM==="eq"?row("Jaya’s "+M.jEq+"% profit share, Yr 5",function(D){return dec(D.rows[4].dj,1);}):noBench(M.jM)?row("Topline share to Jaya, Yr 5",function(D){return dec(D.rows[4].land,1);}):
        row("Land payment per m² a year, Yr 5",function(D){return "Rp "+dec(D.rows[4].m2,0)+" rb";})+
        row("First year it covers Rp "+fmtN(LRATE)+" rb per m²",function(D){return D.cv?"Yr "+D.cv.t:"Not in 10 yrs";}))+
-       (M.jM==="eq"?row("Jaya’s "+M.jEq+"% profit share, 10 years",function(D){return dec(D.divJ,1);}):"")+
+       (M.jM==="eq"?row("Jaya’s "+M.jEq+"% profit share, 10 years",function(D){return dec(D.divJ,1);},"b"):"")+
        row("Redwoods net, 10 years",function(D){return dec(D.divR,1);},"hl")+
        row("Build cost paid back",function(D){return yrTxt(D.pay);},"b")+
-       '</tbody></table><p class="cap2">'+(noBench(M.jM)?"No land rent in this structure: Jaya takes "+M.jTop+"% of gross revenue"+(M.jM==="eq"?" plus its profit share":"")+". ":'The land rent benchmark is Rp '+fmtN(LRATE)+' rb per m² a year × '+fmtM2(LAND)+' = '+fmtB(BENCH)+' a year, or '+fmtJt(BENCH/12*1000)+' a month. ')+'Bear: occupancy −15 pts, escalation halved, opex +5%. Bull: occupancy +10 pts, escalation ×1,5.</p></div></div>';},
-  a:function(el){wireSeg(el,"dmSeg",function(v){M.jM=v;save();dkShow(DK.i);});}},
+       '</tbody></table><p class="cap2">'+(M.jM==="eq"?"No land rent and no topline share in this structure: Jaya is paid through its "+M.jEq+"% stake in the profit. ":noBench(M.jM)?"No land rent in this structure: Jaya takes "+M.jTop+"% of gross revenue. ":'The land rent benchmark is Rp '+fmtN(LRATE)+' rb per m² a year × '+fmtM2(LAND)+' = '+fmtB(BENCH)+' a year, or '+fmtJt(BENCH/12*1000)+' a month. ')+'Bear: occupancy −15 pts, escalation halved, opex +5%. Bull: occupancy +10 pts, escalation ×1,5.</p></div></div>';},
+  a:function(el){wireSeg(el,"dmSeg",function(v){M.jM=v;M.jPL=v;save();dkShow(DK.i);});}},
  {t:"Jaya’s options",r:function(){var m=scM(DSC),D=deal(m);
    return dkHead("Jaya’s options · "+SCN[DSC].l,"Three ways to pay Jaya for the land","Tap an option, then move the sliders. Bars are what Jaya receives each year; the line is Redwoods net.",scSeg("scO"))+
      '<div id="optC" style="flex:none">'+optCards(m)+'</div>'+
-     '<div class="row" style="grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)"><div class="pan"><div class="lg2"><span><i style="background:var(--s4)"></i>'+(D.lm==="rent"?"Land rent to Jaya":"Topline share to Jaya")+'</span>'+(D.eq>0?'<span><i style="background:var(--s2)"></i>Jaya’s share of profit</span>':"")+'<span><i style="background:var(--ink);border-radius:50%"></i>Redwoods net</span>'+(D.lm==="rent"?'<span><i style="background:var(--warn);height:3px;vertical-align:3px"></i>Rent benchmark, '+fmtB(BENCH)+' · Rp '+fmtN(LRATE)+' rb per m²</span>':"")+'</div><div class="cv" id="optG">'+dealChart(D)+'</div></div>'+
+     '<div class="row" style="grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)"><div class="pan"><div class="lg2">'+(D.lm==="none"?"":'<span><i style="background:var(--s4)"></i>'+(D.lm==="rent"?"Land rent to Jaya":"Topline share to Jaya")+'</span>')+(D.eq>0?'<span><i style="background:var(--s2)"></i>Jaya’s share of profit</span>':"")+'<span><i style="background:var(--ink);border-radius:50%"></i>Redwoods net</span>'+(D.lm==="rent"?'<span><i style="background:var(--warn);height:3px;vertical-align:3px"></i>Rent benchmark, '+fmtB(BENCH)+' · Rp '+fmtN(LRATE)+' rb per m²</span>':"")+'</div><div class="cv" id="optG">'+dealChart(D)+'</div></div>'+
      '<div class="pan octl"><h4>'+DM[M.jM].l+' terms</h4>'+optCtl()+'<div id="optN" style="display:flex;flex-direction:column;gap:8px;margin-top:auto">'+optNote(D)+'</div></div></div>';},
   a:function(el){
-    function cards(){el.querySelectorAll(".opt").forEach(function(b){b.addEventListener("click",function(){M.jM=b.getAttribute("data-m");save();dkShow(DK.i);});});}
+    function cards(){el.querySelectorAll(".opt").forEach(function(b){b.addEventListener("click",function(){M.jM=b.getAttribute("data-m");M.jPL=M.jM;save();dkShow(DK.i);});});}
     function redraw(){var m=scM(DSC),D=deal(m);el.querySelector("#optC").innerHTML=optCards(m);cards();var g=el.querySelector("#optG");g.innerHTML=dealChart(D);bindTips(g);el.querySelector("#optN").innerHTML=optNote(D);
       var o=el.querySelector("#oo-jFund");if(o)o.textContent=OCTL.jFund.f(M.jFund);}
     cards();optWire(el,redraw);wireSeg(el,"scO",function(v){setScen(v);});}},
@@ -1806,7 +1810,7 @@ var DECK=[
  {t:"Revenue streams",r:function(){var D=deal(scM(DSC));
    return dkHead("Revenue streams · "+SCN[DSC].l,"Where the money comes from and where it goes","Run rate a year, with Jaya paid by "+DM[M.jM].l.toLowerCase()+". Band widths are to scale.",'<div style="display:flex;gap:8px;flex:none;margin-top:4px">'+dmSeg()+scSeg("scF")+'</div>')+
      '<div class="row"><div class="pan"><div class="cv">'+flowChart(D)+'</div></div></div>';},
-  a:function(el){wireSeg(el,"scF",function(v){setScen(v);});wireSeg(el,"dmSeg",function(v){M.jM=v;save();dkShow(DK.i);});}},
+  a:function(el){wireSeg(el,"scF",function(v){setScen(v);});wireSeg(el,"dmSeg",function(v){M.jM=v;M.jPL=v;save();dkShow(DK.i);});}},
  {t:"Thank you",dark:1,r:function(){
    return '<div class="ty"><h1>Thank you</h1><p>A design center and performing place at the heart of a working district.</p><div class="dt">Redwoods Park × BDD Center · Bintaro</div></div>';}}
 ];
@@ -1871,17 +1875,17 @@ function plRows(R){return [
   {l:"Net profit after depreciation",f:function(r){return r.net-r.depr;},c:"in"},
   {l:"Cumulative Redwoods net",f:function(r){return r.cum;},c:"in",nt:1},
   {l:"Occupancy",f:function(r){return r.occ;},c:"in",p:1,nt:1}]);}
-/* The lines paid to Jaya: every line stays in the table, and the ones outside the chosen deal are greyed and left out of the totals */
+/* The lines paid to Jaya: only the chosen structure’s line is shown */
 function paidRows(k,g){
   var v2=function(r){return g(r).noi*M.share/100;},rent=function(r){return M.jRentM*LAND/1e6*Math.pow(1+M.jEsc/100,g(r).t-1);},top=function(r){return g(r).gross*M.jTop/100;};
-  var land=k==="v2"?v2:k==="rent"?rent:top,eqs=function(r){return (g(r).noi-top(r))*M.jEq/100;};
-  return [{h:"Paid to Jaya · "+{v2:"profit share",rent:"land rent",top:"topline share",eq:"topline share and equity"}[k]},
+  var land=k==="v2"?v2:k==="rent"?rent:k==="top"?top:function(){return 0;},eqs=function(r){return g(r).noi*M.jEq/100;};
+  return [{h:"Paid to Jaya · "+{v2:"profit share",rent:"land rent",top:"topline share",eq:"equity"}[k]},
     {l:"Profit share ("+M.share+"% of net operating income)",f:v2,off:k!=="v2",c:"in",neg:1,inv:1},
     {l:"Land rent (Rp "+fmtN(M.jRentM)+" rb per m² a year"+(M.jEsc?", +"+dec(M.jEsc,1)+"% a year":"")+")",f:rent,off:k!=="rent",rr:1,c:"in",neg:1,inv:1},
-    {l:"Topline share ("+M.jTop+"% of gross revenue)",f:top,off:!(k==="top"||k==="eq"),c:"in",neg:1,inv:1},
-    {l:"Net profit after the land payment",f:function(r){return g(r).noi-land(r);},c:"sub"},
-    {l:"Jaya’s equity share ("+M.jEq+"% of net profit after topline share)",f:eqs,off:k!=="eq",c:"in",neg:1,inv:1},
-    {l:"Total paid to Jaya",f:function(r){return land(r)+(k==="eq"?eqs(r):0);},c:"sub",neg:1,inv:1}].filter(function(x){return !(x.rr&&k!=="rent");});}
+    {l:"Topline share ("+M.jTop+"% of gross revenue)",f:top,off:k!=="top",c:"in",neg:1,inv:1},
+    {l:k==="eq"?"Net profit, before the equity split":"Net profit after the land payment",f:function(r){return g(r).noi-land(r);},c:"sub"},
+    {l:"Jaya’s equity share ("+M.jEq+"% of net profit)",f:eqs,off:k!=="eq",c:"in",neg:1,inv:1},
+    {l:"Total paid to Jaya",f:function(r){return land(r)+(k==="eq"?eqs(r):0);},c:"sub",neg:1,inv:1}].filter(function(x){return !x.off;});}
 function plPaid(R){return paidRows(R.dm||"v2",function(r){return {noi:r.netPre,gross:r.gross,t:r.t};});}
 function cfRows(){var b=curR().build;return [
   {h:"Operating"},
@@ -1978,14 +1982,14 @@ function jChart(J){
   pts.forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" pointer-events="none"/>';});
   var last=pts[pts.length-1];s+='<text x="'+(last[0]-8)+'" y="'+(last[1]-10)+'" text-anchor="end" font-size="11.5" font-weight="700" class="t-ink">'+fmtB(J.rows[9].posJ,1)+' net by Yr 10</text>';
   return s+'</svg>';}
-function jLegend(){return lg([[isTop(M.jPL)?"Topline share":M.jPL==="rent"?"Land rent":"Profit share","var(--s4)"],["Share of net profit","var(--s2)"],["Jaya’s investment","var(--down)"],["Cumulative, after investment","var(--ink)",1]]);}
+function jLegend(){return lg((M.jPL==="eq"?[]:[[isTop(M.jPL)?"Topline share":M.jPL==="rent"?"Land rent":"Profit share","var(--s4)"]]).concat(M.jPL==="eq"?[["Share of net profit","var(--s2)"]]:[],[["Jaya’s investment","var(--down)"],["Cumulative, after investment","var(--ink)",1]]));}
 var DNAME={v2:"Profit share",rent:"Land rent",top:"Topline share",eq:"Equity"};
 function dealSub(){var k=M.jPL;return k==="v2"?"Jaya takes "+M.share+"% of net operating income":k==="rent"?"Jaya is paid Rp "+fmtN(M.jRentM)+" rb per m² a year in rent":k==="top"?"Jaya takes "+M.jTop+"% of gross revenue, no rent":"Jaya funds "+M.jFund+"% of the build for "+M.jEq+"% of the equity, plus "+M.jTop+"% of gross revenue";}
 
 Object.assign(LIVE,{
   pjScen:function(){return '<div class="grid g3">'+["bear","base","bull"].map(function(k){var R=dealView(Object.assign({},M,{scen:k}),M.jPL),S=SCEN[k],on=k===M.scen;
     return '<button class="scx" data-scen="'+k+'" aria-pressed="'+on+'" style="--c:'+S.c+'"><div class="eyebrow" style="color:'+S.c+'">'+(on?"Showing now":"Tap to show")+'</div><div class="scn">'+S.l+'</div>'+
-      '<div class="scxg">'+sx(fmtB(R.y1.gross,1),"Gross, run rate")+sx(fmtB(R.cumNet,1),"Redwoods net, 10 yrs")+sx(payTxt(R).split(" (")[0],M.jPL==="eq"?"Redwoods payback":"Build payback")+(noBench(M.jPL)?sx(fmtB(R.rows[9].share,1),(isTop(M.jPL)?"Topline share":"Profit share")+", Yr 10"):sx(pct(R.rows[9].cov),"Land coverage, Yr 10"))+'</div>'+
+      '<div class="scxg">'+sx(fmtB(R.y1.gross,1),"Gross, run rate")+sx(fmtB(R.cumNet,1),"Redwoods net, 10 yrs")+sx(payTxt(R).split(" (")[0],M.jPL==="eq"?"Redwoods payback":"Build payback")+(M.jPL==="eq"?sx(fmtB(R.rows[9].jeq,1),"Jaya’s profit share, Yr 10"):noBench(M.jPL)?sx(fmtB(R.rows[9].share,1),(isTop(M.jPL)?"Topline share":"Profit share")+", Yr 10"):sx(pct(R.rows[9].cov),"Land coverage, Yr 10"))+'</div>'+
       '<div class="scd">'+S.d+'</div></button>';}).join("")+'</div>';},
   pjSub:function(R){
     if(PT==="cf")return card("Cash flow","Rp B a year · tap a year to highlight it",'<div class="svgw">'+barsLine(R,[[function(r){return r.ocf;},"Operating cash flow","var(--s1)"],[function(r){return r.fcf;},"Free cash flow","var(--s2)"]],[function(r){return r.cash;},"Cumulative cash","var(--ink)"],"Cash flow by year")+'</div>'+
@@ -2000,28 +2004,28 @@ Object.assign(LIVE,{
       card("Year-by-year recovery","Each year’s Redwoods net and how much of the build cost it has recovered",'<div>'+recList(R)+'</div>');}
     return card("Revenue by stream and Redwoods net","Rp B a year · tap a year",'<div class="svgw">'+projChart(R,PY)+'</div>'+stkLegend())+
       '<div class="grid g2">'+card("Economics of the selected year","",LIVE.pjYear(R))+
-        (noBench(R.dm)?card((R.dm?"Topline share to Jaya":"Profit share to Bintaro")+", year by year",(R.dm?M.jTop+"% of gross revenue":M.share+"% of net operating income")+" · no land rent in this structure",'<div class="svgw">'+barsLine(R,[[function(r){return r.share;},R.dm?"Topline share":"Profit share",null,function(){return "var(--s4)";}]],null,(R.dm?"Topline share to Jaya":"Profit share to Bintaro")+" by year",{w:640,h:250,lab:function(r){return dec(r.share,1);}})+'</div><p class="cap">Over ten years '+(R.dm?"Jaya":"Bintaro")+' receives '+fmtB(R.cumShare,1)+' from the '+(R.dm?"topline share":"profit share")+(R.dm==="eq"?', plus '+fmtB(R.cumJeq,1)+' as its profit share':'')+'.</p>'):card("Land benchmark coverage, year by year",(R.dm?"Land payment to Jaya":"Profit share to Bintaro")+" against "+fmtB(BENCH)+" a year",'<div class="svgw">'+covChart(R)+'</div>'+covNote(R)))+'</div>'+
+        (noBench(R.dm)?nbCard(R):card("Land benchmark coverage, year by year",(R.dm?"Land payment to Jaya":"Profit share to Bintaro")+" against "+fmtB(BENCH)+" a year",'<div class="svgw">'+covChart(R)+'</div>'+covNote(R)))+'</div>'+
       card("10-year P&amp;L detail","Rp B · selected year highlighted · ▲▼ against the year before",detailTable(R,plRows(R)),arwT());},
   ovJaya:function(){var J=jaya(M),r5=J.rows[4];
     return card("Jaya deal · "+DNAME[J.k],dealSub(),
       '<div class="mini2 m4">'+mb("Jaya invests",J.inv?fmtB(J.inv,1):"Nothing",J.inv?M.jFund+"% of "+fmtB(J.R.build,1):"No equity in this structure")+mb("Jaya income, Yr 5",fmtB(r5.tj,1),J.inv?"Land "+fmtB(r5.land,1)+" + profit "+fmtB(r5.dj,1):DNAME[J.k],1)+
-        mb("Jaya, 10 years",fmtB(J.landT+J.divJ,1),J.inv?"Both streams":DNAME[J.k])+mb("Redwoods net, 10 years",fmtB(J.divR,1),"After paying Jaya")+'</div>',
+        mb("Jaya, 10 years",fmtB(J.landT+J.divJ,1),J.inv?"Equity share":DNAME[J.k])+mb("Redwoods net, 10 years",fmtB(J.divR,1),"After paying Jaya")+'</div>',
       '<button class="btn" data-go="jaya">Open the scenario</button>');},
   jKpis:function(){var J=jaya(M),r5=J.rows[4];return '<div class="grid g3">'+
     kpi("Jaya invests",J.inv?fmtB(J.inv):"Nothing",null,J.inv?M.jFund+"% of the "+fmtB(J.R.build,1)+" build cost":"No equity in this structure","long")+
-    kpi("Jaya income, Yr 5",fmtB(r5.tj),null,J.inv?"Topline share "+fmtB(r5.land,1)+" + equity share "+fmtB(r5.dj,1):DNAME[J.k]+(noBench(J.k)?", "+(isTop(J.k)?M.jTop+"% of gross revenue":M.share+"% of net operating income"):", Rp "+dec(r5.m2,0)+" rb per m² of land"),"hl long")+
-    kpi("Jaya, 10 years",fmtB(J.landT+J.divJ),null,J.inv?"Topline share "+fmtB(J.landT,1)+" + equity share "+fmtB(J.divJ,1):DNAME[J.k]+" over ten years","long")+
+    kpi("Jaya income, Yr 5",fmtB(r5.tj),null,J.inv?"Equity share, "+M.jEq+"% of net profit":DNAME[J.k]+(noBench(J.k)?", "+(isTop(J.k)?M.jTop+"% of gross revenue":M.share+"% of net operating income"):", Rp "+dec(r5.m2,0)+" rb per m² of land"),"hl long")+
+    kpi("Jaya, 10 years",fmtB(J.landT+J.divJ),null,J.inv?"Equity share over ten years":DNAME[J.k]+" over ten years","long")+
     kpi("Investment payback",jPay(J),null,J.inv?"From Jaya’s "+J.eqPct+"% share of net profit":"Jaya puts no money in","long")+
     kpi("Jaya equity IRR, 10 yrs",irrTxt(J.irr[0].j),null,J.inv?"Equity share only, no exit value":"Needs an investment to measure","long")+
     kpi("Redwoods",fmtB(J.rinv,1)+" for "+(100-J.eqPct)+"%",null,"Payback "+(J.rinv>0?(J.pr?"Yr "+J.pr.t+" ("+J.pr.yr+")":"after Yr 10"):"none needed")+" · IRR "+irrTxt(J.irr[0].r),"inv long")+'</div>';},
   jChart:function(){return '<div class="svgw">'+jChart(jaya(M))+'</div>'+jLegend();},
   jSplit:function(){var J=jaya(M),o=J.rows[4];
-    var rows=[["Gross revenue",o.gross,"var(--s1)"],["Operating costs",o.opex,"var(--down)"],[DNAME[J.k==="eq"?"top":J.k]+" to Jaya",o.land,"var(--s4)"]].concat(J.eqPct?[["Jaya’s "+J.eqPct+"% of profit",Math.max(0,o.dj),"var(--s2)"]]:[],[[J.eqPct?"Redwoods’ "+(100-J.eqPct)+"% of profit":"Redwoods net",Math.max(0,o.dr),"var(--ink-3)"]]);
+    var rows=[["Gross revenue",o.gross,"var(--s1)"],["Operating costs",o.opex,"var(--down)"],[DNAME[J.k==="eq"?"top":J.k]+" to Jaya",o.land,"var(--s4)"]].concat(J.eqPct?[["Jaya’s "+J.eqPct+"% of profit",Math.max(0,o.dj),"var(--s2)"]]:[],[[J.eqPct?"Redwoods’ "+(100-J.eqPct)+"% of profit":"Redwoods net",Math.max(0,o.dr),"var(--ink-3)"]]).filter(function(r,i){return i<2||r[1]>0;});
     return '<div class="svgw">'+hbars(rows.map(function(r){return [r[0],r[1],""];}),Math.max(o.gross,1),function(r,i){return rows[i][2];},function(v){return fmtB(v,1);},{w:520,lw:170,rh:34,vw:80,label:"Where a stabilised year goes"})+'</div>'+
-      '<p class="cap">Yr 5 ('+o.yr+'): Jaya takes '+fmtB(o.tj,1)+', '+pct(o.tj/o.gross*100)+' of gross revenue'+(J.eqPct?", from the two streams together":"")+'.</p>';},
-  jIrr:function(){var J=jaya(M);return '<div class="tbw"><table class="tb"><thead><tr><th>Exit value at Yr 10</th><th class="n">Value</th><th class="n">Jaya, profit only</th><th class="n">Jaya, with land</th><th class="n">Redwoods</th></tr></thead><tbody>'+
-    J.irr.map(function(x,i){return '<tr><td><b>'+x.l+'</b></td><td class="n">'+(x.v?fmtB(x.v,1):"–")+'</td><td class="n"'+(i===0?' style="font-weight:700"':"")+'>'+irrTxt(x.j)+'</td><td class="n">'+irrTxt(x.jl)+'</td><td class="n">'+irrTxt(x.r)+'</td></tr>';}).join("")+
-    '</tbody></table></div><p class="cap">The IRR needs an investment, so it shows only under Equity. “Profit only” is the return on the money Jaya puts in; “with land” adds the topline share. Each side’s exit share follows its equity stake. The revenue-multiple valuation is ten years of revenue × 2,0.</p>';},
+      '<p class="cap">Yr 5 ('+o.yr+'): Jaya takes '+fmtB(o.tj,1)+', '+pct(o.tj/o.gross*100)+' of gross revenue.</p>';},
+  jIrr:function(){var J=jaya(M);return '<div class="tbw"><table class="tb"><thead><tr><th>Exit value at Yr 10</th><th class="n">Value</th><th class="n">Jaya</th><th class="n">Redwoods</th></tr></thead><tbody>'+
+    J.irr.map(function(x,i){return '<tr><td><b>'+x.l+'</b></td><td class="n">'+(x.v?fmtB(x.v,1):"–")+'</td><td class="n"'+(i===0?' style="font-weight:700"':"")+'>'+irrTxt(x.j)+'</td><td class="n">'+irrTxt(x.r)+'</td></tr>';}).join("")+
+    '</tbody></table></div><p class="cap">The IRR needs an investment, so it shows only under Equity. Jaya’s figure is the return on the money it puts in, from its share of the profit. Each side’s exit share follows its equity stake. The revenue-multiple valuation is ten years of revenue × 2,0.</p>';},
   jCmp:function(){var J=jaya(M),R=J.R;
     var base=[R.cumShare,0,R.cumNet,R.build],now=[J.landT+J.divJ,J.inv,J.divR,J.rinv];
     function row(l,a,b,f){return '<tr><td><b>'+l+'</b></td><td class="n">'+f(a)+'</td><td class="n">'+f(b)+'</td><td class="n" style="color:'+(b-a>=0?"var(--good)":"var(--bad)")+'">'+(b-a>=0?"+":"")+f(b-a)+'</td></tr>';}
@@ -2045,8 +2049,12 @@ Object.assign(LIVE,{
 /* ---------- v3.8: deal structures on the P&L page ---------- */
 var PLD=[["v2","Profit share"],["rent","Land rent"],["top","Topline share"],["eq","Equity"]];
 function curR(){return CUR==="projection"||CUR==="jaya"?dealView(M,M.jPL):compute(M);}
+function nbCard(R){var e=R.dm==="eq",nm=e?"Jaya’s profit share":R.dm?"Topline share to Jaya":"Profit share to Bintaro",who=R.dm?"Jaya":"Bintaro",f=function(r){return e?r.jeq:r.share;},tot=e?R.cumJeq:R.cumShare;
+  return card(nm+", year by year",(e?M.jEq+"% of net profit · no land rent or topline share":(R.dm?M.jTop+"% of gross revenue":M.share+"% of net operating income")+" · no land rent in this structure"),
+    '<div class="svgw">'+barsLine(R,[[f,e?"Profit share":R.dm?"Topline share":"Profit share",null,function(){return e?"var(--s2)":"var(--s4)";}]],null,nm+" by year",{w:640,h:250,lab:function(r){return dec(f(r),1);}})+'</div><p class="cap">Over ten years '+who+' receives '+fmtB(tot,1)+' from '+(e?"its profit share":"the "+(R.dm?"topline share":"profit share"))+'.</p>');}
 function dealLbl(k,short){var lm=k==="eq"?M.jEqLand:k;
   if(lm==="v2")return short?"Profit share":"Profit share to Bintaro ("+M.share+"% of net operating income)";
+  if(lm==="none")return short?"Equity":"Jaya’s equity share ("+M.jEq+"% of net profit)";
   if(lm==="rent")return short?"Land rent":"Land rent to Jaya (Rp "+fmtN(M.jRentM)+" rb per m² a year"+(M.jEsc?", +"+dec(M.jEsc,1)+"% a year":"")+")";
   return short?"Topline share":"Topline share to Jaya ("+M.jTop+"% of gross revenue)";}
 /* compute() restated for one deal structure: share is the land payment, net is Redwoods' net, build is what Redwoods invests */
@@ -2061,7 +2069,7 @@ function dealView(m,k){var R=compute(m);if(k==="v2"||!k){R.fullBuild=R.build;ret
   return R;}
 function plCtl(){var k=M.jPL,lm=k==="eq"?M.jEqLand:k,s="";
   if(k==="v2")return '<p class="cap" style="margin:0">The model’s base case: '+M.share+'% of net operating income goes to the landowner. Change the percentage in Live model.</p>';
-  if(k==="eq")s+=optSl("jFund")+optSl("jEq");
+  if(k==="eq")return optSl("jFund")+optSl("jEq");
   return s+(lm==="rent"?optSl("jRentM")+optSl("jEsc"):optSl("jTop"));}
 function plDealCard(){return '<div class="grid g-37"><div class="card '+A("v6-panel")+'"><div class="chead"><div><h3>Deal structure</h3><div class="sub">How the land is paid for, and who owns the project</div></div></div>'+
   '<div style="padding:2px 0 10px">'+seg("plDeal",PLD,M.jPL,"Deal structure")+'</div>'+plCtl()+'</div>'+
@@ -2076,12 +2084,12 @@ Object.assign(LIVE,{pjDeals:function(){var Ds=PLD.map(function(p){return deal(M,
   var b=function(v){return dec(v,1);};
   return '<div class="tbw"><table class="pl2"><thead><tr><th>Rp B</th>'+PLD.map(function(p){return '<th class="'+(p[0]===cur?"hlc":"")+'">'+p[1]+'</th>';}).join("")+'</tr></thead><tbody>'+
     '<tr class="hd"><td>Land payment</td><td colspan="4"></td></tr>'+
-    row("Basis",function(D,k){var lm=k==="eq"?M.jEqLand:k;return lm==="v2"?M.share+"% of NOI":lm==="rent"?"Rp "+fmtN(M.jRentM)+" rb per m²":M.jTop+"% of gross";},"in")+
-    row("Fixed commitment a month",function(D){return D.fixed?fmtJtM(D.fixed):"None";},"in")+
-    row("Land payment, Yr 5",function(D){return b(D.rows[4].land);},"in")+
-    row("Per m² of land, Yr 5 · rent benchmark Rp "+fmtN(LRATE)+" rb",function(D,k){return noBench(k)?"–":"Rp "+dec(D.rows[4].m2,0)+" rb";},"in")+
-    row("First year it covers the rent benchmark",function(D,k){return noBench(k)?"–":D.cv?"Yr "+D.cv.t:"Not in 10 yrs";},"in")+
-    row("Land payment, 10 years",function(D){return b(D.landT);},"sub")+
+    row("Basis",function(D,k){var lm=k==="eq"?M.jEqLand:k;return lm==="none"?M.jEq+"% of profit":lm==="v2"?M.share+"% of NOI":lm==="rent"?"Rp "+fmtN(M.jRentM)+" rb per m²":M.jTop+"% of gross";},"in")+
+    row("Fixed a month",function(D){return D.fixed?fmtJtM(D.fixed):"None";},"in")+
+    row("Land payment, Yr 5",function(D,k){return k==="eq"?"–":b(D.rows[4].land);},"in")+
+    row("Per m² of land, Yr 5",function(D,k){return noBench(k)?"–":"Rp "+dec(D.rows[4].m2,0)+" rb";},"in")+
+    row("Covers the Rp "+fmtN(LRATE)+" rb rent from",function(D,k){return noBench(k)?"–":D.cv?"Yr "+D.cv.t:"Not in 10 yrs";},"in")+
+    row("Land payment, 10 years",function(D,k){return k==="eq"?"–":b(D.landT);},"sub")+
     '<tr class="hd"><td>Jaya</td><td colspan="4"></td></tr>'+
     row("Invests in the build",function(D){return D.inv?b(D.inv):"–";},"in")+
     row("Equity stake",function(D){return D.eq?pct(D.eq*100):"–";},"in")+
@@ -2220,16 +2228,16 @@ revenue:{t:"Revenue & phasing",l:"How the park earns, the creative-economy lines
   card("Sample tenant pricing","Live from the rent and service charge in the model",L("rvTen"));
 }}
 ,
-jaya:{t:"Jaya deal scenarios",l:"Jaya owns the land. Pick how Jaya is paid: a profit share, a fixed land rent, a share of topline revenue, or equity with a topline share. The same choice drives the P&L page and the presentation, and it follows Bear, Base or Bull at the top.",r:function(){
+jaya:{t:"Jaya deal scenarios",l:"Jaya owns the land. Pick how Jaya is paid: a profit share, a fixed land rent, a share of topline revenue, or equity. One structure applies at a time. The same choice drives the P&L page and the presentation, and it follows Bear, Base or Bull at the top.",r:function(){
   return '<div class="grid g-37">'+
     '<div class="card ctlwrap '+A("v6-panel")+'"><div class="chead"><div><h3>Deal structure</h3><div class="sub">Shared with the P&amp;L page</div></div><button class="btn" id="jReset">Reset</button></div>'+
       '<div style="padding:2px 0 10px">'+seg("plDeal",PLD,M.jPL,"Deal structure")+'</div>'+plCtl()+
-      '<p class="cap">Rent and equity don’t combine: with rent Jaya holds no stake, and with equity Jaya is paid a topline share instead of rent.</p></div>'+
+      '<p class="cap">One structure at a time: profit share, land rent, topline share and equity don’t combine. With equity, Jaya is paid only through its stake.</p></div>'+
     '<div style="display:flex;flex-direction:column;gap:16px;min-width:0">'+L("jKpis")+
       card("What Jaya receives each year","Rp B a year, with Jaya’s cumulative position",L("jChart"))+
       '<div class="grid g2">'+card("Where a stabilised year goes","Yr 5, Rp B",L("jSplit"))+card("Return on the investment","10-year IRR, by exit value at Yr 10",L("jIrr"))+'</div>'+
       card("Against the profit share base case","What changes for each side over ten years",L("jCmp"))+
-      card("Year by year","Rp B · greyed lines are not part of this deal",L("jTable"),arwT())+
+      card("Year by year","Rp B · only the selected structure’s line is shown",L("jTable"),arwT())+
     '</div></div>';
 },after:function(root){plWire(root,"jaya");var rs=root.querySelector("#jReset");rs.addEventListener("click",function(){["jFund","jEq","jRentM","jEsc","jTop"].forEach(function(k){M[k]=DEF[k];});M.jRent=DEF.jRent;save();show("jaya");});}},
 gallery:{t:"Design gallery",l:"The drawings and renders from the BDD Center predesign: 40 of its 44 pages, leaving out the four section dividers. Tap any image to see it full size.",r:function(){
