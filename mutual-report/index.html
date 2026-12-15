@@ -1210,6 +1210,69 @@ window.MUT.init();
 })();
 
 </script>
+<style id="mnav-css">
+/* ---------- phone and tablet bar, tap zones ---------- */
+#bTheme{display:none}
+@media (max-width:1180px){ #bar .brand{font-size:0;gap:0} }
+@media (pointer:coarse){ .ib{height:36px;min-width:40px} #secnav button{padding:10px 10px} .seg.small button{padding:8px 10px} }
+@media (max-width:900px){
+  #wrap,#gridv{inset:0 0 58px 0}
+  #bar{height:58px;gap:8px;padding:0 10px;font-size:13px}
+  #bar .brand i{height:22px!important}
+  #secnav,#themeSeg,#bPdf,#bFull{display:none!important}
+  #bar .ib{height:44px;min-width:46px;border-radius:11px;font-size:13px;padding:0 12px;touch-action:manipulation}
+  #bPrev,#bNext{font-size:22px!important;line-height:1}
+  #bPrev{margin-left:auto}
+  #bNext{margin-right:auto}
+  #count{min-width:58px;font-size:13px;font-weight:700}
+  #bTheme{display:inline-flex;font-size:17px!important}
+  #prog{height:3px}
+  #gridv{padding:16px 14px}
+  #gridv .gl{grid-template-columns:repeat(2,1fr)}
+  #gridv .gi{padding:12px;font-size:12.5px}
+  #toast{bottom:70px!important}
+}
+@media (max-width:900px) and (max-height:500px){
+  #wrap,#gridv{inset:0 0 50px 0}
+  #bar{height:50px}
+  #bar .ib{height:40px}
+  #gridv .gl{grid-template-columns:repeat(3,1fr)}
+  #toast{bottom:60px!important}
+}
+@media (max-width:420px){ #gridv .gl{grid-template-columns:1fr} }
+#stage{-webkit-tap-highlight-color:transparent}
+</style>
+<script id="mnav-js">
+/* Phone bar extras: one-tap theme button, and on touch screens a tap on the left third of the
+   slide goes back, a tap anywhere else on it goes forward. Buttons, photos and other tappable
+   parts of a slide keep their own action. */
+(function(){
+  var bar=document.getElementById("bar"),wrap=document.getElementById("wrap"),stage=document.getElementById("stage");
+  if(!bar||!wrap||!stage)return;
+  var th=document.createElement("button");th.className="ib";th.id="bTheme";th.title="Dark / light";th.setAttribute("aria-label","Switch dark or light");th.textContent="\u25D0";
+  th.onclick=function(){var b=document.querySelector('#themeSeg button[aria-pressed="false"]');if(b)b.click();};
+  bar.appendChild(th);
+  document.getElementById("bPrev").setAttribute("aria-label","Previous slide");
+  document.getElementById("bNext").setAttribute("aria-label","Next slide");
+  var grid=document.getElementById("bGrid");grid.setAttribute("aria-label","All slides");
+  window.dispatchEvent(new Event("resize"));
+  var touch=false,sx=0,sy=0,moved=false;
+  wrap.addEventListener("pointerdown",function(e){touch=e.pointerType==="touch";sx=e.clientX;sy=e.clientY;moved=false;},true);
+  wrap.addEventListener("pointerup",function(e){if(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12)moved=true;},true);
+  function own(el){
+    for(;el&&el!==wrap;el=el.parentElement){
+      if(el.matches&&el.matches("a,button,input,select,textarea,label,summary,[data-pz],[data-zoom],[data-jump],[role=button],.pn,.seg"))return true;
+      if(el!==stage&&getComputedStyle(el).cursor==="pointer")return true;
+    }
+    return false;
+  }
+  wrap.addEventListener("click",function(e){
+    if(!touch||moved||e.defaultPrevented||own(e.target))return;
+    var r=stage.getBoundingClientRect(),x=e.clientX-r.left;
+    document.getElementById(x<r.width/3?"bPrev":"bNext").click();
+  });
+})();
+</script>
 <script>
 /* Sign-in on redwoods.solutions; the copy at share.redwoods.solutions opens without one. */
 (function(){if(location.protocol==="file:"||location.hostname==="share.redwoods.solutions")return;
