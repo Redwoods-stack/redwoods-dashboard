@@ -181,6 +181,30 @@ table.tb td.n,table.tb th.n{text-align:right;font-variant-numeric:tabular-nums}
 .ctlg{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:14px 0 2px}
 .ctlg:first-child{padding-top:0}
 #bcPre{display:flex;width:100%}#bcPre button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25;padding:6px 4px;text-align:center}#bcPre button small{font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}
+
+/* v3.12: saved scenarios */
+#scenPill{display:inline-block;max-width:240px;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+button.pill{cursor:pointer;font-family:inherit}button.pill:hover{border-color:var(--ink-3);color:var(--ink)}
+.svw{position:fixed;inset:0;z-index:90;background:rgba(6,8,7,.62);display:none;align-items:flex-start;justify-content:center;padding:max(7vh,env(safe-area-inset-top)) 16px 16px}
+.svw.on{display:flex}
+.svd:focus{outline:none}
+.svd{background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;width:min(600px,100%);max-height:86vh;overflow:auto;padding:18px 18px 16px}
+.svh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.svh h3{margin:0;font-size:16px;letter-spacing:-.01em}.svh .sub{font-size:12px;color:var(--ink-3);margin-top:2px}
+.svnew{display:flex;gap:8px;flex-wrap:wrap}
+.svin{all:unset;box-sizing:border-box;flex:1 1 200px;min-width:0;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;font-size:13px;color:var(--ink);background:var(--surface-2)}
+.svin:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.svin::placeholder{color:var(--ink-3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+.btn.pri:hover,.btn.pri:focus-visible{background:var(--accent);border-color:var(--accent);color:var(--bg);opacity:.9}
+.btn.dng{color:var(--bad);border-color:var(--bad)}
+.svmsg{font-size:12px;color:var(--ink-3);margin:8px 0 0;min-height:16px}
+.svl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.svi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;background:var(--surface)}
+.svi.on{border-color:var(--accent);background:var(--accent-soft)}
+.svi .nm{flex:1 1 220px;min-width:0}.svi .nm b{display:block;font-size:13.5px;overflow-wrap:anywhere}.svi .nm span{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.svi .nm em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-left:6px}
+.svi .ac{display:flex;gap:6px;flex-wrap:wrap}
+.svfoot{font-size:11.5px;color:var(--ink-3);margin:12px 0 0;line-height:1.5}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 12px;padding:7px 0;border-top:1px solid var(--line)}
 .ctl label{font-size:12.5px;color:var(--ink-2);min-width:0}
 .ctl output{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -560,6 +584,7 @@ table.pl2 .nid{font-style:normal;font-size:10px;letter-spacing:.04em;text-transf
         <div class="seg" id="scenSeg" role="group" aria-label="Scenario"><button data-s="bear">Bear</button><button data-s="base">Base</button><button data-s="bull">Bull</button></div>
         <div class="pills">
           <span class="pill solid" id="scenPill">Saved model</span>
+          <button class="pill" id="svBtn" type="button" aria-haspopup="dialog">Scenarios</button>
           <span class="pill" id="pdPill"><span class="dot"></span>Final design: v3 predesign</span>
         </div>
       </div>
@@ -581,6 +606,7 @@ table.pl2 .nid{font-style:normal;font-size:10px;letter-spacing:.04em;text-transf
   </main>
 </div>
 <div class="tip" id="tip"></div>
+<div class="svw" id="svw"><div class="svd" id="svD" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="svT"><div class="svh"><div><h3 id="svT">Saved scenarios</h3><div class="sub">Keep several versions of this model and switch between them</div></div><button class="btn" id="svX" type="button">Close</button></div><div id="svB"></div></div></div>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Design image"><img id="lbImg" alt=""><div class="bar2"><button id="lbPrev">← Previous</button><span id="lbCap"></span><button id="lbNext">Next →</button><button id="lbClose">Close</button></div></div>
 
 <script>
@@ -627,7 +653,7 @@ function load(){var m={},k;for(k in DEF)m[k]=DEF[k];
   try{if(!localStorage.getItem("rwv3-rent400")){if(m.jRentM===450)m.jRentM=400;m.jRent=m.jRentM*LAND/1e6;localStorage.setItem("rwv3-rent400","1");}}catch(e){}
   m.brief="latest";if(!SCEN[m.scen])m.scen="base";if(m.jLand!=="rent")m.jLand="share";if(!/^(rent|top|eq)$/.test(m.jM))m.jM="eq";m.jEqLand="none";if(!/^(v2|rent|top|eq)$/.test(m.jPL))m.jPL="v2";
   return m;}
-function save(){try{localStorage.setItem("rwv3-model",JSON.stringify(M));}catch(e){}}
+function save(){try{localStorage.setItem("rwv3-model",JSON.stringify(M));}catch(e){}if(typeof SVREADY!=="undefined"&&SVREADY)pills();}
 function edited(){for(var k in DEF){if(/^(brief|scen|j[A-Z])/.test(k))continue;if(M[k]!==DEF[k])return true;}return false;}
 
 /* ---------- Predesign (261110_BDD CENTER_PREDESIGN) ---------- */
@@ -1181,7 +1207,8 @@ function wireControls(root){
   var rs=root.querySelector("#resetBtn");if(rs)rs.addEventListener("click",function(){for(var k in DEF)if(!/^(brief|scen|j[A-Z])/.test(k))M[k]=DEF[k];save();show("model");});
 }
 function changed(root){save();ANIM=false;fillLive(root);ANIM=true;pills();}
-function pills(){var p=document.getElementById("scenPill");p.textContent=edited()?"Edited model":"Saved model";
+function pills(){var p=document.getElementById("scenPill"),c=svCur();p.textContent=c?(svSame(c.m)?c.name:c.name+" · edited"):edited()?"Edited model":"Saved model";
+  var sb=document.getElementById("svBtn");if(sb)sb.textContent="Scenarios"+(SV.length?" · "+SV.length:"");
   document.querySelectorAll("#scenSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-s")===M.scen?"true":"false");});}
 
 /* ---------- Design images ---------- */
@@ -2382,6 +2409,52 @@ PAGES.build={t:"Build cost",l:"What it costs to build the five buildings on the 
     var p=bcPre();root.querySelectorAll("#bcPre button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===p?"true":"false");});
     save();ANIM=false;fillLive(root);ANIM=true;pills();});});
 }};
+
+/* ---------- v3.12: saved scenarios. Each one is a named copy of the whole model, kept in this browser ---------- */
+var SV=[],SVC=null,SVOK=true,SVDEL=null,SVMSG="";
+(function(){try{var a=JSON.parse(localStorage.getItem("rwv3-scenarios")||"[]");if(Array.isArray(a))SV=a.filter(function(x){return x&&x.id&&typeof x.name==="string"&&x.m;});SVC=localStorage.getItem("rwv3-scn-cur")||null;}catch(e){SVOK=false;}})();
+var SVREADY=true;
+function svStore(){try{localStorage.setItem("rwv3-scenarios",JSON.stringify(SV));if(SVC)localStorage.setItem("rwv3-scn-cur",SVC);else localStorage.removeItem("rwv3-scn-cur");SVOK=true;}catch(e){SVOK=false;}}
+function svCur(){for(var i=0;i<SV.length;i++)if(SV[i].id===SVC)return SV[i];return null;}
+function svSame(m){for(var k in DEF)if(m[k]!==M[k])return false;return true;}
+function svCopy(){var m={},k;for(k in DEF)m[k]=M[k];return m;}
+function svApply(src){var k;for(k in DEF)M[k]=(src[k]!=null&&typeof src[k]===typeof DEF[k])?src[k]:DEF[k];
+  M.brief="latest";if(!SCEN[M.scen])M.scen="base";if(M.jLand!=="rent")M.jLand="share";if(!/^(rent|top|eq)$/.test(M.jM))M.jM="eq";M.jEqLand="none";if(!/^(v2|rent|top|eq)$/.test(M.jPL))M.jPL="v2";
+  M.jRent=M.jRentM*LAND/1e6;DSC=M.scen;save();}
+function svSum(m){var mm={},k;for(k in DEF)mm[k]=(m[k]!=null&&typeof m[k]===typeof DEF[k])?m[k]:DEF[k];mm.jEqLand="none";if(!SCEN[mm.scen])mm.scen="base";if(!/^(v2|rent|top|eq)$/.test(mm.jPL))mm.jPL="v2";
+  var R=compute(mm),net=mm.jPL==="v2"?R.cumNet:deal(mm,mm.jPL).divR;
+  return SCEN[mm.scen].l+" · "+DNAME[mm.jPL]+" · build "+fmtB(R.build,1)+" · gross "+fmtB(R.y1.gross,1)+" a year · Redwoods net "+fmtB(net,1)+" over 10 yrs";}
+function svWhen(t){try{return new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});}catch(e){return "";}}
+function svDraw(){var c=svCur(),h='<div class="svnew"><input class="svin" id="svN" type="text" maxlength="40" placeholder="Name this scenario, e.g. Equity at Rp 10 Jt" aria-label="Scenario name"><button class="btn pri" id="svAdd" type="button">Save current model</button></div><p class="svmsg" id="svM" role="status">'+esc(SVMSG)+'</p><div class="svl">';
+  h+='<div class="svi'+(!c&&!edited()?" on":"")+'"><div class="nm"><b>Source model'+(!c&&!edited()?"<em>Loaded</em>":"")+'</b><span>The assumptions V3 ships with</span></div><div class="ac"><button class="btn" data-a="src" type="button">Load</button></div></div>';
+  SV.forEach(function(x){var on=c&&c.id===x.id,same=on&&svSame(x.m);
+    h+='<div class="svi'+(on?" on":"")+'"><div class="nm"><b>'+esc(x.name)+(on?"<em>"+(same?"Loaded":"Loaded · edited")+"</em>":"")+'</b><span>'+esc(svSum(x.m))+'</span><span>Saved '+esc(svWhen(x.ts))+'</span></div><div class="ac">'+
+      '<button class="btn" data-a="load" data-id="'+x.id+'" type="button">Load</button><button class="btn" data-a="upd" data-id="'+x.id+'" type="button">Overwrite</button>'+
+      '<button class="btn'+(SVDEL===x.id?" dng":"")+'" data-a="del" data-id="'+x.id+'" type="button">'+(SVDEL===x.id?"Confirm delete":"Delete")+'</button></div></div>';});
+  h+='</div><p class="svfoot">'+(SVOK?"Scenarios are saved in this browser on this device. They don’t follow you to another device or to the other copy of this dashboard.":"This browser is blocking storage, so scenarios last only until the page is closed.")+'</p>';
+  var d=document.getElementById("svD"),keep=document.activeElement&&document.activeElement.id==="svN";document.getElementById("svB").innerHTML=h;
+  if(keep)document.getElementById("svN").focus();else if(d&&document.getElementById("svw").classList.contains("on")&&!d.contains(document.activeElement))d.focus();}
+function svOpen(){SVDEL=null;SVMSG="";svDraw();document.getElementById("svw").classList.add("on");var n=document.getElementById("svN");if(n)n.focus();}
+function svShut(){document.getElementById("svw").classList.remove("on");var b=document.getElementById("svBtn");if(b)b.focus();}
+function svAdd(){var n=document.getElementById("svN"),name=(n.value||"").trim();
+  if(!name){SVMSG="Give the scenario a name first.";svDraw();document.getElementById("svN").focus();return;}
+  if(SV.length>=30){SVMSG="30 scenarios is the limit. Delete one to save another.";svDraw();return;}
+  var x={id:"s"+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),name:name.slice(0,40),ts:Date.now(),m:svCopy()};
+  SV.unshift(x);SVC=x.id;svStore();SVMSG="Saved “"+x.name+"”.";SVDEL=null;svDraw();pills();}
+document.getElementById("svBtn").addEventListener("click",svOpen);
+document.getElementById("svX").addEventListener("click",svShut);
+document.getElementById("svw").addEventListener("click",function(e){
+  if(e.target.id==="svw"){svShut();return;}
+  if(e.target.id==="svAdd"){svAdd();return;}
+  var b=e.target.closest?e.target.closest("button[data-a]"):null;if(!b)return;var a=b.getAttribute("data-a"),id=b.getAttribute("data-id"),x=null;SV.forEach(function(q){if(q.id===id)x=q;});
+  if(a==="src"){svApply(DEF);SVC=null;svStore();SVMSG="Loaded the source model.";SVDEL=null;show(CUR);svDraw();return;}
+  if(!x)return;
+  if(a==="load"){svApply(x.m);SVC=x.id;svStore();SVMSG="Loaded “"+x.name+"”.";SVDEL=null;show(CUR);svDraw();}
+  else if(a==="upd"){x.m=svCopy();x.ts=Date.now();SVC=x.id;svStore();SVMSG="“"+x.name+"” now holds the current model.";SVDEL=null;svDraw();pills();}
+  else if(a==="del"){if(SVDEL!==id){SVDEL=id;SVMSG="";svDraw();return;}
+    SV=SV.filter(function(q){return q.id!==id;});if(SVC===id)SVC=null;svStore();SVMSG="Deleted “"+x.name+"”.";SVDEL=null;svDraw();pills();}});
+document.addEventListener("keydown",function(e){if(!document.getElementById("svw").classList.contains("on"))return;
+  if(e.key==="Escape"){e.stopPropagation();svShut();}else if(e.key==="Enter"&&e.target.id==="svN"){e.preventDefault();svAdd();}},true);
 function show(id){
   if(!PAGES[id])id="overview";
   CUR=id;m3Kill();dkKill();
