@@ -180,6 +180,7 @@ table.tb td.n,table.tb th.n{text-align:right;font-variant-numeric:tabular-nums}
 /* v3: live model controls, clickable plan, filters */
 .ctlg{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:14px 0 2px}
 .ctlg:first-child{padding-top:0}
+#bcPre{display:flex;width:100%}#bcPre button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.25;padding:6px 4px;text-align:center}#bcPre button small{font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 12px;padding:7px 0;border-top:1px solid var(--line)}
 .ctl label{font-size:12.5px;color:var(--ink-2);min-width:0}
 .ctl output{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -2355,7 +2356,7 @@ PAGES.build={t:"Build cost",l:"What it costs to build the five buildings on the 
   var R=compute(M),c=R.cost;
   return L("bcKpis")+'<div class="grid g-37">'+
     '<div class="card ctlwrap '+A("v6-panel")+'"><div class="chead"><div><h3>Build cost rate</h3><div class="sub">Shared with the Live model</div></div><button class="btn" id="bcReset">Reset</button></div>'+
-      '<div style="padding:2px 0 10px">'+seg("bcPre",[["8","Economy"],["10","Standard"],["12","Premium"]],bcPre(),"Cost preset")+'</div>'+
+      '<div style="padding:2px 0 10px">'+seg("bcPre",[["8","Economy<small>Rp 8 Jt</small>"],["10","Standard<small>Rp 10 Jt</small>"],["12","Premium<small>Rp 12 Jt</small>"]],bcPre(),"Cost preset, per m²")+'</div>'+
       bcSl("rate")+bcSl("pkPct")+bcSl("lsRate")+
       '<div class="list" style="margin-top:10px">'+li("Earning floor area",fmtM2(c.commA))+li("Parking floors, building 5",fmtM2(c.pkA))+li("Total built area",fmtM2(R.buildArea))+li("Earning share",pct(c.commA/R.buildArea*100))+li("Open land",fmtM2(SP.open))+'</div>'+
       '<p class="cap">Presets set the rate at Rp 8, 10 or 12 Jt a m². Parking at 100% and landscape not included give floor area × rate, the figure the rest of V3 uses.</p></div>'+
