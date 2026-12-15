@@ -2323,7 +2323,7 @@ var BCTL={rate:{l:"Cost per m², earning floor area",min:2,max:20,step:.25,f:fun
   pkPct:{l:"Parking floors, share of that rate",min:20,max:100,step:5,f:function(v){return v+"% · Rp "+dec(M.rate*v/100,2)+" Jt";}},
   lsRate:{l:"Park and landscape, per m² of open land",min:0,max:8,step:.25,f:function(v){return v?"Rp "+dec(v,2)+" Jt":"Not included";}}};
 function bcSl(k){var c=BCTL[k];return '<div class="ctl"><label for="b-'+k+'">'+c.l+'</label><output id="bo-'+k+'" class="'+(M[k]!==DEF[k]?"chg":"")+'">'+c.f(M[k])+'</output><input type="range" id="b-'+k+'" data-k="'+k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+M[k]+'"></div>';}
-function bcPre(){return M.rate<=6.5?"5":M.rate<=9?"8":"10";}
+function bcPre(){return M.rate<=9?"8":M.rate<=11?"10":"12";}
 function bcBldCost(b){return ((b.gfa-(b.pk||0))*M.rate+(b.pk||0)*M.rate*M.pkPct/100)/1000;}
 function bcSensChart(R){var rs=[2,4,6,8,10,12,14,16,18,20],W=640,H=236,L=44,Rr=8,T=22,B=34,c=R.cost,tot=function(r){return (c.commA*r+c.pkA*r*M.pkPct/100)/1000+c.ls;},mx=tot(20),stp=niceStep(mx,4),top=Math.ceil(mx/stp)*stp;
   var y=function(v){return T+(H-T-B)*(1-v/top);},slot=(W-L-Rr)/rs.length,bw=slot*.58,near=rs.reduce(function(a,r){return Math.abs(r-M.rate)<Math.abs(a-M.rate)?r:a;},rs[0]);
@@ -2355,10 +2355,10 @@ PAGES.build={t:"Build cost",l:"What it costs to build the five buildings on the 
   var R=compute(M),c=R.cost;
   return L("bcKpis")+'<div class="grid g-37">'+
     '<div class="card ctlwrap '+A("v6-panel")+'"><div class="chead"><div><h3>Build cost rate</h3><div class="sub">Shared with the Live model</div></div><button class="btn" id="bcReset">Reset</button></div>'+
-      '<div style="padding:2px 0 10px">'+seg("bcPre",[["5","Economy"],["8","Standard"],["10","Premium"]],bcPre(),"Cost preset")+'</div>'+
+      '<div style="padding:2px 0 10px">'+seg("bcPre",[["8","Economy"],["10","Standard"],["12","Premium"]],bcPre(),"Cost preset")+'</div>'+
       bcSl("rate")+bcSl("pkPct")+bcSl("lsRate")+
       '<div class="list" style="margin-top:10px">'+li("Earning floor area",fmtM2(c.commA))+li("Parking floors, building 5",fmtM2(c.pkA))+li("Total built area",fmtM2(R.buildArea))+li("Earning share",pct(c.commA/R.buildArea*100))+li("Open land",fmtM2(SP.open))+'</div>'+
-      '<p class="cap">Presets set the rate at Rp 5, 8 or 10 Jt a m². Parking at 100% and landscape not included give floor area × rate, the figure the rest of V3 uses.</p></div>'+
+      '<p class="cap">Presets set the rate at Rp 8, 10 or 12 Jt a m². Parking at 100% and landscape not included give floor area × rate, the figure the rest of V3 uses.</p></div>'+
     '<div style="display:flex;flex-direction:column;gap:16px;min-width:0">'+
       card("Earning and non-earning cost","Where the build money goes",L("bcSplit"))+
       card("Cost by building","Floor area on the 14 Dec site plan × the rate",L("bcBld"))+
