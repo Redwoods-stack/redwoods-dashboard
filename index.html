@@ -2,95 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Redwoods Hub — Redwoods Solutions</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+(function(){var t="light";try{var s=localStorage.getItem("rwd-theme");if(s==="light"||s==="dark")t=s;}catch(e){}document.documentElement.setAttribute("data-theme",t);})();
+</script>
 <style>
-  :root{
-    --bg:#eef1f6; --card:#ffffff; --text:#1b2138; --text2:#6b7385; --text3:#9aa2b4;
-    --accent:#5b50e8; --accent-2:#8b83f5; --border:rgba(28,35,60,0.08);
-    --shadow:0 12px 40px rgba(28,35,60,0.10);
+  /* Same look as the Kemang Compound dashboard: paper, ink, hairlines, slim text controls */
+  :root{--bg:#F2EFEA;--surface-2:#E7E3DC;--line:#D9D4CB;--line-strong:#B9B3A8;--ink:#161616;--ink-2:#3B3A37;--ink-3:#69655E;
+    --font:"Helvetica Neue",Helvetica,Arial,sans-serif;color-scheme:light}
+  :root[data-theme="dark"]{--bg:#121211;--surface-2:#22211F;--line:#2E2D2A;--line-strong:#47453F;--ink:#EDEAE4;--ink-2:#BDB9B0;--ink-3:#8E8A82;color-scheme:dark}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:var(--font)}
+  body{min-height:100vh;font-size:13.5px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;background:var(--bg);border-bottom:1px solid var(--line);
+    padding:10px max(40px,env(safe-area-inset-right,0px)) 10px max(40px,env(safe-area-inset-left,0px))}
+  .lock{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:14px;font-weight:500;letter-spacing:-.025em}
+  .mark{display:block;width:30px;height:30px}
+  :root[data-theme="light"] .mark{filter:invert(1)}
+  .bar .lnk{font-size:12.5px;color:var(--ink-3);padding:8px 0}
+  .bar .lnk:hover{color:var(--ink)}
+  .thm{all:unset;cursor:pointer;display:grid;place-items:center;width:34px;height:34px;color:var(--ink-2)}
+  .thm:hover{color:var(--ink)}.thm:focus-visible{outline:2px solid var(--ink)}
+  body{display:flex;flex-direction:column}
+  .wrap{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:1280px;margin:0 auto;
+    padding:48px max(40px,env(safe-area-inset-right,0px)) 96px max(40px,env(safe-area-inset-left,0px))}
+  .eyebrow{font-size:11.5px;color:var(--ink-3);font-weight:500}
+  h1{margin-top:8px;font-size:clamp(44px,7vw,88px);font-weight:500;letter-spacing:-.05em;line-height:1}
+  .lede{margin:16px 0 44px;font-size:16px;color:var(--ink-2);letter-spacing:-.012em;max-width:46ch}
+  .list{border-bottom:1px solid var(--ink);max-width:760px}
+  .go{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;border-top:1px solid var(--ink);padding:24px 0;
+    animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+  .go:nth-child(2){animation-delay:60ms}
+  @keyframes rise{from{transform:translateY(8px);opacity:.001}to{transform:none;opacity:1}}
+  .no{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .go h2{font-size:28px;font-weight:500;letter-spacing:-.04em;line-height:1.1}
+  .go .d{display:block;margin-top:4px;font-size:12.5px;color:var(--ink-3)}
+  .go svg{color:var(--ink-3);transition:transform .2s,color .15s}
+  .go:hover svg,.go:focus-visible svg{transform:translateX(4px);color:var(--ink)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  @media (max-width:700px){
+    .bar{padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));gap:12px}
+    .wrap{padding:32px max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+    .lede{font-size:15px;margin-bottom:32px}
+    .go{grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:20px 0}
+    .go h2{font-size:24px}
   }
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  body{
-    font-family:'Plus Jakarta Sans',sans-serif;
-    background:
-      radial-gradient(1200px 600px at 50% -10%, rgba(91,80,232,0.10), transparent 60%),
-      var(--bg);
-    color:var(--text);
-    min-height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:1.5rem;
-    -webkit-font-smoothing:antialiased;
-  }
-  .card{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:22px;
-    box-shadow:var(--shadow);
-    padding:3rem 2.6rem;
-    max-width:440px;
-    width:100%;
-    text-align:center;
-  }
-  .logo{
-    width:60px;height:60px;margin:0 auto 1.4rem;
-    border-radius:16px;
-    object-fit:cover;display:block;
-    box-shadow:0 8px 22px rgba(13,0,30,0.30);
-  }
-  .eyebrow{
-    font-size:0.7rem;font-weight:700;letter-spacing:0.14em;
-    text-transform:uppercase;color:var(--text3);margin-bottom:0.6rem;
-  }
-  h1{font-size:1.85rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.6rem;}
-  p.sub{color:var(--text2);font-size:0.98rem;line-height:1.55;margin-bottom:2rem;}
-  .btn{
-    display:inline-flex;align-items:center;gap:10px;
-    background:var(--accent);color:#fff;
-    font-family:inherit;font-size:1rem;font-weight:700;
-    text-decoration:none;
-    padding:14px 26px;border-radius:13px;
-    box-shadow:0 8px 20px rgba(91,80,232,0.30);
-    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
-  }
-  .btn:hover{background:#4b41d6;transform:translateY(-2px);box-shadow:0 12px 26px rgba(91,80,232,0.38);}
-  .btn:active{transform:translateY(0);}
-  .btn svg{width:18px;height:18px;}
-  .foot{margin-top:1.8rem;font-size:0.78rem;color:var(--text3);}
-  .foot a{color:var(--text2);text-decoration:none;border-bottom:1px dotted var(--border);}
-  .foot a:hover{color:var(--accent);}
-  .links{display:flex;flex-direction:column;gap:12px;align-items:center;}
-  .btn.secondary{background:var(--card);color:var(--accent);border:1px solid var(--border);box-shadow:none;}
-  .btn.secondary:hover{background:#f4f3ff;transform:translateY(-2px);box-shadow:0 8px 18px rgba(91,80,232,0.14);}
 </style>
 </head>
 <body>
-  <main class="card">
-    <img class="logo" src="assets/logo.png" alt="Redwoods logo" width="60" height="60">
+  <header class="bar">
+    <span class="lock"><img class="mark" src="assets/mark.png" alt="" width="30" height="30"><span>Redwoods Solutions</span></span>
+    <button class="thm" id="thmB" type="button" aria-label="Switch to dark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg></button>
+  </header>
+  <main class="wrap">
     <div class="eyebrow">Redwoods Solutions</div>
     <h1>Redwoods Hub</h1>
-    <p class="sub">The central hub for Redwoods research, company tools, and dashboards.</p>
-    <div class="links">
-      <a class="btn" href="projects/">
-        Project list
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-      <a class="btn secondary" href="personal/">
-        Personal Dashboard
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h8V3H3zM13 21h8V8h-8zM3 21h8v-6H3zM13 3v3"/></svg>
-      </a>
+    <p class="lede">The central hub for Redwoods research, company tools, and dashboards.</p>
+    <div class="list">
+      <a class="go" href="projects/"><span class="no">01</span><span><h2>Project list</h2><span class="d">Dashboards, decks and reports</span></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="go" href="personal/"><span class="no">02</span><span><h2>Personal Dashboard</h2><span class="d">Projects, calendar &amp; tasks</span></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
-    <p class="foot">Projects, calendar &amp; tasks</p>
   </main>
+<script>
+(function(){var b=document.getElementById("thmB"),r=document.documentElement;
+  function mark(){b.setAttribute("aria-label",r.getAttribute("data-theme")==="dark"?"Switch to light":"Switch to dark");}
+  b.addEventListener("click",function(){var t=r.getAttribute("data-theme")==="dark"?"light":"dark";r.setAttribute("data-theme",t);try{localStorage.setItem("rwd-theme",t);}catch(e){}mark();});mark();})();
+</script>
 <script defer src="assets/auth-gate.js"></script>
 </body>
 </html>
