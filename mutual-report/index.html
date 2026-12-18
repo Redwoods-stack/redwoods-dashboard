@@ -476,6 +476,7 @@ function show(i,noAnim){
   $('#count').textContent=(i+1)+' / '+NAV.length; $('#prog').style.width=((i+1)/NAV.length*100)+'%';
   $$('#secnav button').forEach(b=>b.setAttribute('aria-current',b.dataset.sec===s.sec?'true':'false'));
   try{ history.replaceState(null,'','#'+(i+1)); }catch(e){}
+  if(window.RWD_TRK) window.RWD_TRK(i+1);
 }
 function scale(){ const w=$('#wrap'); const W=w.clientWidth,H=w.clientHeight; const k=Math.min(W/1280,H/720); $('#stage').style.transform=`translate(${((W-1280*k)/2).toFixed(1)}px,${((H-720*k)/2).toFixed(1)}px) scale(${k.toFixed(4)})`; }
 function setTheme(t){ document.documentElement.setAttribute('data-theme',t); try{ localStorage.setItem('mutual-ar-theme',t); }catch(e){} $$('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t?'true':'false')); }
@@ -1304,6 +1305,23 @@ window.MUT.init();
     var r=stage.getBoundingClientRect(),x=e.clientX-r.left;
     document.getElementById(x<r.width/3?"bPrev":"bNext").click();
   });
+})();
+</script>
+<script>
+/* Share link visit counter: only on share.redwoods.solutions. Records one "open" per visit and one "view" per slide,
+   into the same log the Projects page and the dashboards' Share activity tabs read. Add ?notrack to the link to leave your own visits out. */
+(function(){
+  if(location.hostname!=="share.redwoods.solutions")return;
+  var T={vid:null,label:"",last:"",lastT:0,off:false,opened:false};
+  try{if(/[?&]notrack\b/.test(location.search))localStorage.setItem("mutual-ar-notrack","1");T.off=localStorage.getItem("mutual-ar-notrack")==="1";
+    var v=localStorage.getItem("mutual-ar-vid");if(!/^[a-z0-9]{8,24}$/.test(v||"")){v=(Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/g,"").slice(0,16);localStorage.setItem("mutual-ar-vid",v);}T.vid=v;
+    var mm=/[?&]for=([^&#]*)/.exec(location.search);if(mm){var l=decodeURIComponent(mm[1].replace(/\+/g," ")).trim().slice(0,60);if(l)localStorage.setItem("mutual-ar-for",l);}
+    T.label=localStorage.getItem("mutual-ar-for")||"";
+  }catch(e){if(!T.vid)T.vid=(Math.random().toString(36).slice(2)+"00000000").replace(/[^a-z0-9]/g,"").slice(0,12);}
+  function send(ev,page){if(T.off||!T.vid)return;var now=Date.now();if(ev==="view"&&page===T.last&&now-T.lastT<30000)return;T.last=page;T.lastT=now;
+    try{fetch("/t.php",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json","X-RWD":"1"},body:JSON.stringify({link:"mutualreport2027",event:ev,page:page,vid:T.vid,label:T.label,ref:(document.referrer||"").slice(0,200)})}).catch(function(){});}catch(e){}}
+  window.RWD_TRK=function(n){var pg="slide-"+n;if(!T.opened){T.opened=true;send("open",pg);}else send("view",pg);};
+  var n=parseInt((location.hash||"").slice(1),10);window.RWD_TRK(n>=1?n:1);
 })();
 </script>
 <script>
