@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/assets/favicon.ico" sizes="any">
 <script>
-(function(){var ed=true,t=null;try{ed=localStorage.getItem('kcv2-style')!=='classic';var s=localStorage.getItem('kcv2-theme');if(s==='light'||s==='dark')t=s;}catch(e){}if(ed)document.documentElement.setAttribute('data-style','ed');document.documentElement.setAttribute('data-theme',t||(ed?'light':'dark'));})();
+(function(){var ed=true,t=null;try{var s=localStorage.getItem('kcv2-theme');if(s==='light'||s==='dark')t=s;}catch(e){}if(ed)document.documentElement.setAttribute('data-style','ed');document.documentElement.setAttribute('data-theme',t||(ed?'light':'dark'));})();
 </script>
 <style>
 /* VOICE work: a sibling of Redwoods Park v3, same rail, palette and number style
@@ -377,16 +377,60 @@ table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:b
   .mini2.m4{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:560px){.g6,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:19px}.top h1{font-size:21px}.fsr{grid-template-columns:44px minmax(0,1fr) 72px;gap:8px}.rb{grid-template-columns:minmax(0,110px) minmax(0,1fr) 84px}.mini2{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== Gallery page layout: one slim row of text tabs on top, the building and the key numbers first ===== */
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.rail{position:sticky;top:0;z-index:20;align-self:auto;height:auto;flex-direction:row;align-items:center;gap:18px;border-right:0;border-bottom:1px solid var(--line);background:var(--bg);padding:10px max(40px,env(safe-area-inset-right,0px)) 10px max(40px,env(safe-area-inset-left,0px));overflow:visible}
+.lock{flex:none}.mark{width:30px;height:30px}
+.navwrap{display:flex;gap:2px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding-bottom:0}
+.navwrap::-webkit-scrollbar{display:none}
+.ngroup{flex-direction:row;flex:none}.ngroup .eyebrow{display:none}
+.nav i{display:none}
+.nav{white-space:nowrap;padding:8px 8px;border-radius:0;font-size:12.5px;color:var(--ink-3)}
+.nav:hover{background:transparent;color:var(--ink)}
+:root[data-style="ed"] .nav[aria-current="page"]{background:transparent;box-shadow:inset 0 -1px 0 var(--ink);color:var(--ink);font-weight:500}
+.thm{all:unset;cursor:pointer;display:grid;place-items:center;width:34px;height:34px;color:var(--ink-2);flex:none}
+.thm:hover{color:var(--ink)}.thm:focus-visible{outline:2px solid var(--accent)}
+.main{max-width:1280px;width:100%;margin:0 auto;padding:36px 40px 60px}
+.top{border-bottom:0;margin-bottom:8px;padding-bottom:8px;align-items:flex-start}
+.top h1{font-size:44px}
+.top p{font-size:15px;max-width:56ch;color:var(--ink-2)}
+.hdr-r{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap}
+.scp{font-size:12px;color:var(--ink-3);white-space:nowrap}
+#scenSeg{border:0;padding:0;gap:14px;background:transparent}
+#scenSeg button{padding:4px 0;border-bottom:1px solid transparent;color:var(--ink-3)}
+:root[data-style="ed"] #scenSeg button[aria-pressed="true"]{background:transparent;color:var(--ink);border-bottom-color:var(--ink)}
+.heroRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:start}
+.heroRow .grid.g6{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.heroRow .kpi .v{font-size:34px}
+.heroRow .hero{border:0}
+.heroCap{font-size:12px;color:var(--ink-3);margin-top:8px}
+:root[data-style="ed"] .kpi.inv{background:transparent;color:var(--ink);border-top:1px solid var(--ink);padding:14px 0 4px}
+:root[data-style="ed"] .kpi.inv .eyebrow,:root[data-style="ed"] .kpi.inv .d{color:var(--ink-3);opacity:1}
+.ctlwrap{top:72px;max-height:calc(100vh - 88px)}
+@media (max-width:980px){
+  .rail{position:sticky;padding:8px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));flex-wrap:wrap;gap:4px 12px;border-bottom:1px solid var(--line)}
+  .lock{flex:1}
+  .navwrap{flex:1 0 100%;order:3}
+  .nav{padding:8px 0 10px;margin-right:18px;font-size:13px}
+  .main{padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+  .top h1{font-size:30px}
+  .heroRow{grid-template-columns:minmax(0,1fr);gap:20px}
+  .heroRow>.heroPic{order:-1}
+  .heroRow .kpi .v{font-size:26px}
+  .ctlwrap{position:static;max-height:none}
+}
+@media (max-width:560px){.heroRow .grid.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:28px}}
 </style>
 
 <div class="app">
   <aside class="rail">
-    <div class="lock"><img class="mark" src="img/logo.png" alt="Redwoods logo" width="38" height="38"><div><b>Kemang Compound V1</b><span>Area + P&amp;L model</span></div></div>
+    <div class="lock"><img class="mark" src="img/logo.png" alt="Redwoods logo" width="38" height="38"><div><b>Kemang Compound V1</b></div></div>
     <nav class="navwrap" aria-label="Pages">
       <div class="ngroup"><div class="eyebrow">Plan</div>
         <button class="nav" data-p="overview"><i></i>Overview</button>
         <button class="nav" data-p="model"><i></i>Live model</button>
-        <button class="nav" data-p="projection"><i></i>P&amp;L &amp; projection</button>
+        <button class="nav" data-p="projection"><i></i>P&amp;L</button>
         <button class="nav" data-p="opex"><i></i>Opex &amp; staffing</button>
       </div>
       <div class="ngroup"><div class="eyebrow">Building</div>
@@ -395,32 +439,19 @@ table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:b
         <button class="nav" data-p="space"><i></i>Productive space</button>
       </div>
       <div class="ngroup"><div class="eyebrow">Leasing</div>
-        <button class="nav" data-p="rent"><i></i>Rent roll &amp; scenarios</button>
+        <button class="nav" data-p="rent"><i></i>Rent roll</button>
       </div>
       <div class="ngroup"><div class="eyebrow">Design</div>
-        <button class="nav" data-p="gallery"><i></i>Design gallery</button>
+        <button class="nav" data-p="gallery"><i></i>Gallery</button>
       </div>
       <div class="ngroup"><div class="eyebrow">Setup</div>
-        <button class="nav" data-p="basis"><i></i>Basis of preparation</button>
+        <button class="nav" data-p="basis"><i></i>Basis</button>
       </div>
       <div class="ngroup" id="navActG"><div class="eyebrow">Sharing</div>
         <button class="nav" data-p="activity" id="navAct"><i></i>Share activity</button>
       </div>
     </nav>
-    <div class="partners">
-      <div class="eyebrow">Sources</div>
-      <div class="prow"><span>Schematic design, Studio Kota</span><em>11 Jun 2026</em></div>
-      <div class="prow"><span>Client note on L3</span><em>11 Jun 2026</em></div>
-      <div class="prow"><span>Jakarta UMP 2027</span><em>20 Nov 2026</em></div>
-      <div class="prow"><span>Market wages, JobStreet, Glassdoor</span><em>2026</em></div>
-      <div class="prow"><span>Rents, costs, occupancy</span><em>Assumed</em></div>
-    </div>
-    <div class="railfoot">
-      <div class="rfg"><div class="eyebrow">Appearance</div>
-      <div class="seg small full" id="themeSeg" role="group" aria-label="Appearance"><button data-t="dark">Dark</button><button data-t="light">Light</button></div></div>
-      <div class="rfg"><div class="eyebrow">Style</div>
-      <div class="seg small full" id="styleSeg" role="group" aria-label="Style"><button data-s="classic" title="Classic (S)">Classic</button><button data-s="ed" title="Editorial (S)">Editorial</button></div></div>
-    </div>
+    <button class="thm" id="thmB" type="button" aria-label="Switch to dark"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg></button>
   </aside>
   <main class="main">
     <header class="top">
@@ -431,7 +462,7 @@ table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:b
       </div>
       <div class="hdr-r">
         <div class="seg" id="scenSeg" role="group" aria-label="Scenario"><button data-v="bear">Bear</button><button data-v="base">Base</button><button data-v="bull">Bull</button></div>
-        <div class="pills"><span class="pill solid" id="scenPill">Default assumptions</span><span class="pill"><span class="dot"></span>Design: schematic, 11 Jun 2026</span></div>
+        <span class="scp" id="scenPill">Default assumptions</span>
       </div>
     </header>
     <section class="page" id="p-overview"></section>
@@ -992,13 +1023,13 @@ var LEDE={
   activity:"Who opened the share link, when they opened it and which pages they looked at. Recorded only on share.redwoods.solutions, and visible here after signing in."};
 var TITLE={overview:"Overview",model:"Live model",projection:"P&L & projection",opex:"Opex & staffing",areas:"Floors & areas",d3:"3D floors",space:"Productive space",rent:"Rent roll & scenarios",gallery:"Design gallery",basis:"Basis of preparation",activity:"Share activity"};
 var PAGES={
-  overview:function(){return L("ovKpis")+'<div class="grid g-73">'+card("Floor plates by use","Gross area per floor, m², split by what each part is for",L("ovStack"))+card("Run-rate economics","A stabilised year in today’s rupiah",L("ovWater"),seg("wySeg",[[0,"Run rate"],[1,"Yr 1"],[3,"Yr 3"],[10,"Yr 10"]],WY,"Year"))+'</div>'+
+  overview:function(){return '<div class="heroRow">'+L("ovKpis")+'<div class="heroPic"><img class="hero" id="heroImg" src="img/p-13.jpg" alt="Aerial view of Kemang Compound"><div class="heroCap">Aerial view, Option 2 · Studio Kota schematic design, 11 Jun 2026. Tap to enlarge.</div></div></div><div class="grid g-73">'+card("Floor plates by use","Gross area per floor, m², split by what each part is for",L("ovStack"))+card("Run-rate economics","A stabilised year in today’s rupiah",L("ovWater"),seg("wySeg",[[0,"Run rate"],[1,"Yr 1"],[3,"Yr 3"],[10,"Yr 10"]],WY,"Year"))+'</div>'+
     '<div class="grid g-73">'+card("Ten years from opening","Revenue by stream, Rp B, with net cash after tax",L("ovProj"))+card("Ten-year summary","",L("ovTen"))+'</div>'+
-    '<div class="grid g2">'+card("The building","Aerial view, Option 2",'<img class="hero" id="heroImg" src="img/p-13.jpg" alt="Aerial view of Kemang Compound">')+card("What the drawings say","",'<div class="list">'+
+    card("What the drawings say","",'<div class="list">'+
       '<div class="note"><span class="ic g">1</span><div><b>9 tenant units, 1.035 m²</b><p>L1 has 495 m² over four units, L2 has 442 m² over four, L3 has Tenant 9 at 98 m².</p></div></div>'+
       '<div class="note"><span class="ic b">2</span><div><b>L3 is mostly rooms</b><p>VIP room 88 m², musholla 182 m² and kitchen 68 m². The 11 June client note moved the VIP wall 1,5 m; the plan sheet still shows 120 and 150 m².</p></div></div>'+
       '<div class="note"><span class="ic w">3</span><div><b>Seating is the cheap upside</b><p>About 165 m² of covered and semi-outdoor seating on the three floors, plus 78 m² in the garden.</p></div></div>'+
-      '<div class="note"><span class="ic w">4</span><div><b>No area schedule in the PDF</b><p>Floor plates, toilets and circulation are measured from the plans, so they carry a few percent of error.</p></div></div></div>')+'</div>';},
+      '<div class="note"><span class="ic w">4</span><div><b>No area schedule in the PDF</b><p>Floor plates, toilets and circulation are measured from the plans, so they carry a few percent of error.</p></div></div></div>');},
   model:function(){return '<div class="grid g-37"><div class="card ctlwrap '+A("v6-panel")+'"><div class="chead"><div><h3>Assumptions</h3><div class="sub">'+(SCEN[M.scen].l)+' scenario on top</div></div><button class="btn" id="resetBtn">Reset</button></div>'+controls()+'</div>'+
     '<div class="grid" style="align-content:start">'+L("mdKpis")+card("Run-rate economics","",L("mdWater"))+card("Run-rate P&L","Rp B a year, stabilised",L("mdPL"))+card("Payback","Cumulative free cash, Rp B",L("mdPay"))+'</div></div>';},
   opex:function(){return L("oxKpis")+card("Wage basis","Tap one to use it across the whole model",L("oxBases"))+
@@ -1034,7 +1065,8 @@ var PAGES={
       '<div class="note"><span class="ic w">?</span><div><b>New build or renovation</b><p>Existing trees are kept on the plans; the build rate assumes a full new build.</p></div></div>'+
       '<div class="note"><span class="ic w">?</span><div><b>Musholla use</b><p>Prayer room only, or Scenario 2 multi-function? Switch it off on Productive space for prayer only.</p></div></div>'+
       '<div class="note"><span class="ic w">?</span><div><b>Who carries the staff</b><p>Outsourced security and cleaning, a higher service charge, or tenants sharing parking staff all move NOI. Set the team on Opex &amp; staffing.</p></div></div>'+
-      '<div class="note"><span class="ic w">?</span><div><b>Permit area</b><p>KLB and KDB counts may treat terraces differently from these floor plates.</p></div></div></div>')+'</div>';}
+      '<div class="note"><span class="ic w">?</span><div><b>Permit area</b><p>KLB and KDB counts may treat terraces differently from these floor plates.</p></div></div></div>')+'</div>'+
+    card("Sources","What the model rests on, and when each was dated",'<div class="list">'+li("Schematic design, Studio Kota","11 Jun 2026")+li("Client note on L3","11 Jun 2026")+li("Jakarta UMP 2027","20 Nov 2026")+li("Market wages, JobStreet, Glassdoor","2026")+li("Rents, costs, occupancy","Assumed")+'</div>');}
 };
 function schedule(){var h='<div class="tbw"><table class="tb"><thead><tr><th>Space</th><th>Floor</th><th>Use</th><th class="n">m²</th><th>Source</th></tr></thead><tbody>';
   FLR.forEach(function(f){var a=floorAreas(f[0]);SP.filter(function(s){return s.f===f[0]&&!s.site;}).forEach(function(s){h+='<tr class="zr'+(SSEL===s.id?" sel":"")+'" data-row="'+s.id+'"><td><b>'+esc(s.n)+'</b></td><td>'+s.f+'</td><td>'+KIND[s.k][0]+'</td><td class="n">'+fmtN(s.m2)+'</td><td>'+chip(s.src)+'</td></tr>';});
@@ -1113,6 +1145,7 @@ function show(p){if(!PAGES[p])p="overview";CUR=p;trk(TRK.opened?"view":"open",p)
   document.querySelectorAll(".page").forEach(function(s){s.classList.remove("on");s.innerHTML="";});
   var root=document.getElementById("p-"+p);ANIM=true;root.innerHTML=PAGES[p]();root.classList.add("on");
   document.querySelectorAll(".nav").forEach(function(n){n.setAttribute("aria-current",n.getAttribute("data-p")===p?"page":"false");});
+  var cn=document.querySelector('.nav[data-p="'+p+'"]'),nw=document.querySelector(".navwrap");if(cn&&nw&&nw.scrollWidth>nw.clientWidth){var a=cn.getBoundingClientRect(),bb=nw.getBoundingClientRect();nw.scrollLeft+=a.left-bb.left-(bb.width-a.width)/2;}
   document.getElementById("h1").textContent=TITLE[p];document.getElementById("lede").textContent=LEDE[p];
   fillLive(root);wireControls(root);countUp(root);bindTips(root);wireThumbs(root);if(p==="activity")acLoad(root);
   root.querySelectorAll(".v6-panel").forEach(function(el,i){el.style.animationDelay=(Math.min(i,12)*40)+"ms";});
@@ -1167,17 +1200,11 @@ function show(p){if(!PAGES[p])p="overview";CUR=p;trk(TRK.opened?"view":"open",p)
 function markRows(root){root.querySelectorAll("tr[data-row]").forEach(function(tr){tr.classList.toggle("sel",tr.getAttribute("data-row")===SSEL);});}
 document.querySelectorAll(".nav").forEach(function(n){n.addEventListener("click",function(){show(n.getAttribute("data-p"));});});
 document.querySelectorAll("#scenSeg button").forEach(function(b){b.addEventListener("click",function(){setScen(b.getAttribute("data-v"));});});
-var ts=document.getElementById("themeSeg");
-function markTheme(){var t=document.documentElement.getAttribute("data-theme");ts.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-t")===t));});}
-ts.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-t");document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("kcv2-theme",t);}catch(e){}markTheme();if(CUR==="areas"){var pl=document.getElementById("plate");if(pl)drawPlate(pl);}});});
-var ss=document.getElementById("styleSeg");
-function markStyle(){var e=document.documentElement.getAttribute("data-style")==="ed";ss.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String((b.getAttribute("data-s")==="ed")===e));});}
+var tb=document.getElementById("thmB");
+function markTheme(){var t=document.documentElement.getAttribute("data-theme");tb.setAttribute("aria-label",t==="dark"?"Switch to light":"Switch to dark");}
 function setTheme(t){document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("kcv2-theme",t);}catch(e){}markTheme();if(CUR==="areas"){var pl=document.getElementById("plate");if(pl)drawPlate(pl);}}
-function setStyle(v){var r=document.documentElement,was=r.getAttribute("data-style")==="ed",ed=v==="ed";if(ed)r.setAttribute("data-style","ed");else r.removeAttribute("data-style");try{localStorage.setItem("kcv2-style",ed?"ed":"classic");}catch(e){}markStyle();
-  if(was!==ed){if(ed){try{localStorage.setItem("kcv2-themeBefore",r.getAttribute("data-theme")||"dark");}catch(e){}setTheme("light");}else{var tb="dark";try{tb=localStorage.getItem("kcv2-themeBefore")||"dark";}catch(e){}setTheme(tb==="light"?"light":"dark");}}}
-ss.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){setStyle(b.getAttribute("data-s"));});});
-document.addEventListener("keydown",function(ev){if(ev.ctrlKey||ev.metaKey||ev.altKey)return;var tg=ev.target&&ev.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(ev.target&&ev.target.isContentEditable))return;if(ev.key==="s"||ev.key==="S")setStyle(document.documentElement.getAttribute("data-style")==="ed"?"classic":"ed");});
-markTheme();markStyle();pills();
+tb.addEventListener("click",function(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+markTheme();pills();
 window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h!==CUR&&PAGES[h])show(h);});
 show(location.hash.slice(1)||"overview");
 }
