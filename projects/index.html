@@ -56,6 +56,21 @@
   .proj:hover .cta,.proj:focus-visible .cta{color:var(--ink);border-bottom-color:var(--ink)}
   .proj:hover .cta svg{transform:translateX(3px)}
   .more{padding:18px 0 0 0;font-size:12.5px;color:var(--ink-3)}
+  .share{margin-top:56px}
+  .shead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:10px}
+  .shead h2{font-size:18px;font-weight:500;letter-spacing:-.03em}
+  .snote{font-size:11.5px;color:var(--ink-3)}
+  .slist{border-bottom:1px solid var(--line-strong)}
+  .sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto minmax(0,1.5fr);gap:20px;align-items:center;border-top:1px solid var(--line-strong);padding:12px 0}
+  .snm{font-size:14px;font-weight:500;letter-spacing:-.02em}
+  .surl{font-size:12.5px;color:var(--ink-2);overflow-wrap:anywhere;user-select:all}
+  .cp{all:unset;cursor:pointer;font-size:12.5px;color:var(--ink);padding:6px 0 3px;border-bottom:1px solid var(--ink);white-space:nowrap;justify-self:start}
+  .cp:hover{color:var(--ink-2)}.cp:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .sms{display:grid;grid-template-columns:56px 56px minmax(0,1fr);gap:20px;justify-self:end;width:100%;max-width:300px}
+  .sm{display:flex;flex-direction:column;min-width:0}
+  .sm .k{font-size:11px;color:var(--ink-3);white-space:nowrap}
+  .sm .v{font-size:14px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sm .v.nt{font-weight:400;color:var(--ink-3);font-size:12.5px}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   @media (max-width:1080px){
     .proj{grid-template-columns:32px 150px minmax(0,1fr) auto auto;gap:8px 20px}
@@ -64,6 +79,10 @@
     .tags{grid-column:3;grid-row:2;align-self:start;flex-direction:row;flex-wrap:wrap;gap:2px 0}
     .tags span:not(:last-child)::after{content:"·";margin:0 7px;color:var(--ink-3)}
     .stats{grid-column:4;grid-row:1/3}.cta{grid-column:5;grid-row:1/3}
+  }
+  @media (max-width:1080px) and (min-width:701px){
+    .sh{grid-template-columns:minmax(0,1fr) auto minmax(0,300px);gap:2px 20px}
+    .snm{grid-column:1;grid-row:1}.surl{grid-column:1;grid-row:2}.cp{grid-column:2;grid-row:1/3}.sms{grid-column:3;grid-row:1/3}
   }
   @media (max-width:700px){
     .bar{padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));gap:12px}
@@ -74,6 +93,10 @@
     .th,.nm,.tags,.stats,.cta{grid-column:2;grid-row:auto}
     .th{margin-bottom:4px}
     .cta{justify-self:start;color:var(--ink);border-bottom-color:var(--ink)}
+    .share{margin-top:44px}
+    .sh{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0}
+    .surl{grid-column:1;grid-row:2}.cp{grid-column:2;grid-row:1/3;justify-self:end}
+    .sms{grid-column:1/3;justify-self:start;margin-top:8px}
   }
 </style>
 </head>
@@ -138,11 +161,64 @@
       </a>
     </div>
     <p class="more">More projects coming.</p>
+
+    <section class="share" aria-labelledby="shH">
+      <div class="shead"><h2 id="shH">Share links</h2><span class="snote" id="shNote">Opens without sign-in · counts from the last 90 days</span></div>
+      <div class="slist">
+      <div class="sh" data-link="redwoodspark">
+        <span class="snm">Redwoods Park V3</span>
+        <span class="surl">share.redwoods.solutions/redwoodspark/</span>
+        <button class="cp" type="button" data-url="https://share.redwoods.solutions/redwoodspark/" aria-label="Copy the Redwoods Park V3 share link">Copy link</button>
+        <span class="sms"><span class="sm"><span class="k">Opens</span><span class="v" data-m="opens">–</span></span><span class="sm"><span class="k">People</span><span class="v" data-m="people">–</span></span><span class="sm"><span class="k">Last opened</span><span class="v" data-m="last">–</span></span></span>
+      </div>
+      <div class="sh" data-link="mutualreport2027">
+        <span class="snm">The Mutual Golf</span>
+        <span class="surl">share.redwoods.solutions/mutualreport2027/</span>
+        <button class="cp" type="button" data-url="https://share.redwoods.solutions/mutualreport2027/" aria-label="Copy the The Mutual Golf share link">Copy link</button>
+        <span class="sms"><span class="sm"><span class="k">Opens</span><span class="v nt">Not counted yet</span></span></span>
+      </div>
+      <div class="sh" data-link="kemangcompound">
+        <span class="snm">Kemang Compound V1</span>
+        <span class="surl">share.redwoods.solutions/kemangcompound/</span>
+        <button class="cp" type="button" data-url="https://share.redwoods.solutions/kemangcompound/" aria-label="Copy the Kemang Compound V1 share link">Copy link</button>
+        <span class="sms"><span class="sm"><span class="k">Opens</span><span class="v" data-m="opens">–</span></span><span class="sm"><span class="k">People</span><span class="v" data-m="people">–</span></span><span class="sm"><span class="k">Last opened</span><span class="v" data-m="last">–</span></span></span>
+      </div>
+      </div>
+    </section>
   </main>
 <script>
 (function(){var b=document.getElementById("thmB"),r=document.documentElement;
   function mark(){b.setAttribute("aria-label",r.getAttribute("data-theme")==="dark"?"Switch to light":"Switch to dark");}
   b.addEventListener("click",function(){var t=r.getAttribute("data-theme")==="dark"?"light":"dark";r.setAttribute("data-theme",t);try{localStorage.setItem("rwd-theme",t);}catch(e){}mark();});mark();})();
+</script>
+<script>
+/* Share links: copy button, and visit counts read from the same log the dashboards' Share activity tabs use. */
+(function(){
+  document.querySelectorAll(".cp").forEach(function(b){b.addEventListener("click",function(){
+    var u=b.getAttribute("data-url"),t=b.textContent;
+    function done(ok){b.textContent=ok?"Copied":"Press and hold the link";setTimeout(function(){b.textContent=t;},1600);}
+    function old(){try{var a=document.createElement("textarea");a.value=u;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=document.execCommand("copy");a.remove();done(ok);}catch(e){done(false);}}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){done(true);},old);else old();
+  });});
+  function ago(t){var s=Math.max(0,(Date.now()-new Date(t).getTime())/1000);
+    if(s<90)return "Just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" h ago";
+    var d=Math.round(s/86400);return d+(d===1?" day ago":" days ago");}
+  var note=document.getElementById("shNote"),tries=0;
+  function load(){
+    fetch("/api/api.php?action=share_log&days=90",{credentials:"same-origin",headers:{"Content-Type":"application/json","X-RWD":"1"}})
+    .then(function(r){if(r.status===401)throw "signin";if(!r.ok)throw "err";return r.json();})
+    .then(function(d){var ev=d.events||[];
+      document.querySelectorAll(".sh").forEach(function(row){var k=row.getAttribute("data-link");if(!row.querySelector("[data-m]"))return;
+        var mine=ev.filter(function(e){return e.link===k&&e.event!=="ping";}),opens=0,ppl={},last=null;
+        mine.forEach(function(e){if(e.event==="open")opens++;if(e.visitor)ppl[e.visitor]=1;if(!last||e.ts>last)last=e.ts;});
+        row.querySelector('[data-m="opens"]').textContent=opens;
+        row.querySelector('[data-m="people"]').textContent=Object.keys(ppl).length;
+        row.querySelector('[data-m="last"]').textContent=last?ago(last):"Never";});
+    }).catch(function(e){if(e==="signin"&&tries++<40){setTimeout(load,3000);return;}
+      if(e!=="signin")note.textContent="Counts could not be loaded just now";});
+  }
+  load();
+})();
 </script>
 <script defer src="../assets/auth-gate.js"></script>
 </body>
