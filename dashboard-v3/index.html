@@ -2510,7 +2510,7 @@ function acDraw(root){var w=root.querySelector("#actW");if(!w)return;var h="";
     root.querySelector("#acF").addEventListener("submit",function(e){e.preventDefault();var u=root.querySelector("#acU").value.trim(),p=root.querySelector("#acP").value;if(!u||!p){AC.err="Enter your username and password.";acDraw(root);return;}
       acApi("login",{method:"POST",body:JSON.stringify({username:u,password:p})}).then(function(r){if(r.ok&&r.j&&r.j.ok){AC.err="";acLoad(root);}else{AC.err=(r.j&&r.j.error)||"Could not sign in.";acDraw(root);}}).catch(function(){AC.err="Could not reach the server.";acDraw(root);});});return;}
   if(AC.state==="error"){w.innerHTML=card("Share link activity","",'<p class="cap" style="margin:0 0 10px">'+esc(AC.err)+'</p><button class="btn" id="acRe" type="button">Try again</button>');root.querySelector("#acRe").addEventListener("click",function(){acLoad(root);});return;}
-  var ev=AC.data.events||[],now=new Date(AC.data.now||Date.now()),opens=ev.filter(function(e){return e.event==="open";}),vis={},pages={},order=[];
+  var ev=(AC.data.events||[]).filter(function(e){return e.link==="redwoodspark";}),now=new Date(AC.data.now||Date.now()),opens=ev.filter(function(e){return e.event==="open";}),vis={},pages={},order=[];
   ev.forEach(function(e){var key=e.label?"l:"+e.label.toLowerCase():"v:"+e.visitor,v=vis[key];if(!v){v=vis[key]={id:e.visitor,label:e.label||"",opens:0,pg:{},dev:{},last:e.ts,first:e.ts,ip:e.ip,ua:e.ua};order.push(v);}
     v.dev[e.visitor]=1;if(e.event==="open")v.opens++;v.pg[e.page]=1;if(e.ts<v.first)v.first=e.ts;if(e.ts>v.last){v.last=e.ts;v.ip=e.ip;v.ua=e.ua;}
     if(e.event==="view"||e.event==="open")pages[e.page]=(pages[e.page]||0)+1;});
