@@ -438,7 +438,7 @@ button.gnode:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .gnode .gs{font-size:11.5px;color:var(--ink-3)}
 .gkv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;margin-top:8px;font-size:11.5px;color:var(--ink-3)}
 .gkv b{font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.gkv .grv{font-size:15px;color:var(--ink-2)}
+.gkv .grv,.gkv .gow{font-size:15px;color:var(--ink-2)}
 .gnode .gkv .gv{margin-top:0;color:var(--ink)}
 .gnode.hubn .gkv{color:var(--bg)}.gnode.hubn .gkv>span{opacity:.7}.gnode.hubn .gkv .grv{color:var(--bg);opacity:.85;font-size:18px}.gnode.hubn .gkv .gv{color:var(--bg)}
 .gnode.fut{border-style:dashed}.gnode.fut .gv{color:var(--ink-3)}
@@ -1257,7 +1257,7 @@ function gDonut(c){var parts=c.sh.map(function(v,i){return [v,OWN[i][1]];});if(c
     else h+='<path d="M'+(cx+r*Math.cos(a0)).toFixed(2)+','+(cy+r*Math.sin(a0)).toFixed(2)+'A'+r+','+r+' 0 '+(a1-a0>Math.PI?1:0)+' 1 '+(cx+r*Math.cos(a1)).toFixed(2)+','+(cy+r*Math.sin(a1)).toFixed(2)+'" fill="none" stroke="'+p[1]+'" stroke-width="30"/>';a0=a1;});
   var a=-Math.PI/2;parts.forEach(function(p){a+=p[0]/100*2*Math.PI;if(p[0]>0&&p[0]<99.99)h+='<line x1="'+(cx+(r-16)*Math.cos(a)).toFixed(2)+'" y1="'+(cy+(r-16)*Math.sin(a)).toFixed(2)+'" x2="'+(cx+(r+16)*Math.cos(a)).toFixed(2)+'" y2="'+(cy+(r+16)*Math.sin(a)).toFixed(2)+'" stroke="var(--bg)" stroke-width="2"/>';});
   return '<svg viewBox="0 0 180 180" class="gdon" role="img" aria-label="Cap table: '+c.sh.map(function(v,i){return OWN[i][0]+" "+gPct(v);}).join(", ")+(c.open>.01?", open "+gPct(c.open):"")+'">'+h+'</svg>';}
-function gNode(sel,eb,nm,val,sub,cls,rev,vl){return '<button class="gnode '+(cls||"")+'" data-gsel="'+sel+'"><span class="ge">'+eb+'</span><span class="gn">'+nm+'</span>'+(rev!=null?'<span class="gkv"><span>Total revenue</span><b class="grv">'+fmtB(rev)+'</b><span>'+vl+'</span><b class="gv">'+val+'</b></span>':'<span class="gv">'+val+'</span>')+'<span class="gs">'+sub+'</span></button>';}
+function gNode(sel,eb,nm,val,sub,cls,rev,vl,own){return '<button class="gnode '+(cls||"")+'" data-gsel="'+sel+'"><span class="ge">'+eb+'</span><span class="gn">'+nm+'</span>'+(rev!=null?'<span class="gkv"><span>Total revenue</span><b class="grv">'+fmtB(rev)+'</b>'+(own!=null?'<span>Group ownership</span><b class="gow">'+own+'%</b>':"")+'<span>'+vl+'</span><b class="gv">'+val+'</b></span>':'<span class="gv">'+val+'</span>')+'<span class="gs">'+sub+'</span></button>';}
 LIVE.gKpis=function(R){var g=gCalc(R);return '<div class="grid g4 gk">'+
   kpi("To the group · stabilised year",g.run,"b2","Both assets trading, today’s rupiah","hl")+
   kpi("Kemang Compound",g.kRun,"b2","Net cash after tax × "+G.kShare+"%")+
@@ -1268,18 +1268,18 @@ LIVE.gFlow=function(R){var g=gCalc(R),c=gCap();setTimeout(gWire,0);
   if(c.open>.01)own+='<div class="gnode own open" data-amt="'+(g.run*c.open/100)+'"><span class="ge"><i style="background:var(--line-strong)"></i>'+gPct(c.open)+'</span><span class="gn">Open for partners</span><span class="gv">'+fmtB(g.run*c.open/100)+'</span><span class="gs">a year, stabilised</span></div>';
   return '<div class="gflow" id="gflow"><svg class="gwire" aria-hidden="true"></svg>'+
     '<div class="gcol assets"><div class="gh">Portfolio · productive assets</div>'+
-      gNode("kemang","Property · develop and operate","Kemang Compound",fmtB(g.kRun),"Rent and service charge, after costs and tax","as\" data-amt=\""+g.kRun,R.y1.gross,"To the group")+
-      gNode("blora","F&amp;B · build and operate","Warkopolim Blora",fmtB(g.wRun),"Share of the outlet’s net profit","as\" data-amt=\""+g.wRun,g.w.sales,"To the group")+
-      gNode("future","Next asset","Future property","Open slot","Placeholder for the next project","as fut\" data-amt=\"0")+'</div>'+
+      gNode("kemang","Property · develop and operate","Kemang Compound",fmtB(g.kRun),"Rent and service charge, after costs and tax","as\" data-amt=\""+g.kRun,R.y1.gross,"To the group",G.kShare)+
+      gNode("blora","F&amp;B · build and operate","Warkopolim Blora",fmtB(g.wRun),"Share of the outlet’s net profit","as\" data-amt=\""+g.wRun,g.w.sales,"To the group",G.wShare)+
+      gNode("future","Next asset","Future property","Open slot","Placeholder for the next project. Ownership to be agreed.","as fut\" data-amt=\"0")+'</div>'+
     '<div class="gcol hub"><div class="gh">Holding group</div>'+gNode("group","Capital management · venture building · JV","The Group",fmtB(g.run),"A year, stabilised. Name to be decided.","hubn",R.y1.gross+g.w.sales,"Profit received")+'</div>'+
     '<div class="gcol owners"><div class="gh">Shareholders</div>'+own+'</div></div>'+
-    '<p class="cap">Total revenue is the whole asset’s yearly sales or rent before any costs: Kemang’s gross revenue at run rate and Blora’s net sales. Line thickness follows the profit paid up. Tap a box to open its P&amp;L outlook at the bottom of the window.</p>';};
+    '<p class="cap">Group ownership is the share of each asset the group holds, set under Group assumptions. Total revenue is the whole asset’s yearly sales or rent before any costs: Kemang’s gross revenue at run rate and Blora’s net sales. Line thickness follows the profit paid up. Tap a box to open its P&amp;L outlook at the bottom of the window.</p>';};
 LIVE.gCap=function(R){var g=gCalc(R),c=gCap(),rows=c.sh.map(function(v,i){return '<div class="li"><b><i class="gsw" style="background:'+OWN[i][1]+'"></i>'+OWN[i][0]+'</b><span>'+gPct(v)+' · '+fmtB(g.run*v/100)+' a year</span></div>';}).join("");
   if(c.open>.01)rows+='<div class="li"><b><i class="gsw" style="background:var(--line-strong)"></i>Open for partners</b><span>'+gPct(c.open)+' · '+fmtB(g.run*c.open/100)+' a year</span></div>';
   return '<div class="gcapw">'+gDonut(c)+'<div class="list">'+rows+'</div></div><p class="cap">'+c.note+' Rupiah figures are each share of the group’s stabilised yearly profit.</p>';};
 function gCapCtl(){if(G.capMode==="custom")return '<div class="gcus">'+OWN.map(function(o,i){return '<label><span>'+o[0]+'</span><span class="gin"><input type="number" inputmode="decimal" min="0" max="100" step="1" data-gc="'+i+'" value="'+G.custom[i]+'" aria-label="'+o[0]+' share, percent"><em>%</em></span></label>';}).join("")+'</div>';
   return '<div class="ctl"><label for="g-founders">Share of the group the three hold together</label><output id="go-founders" class="'+(G.founders!==100?"chg":"")+'">'+G.founders+'%</output><input type="range" id="g-founders" data-g="founders" min="40" max="100" step="5" value="'+G.founders+'"></div>';}
-var GCTL={kShare:["Group’s share of Kemang Compound",0,100,5],wShare:["Group’s share of Warkopolim Blora profit",0,100,5],wLevel:["Blora sales against Bintaro",50,150,5]};
+var GCTL={kShare:["Group ownership of Kemang Compound",0,100,5],wShare:["Group ownership of Warkopolim Blora",0,100,5],wLevel:["Blora sales against Bintaro",50,150,5]};
 function gCtl(k){var c=GCTL[k];return '<div class="ctl"><label for="g-'+k+'">'+c[0]+'</label><output id="go-'+k+'" class="'+(G[k]!==GDEF[k]?"chg":"")+'">'+G[k]+'%</output><input type="range" id="g-'+k+'" data-g="'+k+'" min="'+c[1]+'" max="'+c[2]+'" step="'+c[3]+'" value="'+G[k]+'"></div>';}
 LIVE.gWk=function(R){var w=wkRun(),mx=0;WKB.forEach(function(r){mx=Math.max(mx,r[2]);});
   return '<div class="tbw"><table class="tb"><thead><tr><th>Bintaro, 2026</th><th class="n">Net sales</th><th class="gbc"></th><th class="n">Net profit</th><th class="n">Margin</th></tr></thead><tbody>'+
