@@ -421,6 +421,89 @@ table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:b
   .ctlwrap{position:static;max-height:none}
 }
 @media (max-width:560px){.heroRow .grid.g6{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:28px}}
+/* Group structure tab */
+.gk .kpi .v{font-size:30px}
+.gflow{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr) minmax(0,1fr);column-gap:96px;align-items:center;padding:6px 0 2px}
+.gwire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.gcol{display:flex;flex-direction:column;gap:12px;min-width:0;position:relative}
+.gh{font-size:11.5px;color:var(--ink-3)}
+.gnode{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;width:100%;padding:12px 14px;border:1px solid var(--line-strong);background:var(--bg);min-width:0}
+button.gnode{cursor:pointer;transition:border-color .15s}
+button.gnode:hover,button.gnode[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+button.gnode:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.gnode .ge{font-size:11.5px;color:var(--ink-3)}
+.gnode .ge i,.gsw{display:inline-block;width:9px;height:9px;margin-right:7px}
+.gnode .gn{font-size:17px;font-weight:500;letter-spacing:-.03em;line-height:1.15}
+.gnode .gv{font-size:20px;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-top:6px}
+.gnode .gs{font-size:11.5px;color:var(--ink-3)}
+.gnode.fut{border-style:dashed}.gnode.fut .gv{color:var(--ink-3)}
+.gnode.hubn{background:var(--ink);border-color:var(--ink);color:var(--bg);padding:20px 18px}
+.gnode.hubn .ge,.gnode.hubn .gs{color:var(--bg);opacity:.7}
+.gnode.hubn .gn{font-size:24px}.gnode.hubn .gv{font-size:30px}
+button.gnode.hubn:hover,button.gnode.hubn[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--bg),0 0 0 1px var(--ink)}
+.gnode.own{padding:9px 14px}.gnode.own .gn{font-size:15px}.gnode.own .gv{font-size:16px;margin-top:2px}
+.gnode.open{border-style:dashed}
+.gcapw{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;align-items:center}
+.gdon{width:180px;height:180px;display:block}
+.gcapc{margin-top:12px;border-top:1px solid var(--line)}
+.gcus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:12px 0 4px}
+.gcus label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.gin{display:flex;align-items:baseline;gap:4px;border-bottom:1px solid var(--ink)}
+.gin input{all:unset;box-sizing:border-box;width:100%;min-width:0;font-size:20px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;padding:4px 0;-moz-appearance:textfield}
+.gin input::-webkit-outer-spin-button,.gin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.gin em{font-style:normal;color:var(--ink-3)}
+.glink{all:unset;cursor:pointer;color:var(--ink);border-bottom:1px solid var(--ink)}
+.glink:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.gmap{all:unset;cursor:pointer;display:block;width:100%}
+.gmap img{display:block;width:100%;height:auto}
+.gmap:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.gal.gph{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.gal.gph .th img{aspect-ratio:auto;height:auto;border:0}
+.gmu{color:var(--ink-3)}
+th.gbc,td.gbc{width:34%;padding-right:14px}
+.gbar{position:relative;display:block;height:10px;background:transparent}
+.gbar i{position:absolute;left:0;top:0;bottom:0;background:var(--line-strong)}
+.gbar b{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.glead{font-size:17px;letter-spacing:-.02em;line-height:1.4;max-width:70ch;margin:0 0 18px;color:var(--ink)}
+.gpil{gap:0 24px}
+.gp{border-top:1px solid var(--line-strong);padding:12px 0 4px;min-width:0}
+.gp .ge{font-size:11.5px;color:var(--ink-3);display:block}
+.gp b{display:block;font-size:17px;font-weight:500;letter-spacing:-.03em;margin-top:2px}
+.gp p{margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
+.glist>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:4px 20px;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}
+.glist>div:first-child{border-top:0}
+.glist b{font-weight:500}.glist p{margin:0;color:var(--ink-2)}
+.gniche{display:flex;flex-wrap:wrap;gap:6px 0;margin-top:16px;font-size:12.5px;color:var(--ink-2)}
+.gniche span:not(:last-child)::after{content:"·";margin:0 9px;color:var(--ink-3)}
+.gsheet{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--bg);border-top:1px solid var(--ink);box-shadow:0 -18px 50px rgba(0,0,0,.16);transform:translateY(102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.7,.2,1),visibility 0s .32s;max-height:72vh;display:flex;flex-direction:column}
+.gsheet.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.gsin{width:100%;max-width:1280px;margin:0 auto;padding:14px max(40px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(40px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;min-height:0;box-sizing:border-box}
+.gshd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.gshd h3{margin:2px 0 0;font-size:24px;font-weight:500;letter-spacing:-.04em}
+#gsTabs{margin:10px 0 6px;overflow-x:auto}
+#gsTabs .seg{flex-wrap:nowrap}
+#gsB{overflow:auto;min-height:0;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.gsl{margin:6px 0 12px;font-size:12.5px;color:var(--ink-2);max-width:80ch}
+.gst{min-width:560px}
+.gs2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px}
+.gs2 .gst{min-width:0}
+body.gs-on .main{padding-bottom:74vh}
+@media (prefers-reduced-motion:reduce){.gsheet,.gsheet.on{transition:none}}
+@media (max-width:980px){
+  .gflow{grid-template-columns:minmax(0,1fr);row-gap:48px}
+  .gcol.owners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gcol.owners .gh{grid-column:1/-1}
+  .gs2{grid-template-columns:minmax(0,1fr)}.gs2 .gst{min-width:520px}
+  .gsin{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .gk .kpi .v{font-size:24px}
+}
+@media (max-width:560px){
+  .gcapw{grid-template-columns:minmax(0,1fr);gap:12px;justify-items:start}.gcapw .list{width:100%}
+  .gdon{width:150px;height:150px}
+  .glist>div{grid-template-columns:minmax(0,1fr)}
+  .glead{font-size:15px}.gpil{grid-template-columns:minmax(0,1fr)}
+  .gshd h3{font-size:20px}.gsheet{max-height:78vh}
+  th.gbc,td.gbc{display:none}
+}
 </style>
 
 <div class="app">
@@ -446,6 +529,9 @@ table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:b
       </div>
       <div class="ngroup"><div class="eyebrow">Setup</div>
         <button class="nav" data-p="basis"><i></i>Basis</button>
+      </div>
+      <div class="ngroup" id="navGrpG"><div class="eyebrow">Company</div>
+        <button class="nav" data-p="group" id="navGrp"><i></i>Group</button>
       </div>
       <div class="ngroup" id="navActG"><div class="eyebrow">Sharing</div>
         <button class="nav" data-p="activity" id="navAct"><i></i>Share activity</button>
@@ -475,6 +561,7 @@ table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:b
     <section class="page" id="p-rent"></section>
     <section class="page" id="p-gallery"></section>
     <section class="page" id="p-basis"></section>
+    <section class="page" id="p-group"></section>
     <section class="page" id="p-activity"></section>
   </main>
 </div>
@@ -983,7 +1070,7 @@ function wbSeg(){return seg("wbSeg",["ump","blend","market"].map(function(k){ret
 function controls(){return '<div class="ctlg">Staff wage basis</div><div style="padding:6px 0 4px">'+wbSeg()+'</div><p class="cap" style="margin:4px 0 0">Roles, headcount and other costs are set on Opex &amp; staffing.</p>'+CTL.map(function(c){if(c.g)return '<div class="ctlg">'+c.g+'</div>';
   return '<div class="ctl"><label for="c-'+c.k+'">'+c.l+'</label><output id="o-'+c.k+'" class="'+(M[c.k]!==DEF[c.k]?"chg":"")+'">'+c.f(M[c.k])+'</output><input type="range" id="c-'+c.k+'" data-k="'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+M[c.k]+'"></div>';}).join("")+
   '<p class="cap">Every slider is an assumption, not from the drawings. Your settings stay in this browser.</p>';}
-function wireControls(root){root.querySelectorAll('input[type=range]').forEach(function(inp){inp.addEventListener("input",function(){var k=inp.getAttribute("data-k"),c=CTL.filter(function(x){return x.k===k;})[0];M[k]=+inp.value;var o=document.getElementById("o-"+k);o.textContent=c.f(M[k]);o.className=M[k]!==DEF[k]?"chg":"";changed(root);});});
+function wireControls(root){root.querySelectorAll('input[type=range][data-k]').forEach(function(inp){inp.addEventListener("input",function(){var k=inp.getAttribute("data-k"),c=CTL.filter(function(x){return x.k===k;})[0];M[k]=+inp.value;var o=document.getElementById("o-"+k);o.textContent=c.f(M[k]);o.className=M[k]!==DEF[k]?"chg":"";changed(root);});});
   var rs=root.querySelector("#resetBtn");if(rs)rs.addEventListener("click",function(){var sc=M.scen,wb=M.wb;M=clone(DEF);M.scen=sc;M.wb=wb;save();show(CUR);});
   root.querySelectorAll('input[data-ns]').forEach(function(inp){inp.addEventListener("input",function(){var k=inp.getAttribute("data-ns");M.ns[k]=+inp.value;var o=document.getElementById("on-"+k);o.textContent=fmtN(M.ns[k])+" Jt";o.className=M.ns[k]!==DEF.ns[k]?"chg":"";changed(root);});});}
 function changed(root){save();ANIM=false;fillLive(root);ANIM=true;pills();if(CUR==="d3"){var sc=document.getElementById("scene");if(sc)drawScene(sc);}}
@@ -996,8 +1083,8 @@ var GAL=[["13","Aerial view, Option 2"],["12","Street view, Option 2"],["14","Si
   ["05","Building axonometric: musholla skylight restored"],["02","L1 axonometric"],["03","L2 axonometric"],["04","L3 axonometric: VIP wall moved 1,5 m"],["07","L1 plan, 1:200"],["08","L2 plan, 1:200"],["09","L3 plan, 1:200"],["10","Roof plan, 1:200"],
   ["20","Short front elevation, 1:150"],["21","Long front elevation, 1:150"],["22","Back elevation, 1:150"],["23","Side elevation, 1:150"]];
 var LB={set:[],i:0,from:null};
-function thumbs(ids){return '<div class="gal">'+ids.map(function(id,i){var g=GAL.filter(function(x){return x[0]===id;})[0];return '<button class="th" data-g="'+id+'" data-i="'+i+'" data-set="'+ids.join(",")+'"><img src="img/p-'+id+'.jpg" alt="'+esc(g[1])+'" loading="lazy"><span>'+esc(g[1])+'</span></button>';}).join("")+'</div>';}
-function lbDraw(){var id=LB.set[LB.i],g=GAL.filter(function(x){return x[0]===id;})[0],im=document.getElementById("lbImg");im.src="img/p-"+id+".jpg";im.alt=g[1];document.getElementById("lbCap").textContent=g[1]+" · "+(LB.i+1)+" of "+LB.set.length;}
+function thumbs(ids){return '<div class="gal">'+ids.map(function(id,i){var g=gfind(id);return '<button class="th" data-g="'+id+'" data-i="'+i+'" data-set="'+ids.join(",")+'"><img src="img/p-'+id+'.jpg" alt="'+esc(g[1])+'" loading="lazy"><span>'+esc(g[1])+'</span></button>';}).join("")+'</div>';}
+function lbDraw(){var id=LB.set[LB.i],g=gfind(id),im=document.getElementById("lbImg");im.src="img/p-"+id+".jpg";im.alt=g[1];document.getElementById("lbCap").textContent=g[1]+" · "+(LB.i+1)+" of "+LB.set.length;}
 function lbOpen(set,i,from){LB.set=set;LB.i=i;LB.from=from;lbDraw();document.getElementById("lb").classList.add("on");document.getElementById("lbClose").focus();}
 function lbStep(d){LB.i=(LB.i+d+LB.set.length)%LB.set.length;lbDraw();}
 function lbShut(){document.getElementById("lb").classList.remove("on");if(LB.from&&LB.from.focus)LB.from.focus();}
@@ -1084,7 +1171,7 @@ var TRK={vid:null,label:"",last:"",lastT:0,off:false,opened:false,link:SHARE_LIN
     var mm=/[?&]for=([^&#]*)/.exec(location.search);if(mm){var l=decodeURIComponent(mm[1].replace(/\+/g," ")).trim().slice(0,60);if(l)localStorage.setItem("kcv1-for",l);}
     TRK.label=localStorage.getItem("kcv1-for")||"";
   }catch(e){if(!TRK.vid)TRK.vid=(Math.random().toString(36).slice(2)+"00000000").replace(/[^a-z0-9]/g,"").slice(0,12);}
-  var nb=document.getElementById("navActG");if(nb)nb.parentNode.removeChild(nb);})();
+  var nb=document.getElementById("navActG");if(nb)nb.parentNode.removeChild(nb);var ng=document.getElementById("navGrpG");if(ng)ng.parentNode.removeChild(ng);})();
 function trk(ev,page){if(!ON_SHARE||TRK.off||!TRK.vid)return;var now=Date.now();if(ev==="view"&&page===TRK.last&&now-TRK.lastT<30000)return;TRK.last=page;TRK.lastT=now;
   try{fetch("/t.php",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json","X-RWD":"1"},body:JSON.stringify({link:TRK.link,event:ev,page:page,vid:TRK.vid,label:TRK.label,ref:(document.referrer||"").slice(0,200)})}).catch(function(){});}catch(e){}}
 var AC={days:30,data:null,state:"idle",err:"",name:""};
@@ -1140,14 +1227,154 @@ function acLoad(root){if(!ON_MAIN){acDraw(root);return;}AC.state="loading";acDra
 PAGES.activity=function(){return '<div id="actW" style="display:flex;flex-direction:column;gap:16px"></div>';};
 if(ON_SHARE)delete PAGES.activity;
 
+/* ===== Group structure: the holding group, its portfolio, cap table and P&L outlook ===== */
+var GALX=[["b0","Site and zoning map: the plot outlined in black, off Jalan Blora, Menteng"],["b1","Existing condition 1: frontage, 19 Apr 2026"],["b2","Existing condition 2: frontage, 19 Apr 2026"],["b3","Existing condition 3: side lane"],["b4","Existing condition 4: side lane"],["b5","Existing condition 5: inside the plot"],["b6","Existing condition 6: inside the plot"]];
+function gfind(id){return GAL.concat(GALX).filter(function(x){return x[0]===id;})[0];}
+/* Warkopolim Bintaro finance report 2026, Rp Jt: net sales, food cost, indirect, staff, utilities, other, rent, net profit */
+var WKB=[["Jun","21 days",882.545,474.735,101.976,136.332,20.731,0,55,93.771],["Jul","",1295.734,573.348,128.024,174.985,57.077,83.251,55,224.048],["Aug","",1006.368,445.101,87.587,159.382,89.626,40.125,62.386,122.161],["Sep","",947.072,419.2,53.714,161.055,62.314,1.83,75.465,173.493],["Oct","",1122.525,471.903,78.646,156.674,76.455,1.695,74.743,262.408]];
+var WKL=["Net sales","Food cost","Indirect costs","Staff","Utilities","Other, incl. fit-out","Rent, valet, videotron","Net profit"];
+var GY0=2027,GYN=6,OWN=[["Epong","var(--k1)"],["Kukuh","var(--k2)"],["Deddy","var(--s2)"]];
+var GDEF={kShare:100,wShare:70,wLevel:100,capMode:"std",founders:100,custom:[60,20,20],sel:"group"};
+var G=(function(){var g=clone(GDEF);try{var s=JSON.parse(localStorage.getItem("kcv1-group")||"null");if(s)for(var k in GDEF){if(s[k]==null)continue;if(k==="custom"){if(s[k].length===3)g[k]=s[k].map(function(v){return Math.max(0,Math.min(100,+v||0));});}else if(typeof GDEF[k]===typeof s[k])g[k]=s[k];}}catch(e){}g.sel="group";return g;})();
+function gSave(){try{localStorage.setItem("kcv1-group",JSON.stringify(G));}catch(e){}}
+function wkRun(){var b=[0,0,0,0,0,0,0,0],n=0;WKB.forEach(function(r,i){if(i===0)return;n++;for(var j=0;j<8;j++)b[j]+=r[j+2];});
+  var a=b.map(function(v){return v/n*12/1000;}),Lv=G.wLevel/100,o={base:a,sales:a[0]*Lv,food:a[1]*Lv,ind:a[2]*Lv,staff:a[3],util:a[4],other:a[5],rent:a[6],n:n};
+  o.cost=o.food+o.ind+o.staff+o.util+o.other+o.rent;o.profit=o.sales-o.cost;o.margin=o.sales?o.profit/o.sales*100:0;o.grp=o.profit*G.wShare/100;return o;}
+function gCalc(R){var w=wkRun(),ks=G.kShare/100,o={w:w,kRun:R.y1.cash*ks,wRun:w.grp,yrs:[]};o.run=o.kRun+o.wRun;
+  for(var i=0;i<GYN;i++){var yr=GY0+i,r=R.rows[yr-Y0],k=r?r.cash*ks:0;o.yrs.push({yr:yr,k:k,w:w.grp,t:k+w.grp,r:r||null});}return o;}
+function gCap(){var f,sh,note="";if(G.capMode==="custom"){sh=G.custom.slice();var s=sh[0]+sh[1]+sh[2];if(s>100){sh=sh.map(function(v){return v/s*100;});note="The three add up to "+dec(s,0)+"%, so they are scaled down to fit 100%.";s=100;}else if(s<100)note=dec(100-s,0)+"% is not given to anyone yet.";else note="Adds up to 100%.";f=s;}
+  else{f=G.founders;sh=[.6*f,.2*f,.2*f];note=f<100?"The three keep the 60 · 20 · 20 weight inside their "+f+"%.":"The three hold the whole group.";}
+  return {sh:sh,open:Math.max(0,100-f),note:note};}
+function gPct(v){return dec(v,Math.abs(v-Math.round(v))<.05?0:1)+"%";}
+function gDonut(c){var parts=c.sh.map(function(v,i){return [v,OWN[i][1]];});if(c.open>.01)parts.push([c.open,"var(--line-strong)"]);
+  var r=70,cx=90,cy=90,a0=-Math.PI/2,h="";parts.forEach(function(p){if(p[0]<=0)return;var a1=a0+p[0]/100*2*Math.PI;
+    if(p[0]>=99.99)h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+p[1]+'" stroke-width="30"/>';
+    else h+='<path d="M'+(cx+r*Math.cos(a0)).toFixed(2)+','+(cy+r*Math.sin(a0)).toFixed(2)+'A'+r+','+r+' 0 '+(a1-a0>Math.PI?1:0)+' 1 '+(cx+r*Math.cos(a1)).toFixed(2)+','+(cy+r*Math.sin(a1)).toFixed(2)+'" fill="none" stroke="'+p[1]+'" stroke-width="30"/>';a0=a1;});
+  var a=-Math.PI/2;parts.forEach(function(p){a+=p[0]/100*2*Math.PI;if(p[0]>0&&p[0]<99.99)h+='<line x1="'+(cx+(r-16)*Math.cos(a)).toFixed(2)+'" y1="'+(cy+(r-16)*Math.sin(a)).toFixed(2)+'" x2="'+(cx+(r+16)*Math.cos(a)).toFixed(2)+'" y2="'+(cy+(r+16)*Math.sin(a)).toFixed(2)+'" stroke="var(--bg)" stroke-width="2"/>';});
+  return '<svg viewBox="0 0 180 180" class="gdon" role="img" aria-label="Cap table: '+c.sh.map(function(v,i){return OWN[i][0]+" "+gPct(v);}).join(", ")+(c.open>.01?", open "+gPct(c.open):"")+'">'+h+'</svg>';}
+function gNode(sel,eb,nm,val,sub,cls){return '<button class="gnode '+(cls||"")+'" data-gsel="'+sel+'"><span class="ge">'+eb+'</span><span class="gn">'+nm+'</span><span class="gv">'+val+'</span><span class="gs">'+sub+'</span></button>';}
+LIVE.gKpis=function(R){var g=gCalc(R);return '<div class="grid g4 gk">'+
+  kpi("To the group · stabilised year",g.run,"b2","Both assets trading, today’s rupiah","hl")+
+  kpi("Kemang Compound",g.kRun,"b2","Net cash after tax × "+G.kShare+"%")+
+  kpi("Warkopolim Blora",g.wRun,"b2","Outlet net profit × "+G.wShare+"%")+
+  kpi("Productive assets","2","","1 property, 1 F&B outlet, room for more")+'</div>';};
+LIVE.gFlow=function(R){var g=gCalc(R),c=gCap();setTimeout(gWire,0);
+  var own=c.sh.map(function(v,i){return '<div class="gnode own" data-amt="'+(g.run*v/100)+'"><span class="ge"><i style="background:'+OWN[i][1]+'"></i>'+gPct(v)+'</span><span class="gn">'+OWN[i][0]+'</span><span class="gv">'+fmtB(g.run*v/100)+'</span><span class="gs">a year, stabilised</span></div>';}).join("");
+  if(c.open>.01)own+='<div class="gnode own open" data-amt="'+(g.run*c.open/100)+'"><span class="ge"><i style="background:var(--line-strong)"></i>'+gPct(c.open)+'</span><span class="gn">Open for partners</span><span class="gv">'+fmtB(g.run*c.open/100)+'</span><span class="gs">a year, stabilised</span></div>';
+  return '<div class="gflow" id="gflow"><svg class="gwire" aria-hidden="true"></svg>'+
+    '<div class="gcol assets"><div class="gh">Portfolio · productive assets</div>'+
+      gNode("kemang","Property · develop and operate","Kemang Compound",fmtB(g.kRun),"Rent and service charge, after costs and tax","as\" data-amt=\""+g.kRun)+
+      gNode("blora","F&amp;B · build and operate","Warkopolim Blora",fmtB(g.wRun),"Share of the outlet’s net profit","as\" data-amt=\""+g.wRun)+
+      gNode("future","Next asset","Future property","Open slot","Placeholder for the next project","as fut\" data-amt=\"0")+'</div>'+
+    '<div class="gcol hub"><div class="gh">Holding group</div>'+gNode("group","Capital management · venture building · JV","The Group",fmtB(g.run),"Profit received a year, stabilised. Name to be decided.","hubn")+'</div>'+
+    '<div class="gcol owners"><div class="gh">Shareholders</div>'+own+'</div></div>'+
+    '<p class="cap">Line thickness follows the money. Tap a box to open its P&amp;L outlook at the bottom of the window.</p>';};
+LIVE.gCap=function(R){var g=gCalc(R),c=gCap(),rows=c.sh.map(function(v,i){return '<div class="li"><b><i class="gsw" style="background:'+OWN[i][1]+'"></i>'+OWN[i][0]+'</b><span>'+gPct(v)+' · '+fmtB(g.run*v/100)+' a year</span></div>';}).join("");
+  if(c.open>.01)rows+='<div class="li"><b><i class="gsw" style="background:var(--line-strong)"></i>Open for partners</b><span>'+gPct(c.open)+' · '+fmtB(g.run*c.open/100)+' a year</span></div>';
+  return '<div class="gcapw">'+gDonut(c)+'<div class="list">'+rows+'</div></div><p class="cap">'+c.note+' Rupiah figures are each share of the group’s stabilised yearly profit.</p>';};
+function gCapCtl(){if(G.capMode==="custom")return '<div class="gcus">'+OWN.map(function(o,i){return '<label><span>'+o[0]+'</span><span class="gin"><input type="number" inputmode="decimal" min="0" max="100" step="1" data-gc="'+i+'" value="'+G.custom[i]+'" aria-label="'+o[0]+' share, percent"><em>%</em></span></label>';}).join("")+'</div>';
+  return '<div class="ctl"><label for="g-founders">Share of the group the three hold together</label><output id="go-founders" class="'+(G.founders!==100?"chg":"")+'">'+G.founders+'%</output><input type="range" id="g-founders" data-g="founders" min="40" max="100" step="5" value="'+G.founders+'"></div>';}
+var GCTL={kShare:["Group’s share of Kemang Compound",0,100,5],wShare:["Group’s share of Warkopolim Blora profit",0,100,5],wLevel:["Blora sales against Bintaro",50,150,5]};
+function gCtl(k){var c=GCTL[k];return '<div class="ctl"><label for="g-'+k+'">'+c[0]+'</label><output id="go-'+k+'" class="'+(G[k]!==GDEF[k]?"chg":"")+'">'+G[k]+'%</output><input type="range" id="g-'+k+'" data-g="'+k+'" min="'+c[1]+'" max="'+c[2]+'" step="'+c[3]+'" value="'+G[k]+'"></div>';}
+LIVE.gWk=function(R){var w=wkRun(),mx=0;WKB.forEach(function(r){mx=Math.max(mx,r[2]);});
+  return '<div class="tbw"><table class="tb"><thead><tr><th>Bintaro, 2026</th><th class="n">Net sales</th><th class="gbc"></th><th class="n">Net profit</th><th class="n">Margin</th></tr></thead><tbody>'+
+    WKB.map(function(r){return '<tr><td>'+r[0]+(r[1]?' <span class="gmu">'+r[1]+'</span>':"")+'</td><td class="n">'+jt(r[2])+'</td><td class="gbc"><span class="gbar"><i style="width:'+(r[2]/mx*100).toFixed(1)+'%"></i><b style="width:'+(r[9]/mx*100).toFixed(1)+'%"></b></span></td><td class="n">'+jt(r[9])+'</td><td class="n">'+pct(r[9]/r[2]*100)+'</td></tr>';}).join("")+
+    '<tr class="tot"><td>Blora, a year</td><td class="n">'+fmtB(w.sales)+'</td><td class="gbc"></td><td class="n">'+fmtB(w.profit)+'</td><td class="n">'+pct(w.margin)+'</td></tr></tbody></table></div>'+
+    '<p class="cap">The Blora year is the average of Bintaro’s four full months, July to October, times twelve'+(G.wLevel!==100?", with sales at "+G.wLevel+"% of Bintaro":"")+'. June is left out because the outlet opened on the 10th. Net sales exclude restaurant tax and service charge, as the report does.</p>';};
+/* P&L outlook: the window at the bottom */
+var GSN={group:"The Group",kemang:"Kemang Compound",blora:"Warkopolim Blora",future:"Future property"};
+function gsRows(heads,rows){return '<div class="tbw"><table class="tb gst"><thead><tr>'+heads.map(function(h,i){return '<th'+(i?' class="n"':"")+'>'+h+'</th>';}).join("")+'</tr></thead><tbody>'+rows.map(function(r){return '<tr'+(r.tot?' class="tot"':"")+'>'+r.c.map(function(v,i){return '<td'+(i?' class="n"':"")+'>'+v+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div>';}
+function gsBody(){var R=curR(),g=gCalc(R),c=gCap(),w=g.w,yh=g.yrs.map(function(y){return y.yr;}),B=function(v){return v?dec(v,2):"–";};
+  if(G.sel==="kemang"){var f=function(k,sign){return g.yrs.map(function(y){return y.r?B(y.r[k]*(sign||1)):"–";});};
+    return '<p class="gsl">Property the group develops and operates. Opens '+Y0+'; '+(GY0<Y0?(Y0-GY0)+" year of building before that. ":"")+'Rp B, '+R.S.l.toLowerCase()+' scenario.</p>'+
+      gsRows(["Rp B"].concat(yh),[{c:["Gross revenue"].concat(f("gross"))},{c:["Running costs"].concat(f("opex",-1))},{c:["NOI"].concat(f("noi"))},{c:["Final tax"].concat(f("tax",-1))},{c:["Net cash after tax"].concat(f("cash"))},{tot:1,c:["To the group, "+G.kShare+"%"].concat(g.yrs.map(function(y){return B(y.k);}))}])+
+      '<p class="cap">Same figures as the P&amp;L tab, so they follow the Live model and the scenario. <button class="glink" data-go="projection">Open the full P&amp;L</button></p>';}
+  if(G.sel==="blora"){var L=[["Net sales",w.sales],["Food cost",-w.food],["Indirect costs",-w.ind],["Staff",-w.staff],["Utilities",-w.util],["Other, incl. fit-out",-w.other],["Rent, valet, videotron",-w.rent]];
+    return '<p class="gsl">F&amp;B outlet to be built off Jalan Blora, Menteng. A year at Blora, built from Warkopolim Bintaro’s report.</p><div class="gs2"><div>'+
+      gsRows(["A year at Blora","Rp B","Of sales"],L.map(function(x){return {c:[x[0],dec(x[1],2),pct(Math.abs(x[1])/w.sales*100)]};}).concat([{tot:1,c:["Net profit",dec(w.profit,2),pct(w.margin)]},{tot:1,c:["To the group, "+G.wShare+"%",dec(w.grp,2),""]}]))+'</div><div>'+
+      gsRows(["Bintaro actual, Rp Jt"].concat(WKB.map(function(r){return r[0];})),WKL.map(function(n,j){return {tot:j===7,c:[n].concat(WKB.map(function(r){return fmtN(r[j+2]);}))};}))+'</div></div>'+
+      '<p class="cap">Food and indirect costs move with sales; staff, utilities, rent and other costs stay as at Bintaro. Assumed to trade from '+GY0+', flat in today’s rupiah. Bintaro pays 70% of profit to investors and 30% to management; the group’s share here is an assumption to set.</p>';}
+  if(G.sel==="future")return '<p class="gsl">An open slot for the next property the group will manage.</p><div>'+
+      gList([["What goes here","A property or venture, its type, the group’s share and its yearly profit."],["How it earns","Rent and service charge, an outlet profit share, a management fee, or a mix."],["When it counts","Once it has a model or a finance report, it joins the diagram and the group total."]])+'</div><p class="cap">Placeholder. Nothing is counted for it yet.</p>';
+  var rows=[{c:["Kemang Compound"].concat(g.yrs.map(function(y){return B(y.k);}))},{c:["Warkopolim Blora"].concat(g.yrs.map(function(y){return B(y.w);}))},{c:["Future property"].concat(g.yrs.map(function(){return "–";}))},{tot:1,c:["Profit to the group"].concat(g.yrs.map(function(y){return B(y.t);}))}];
+  c.sh.forEach(function(v,i){rows.push({c:[OWN[i][0]+", "+gPct(v)].concat(g.yrs.map(function(y){return B(y.t*v/100);}))});});
+  if(c.open>.01)rows.push({c:["Open for partners, "+gPct(c.open)].concat(g.yrs.map(function(y){return B(y.t*c.open/100);}))});
+  return '<p class="gsl">What the holding group receives from its portfolio each year and how it splits by the cap table. Rp B.</p>'+gsRows(["Rp B"].concat(yh),rows)+
+    '<p class="cap">Kemang Compound opens in '+Y0+' and ramps up; its figures follow the Live model. Warkopolim Blora is assumed to trade from '+GY0+'. No group overhead or group-level tax is taken off yet.</p>';}
+function gsEl(){var el=document.getElementById("gsheet");if(el)return el;el=document.createElement("div");el.id="gsheet";el.className="gsheet";el.setAttribute("role","dialog");el.setAttribute("aria-label","P&L outlook");
+  el.innerHTML='<div class="gsin"><div class="gshd"><div><div class="eyebrow">P&amp;L outlook</div><h3 id="gsT"></h3></div><button class="btn" id="gsX" aria-label="Close the P&amp;L outlook">Close</button></div><div id="gsTabs"></div><div id="gsB"></div></div>';
+  document.body.appendChild(el);el.querySelector("#gsX").addEventListener("click",gsShut);
+  el.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(b){gsShut();location.hash=b.getAttribute("data-go");}});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el.classList.contains("on")&&!document.getElementById("lb").classList.contains("on"))gsShut();});return el;}
+function gsDraw(){var el=document.getElementById("gsheet");if(!el||!el.classList.contains("on"))return;el.querySelector("#gsT").textContent=GSN[G.sel];
+  el.querySelector("#gsTabs").innerHTML=seg("gsSeg",[["group","Group"],["kemang","Kemang Compound"],["blora","Warkopolim Blora"],["future","Future"]],G.sel,"Portfolio");
+  wireSeg(el,"gsSeg",function(v){G.sel=v;gsDraw();gMark();});el.querySelector("#gsB").innerHTML=gsBody();}
+function gsOpen(sel,from){G.sel=sel;var el=gsEl();el._from=from||null;el.classList.add("on");document.body.classList.add("gs-on");gsDraw();gMark();el.querySelector("#gsB").scrollTop=0;}
+function gsShut(){var el=document.getElementById("gsheet");if(!el||!el.classList.contains("on"))return;el.classList.remove("on");document.body.classList.remove("gs-on");gMark();if(el._from&&el._from.isConnected)el._from.focus();}
+function gMark(){var on=document.body.classList.contains("gs-on");document.querySelectorAll("[data-gsel]").forEach(function(n){n.setAttribute("aria-pressed",String(on&&n.getAttribute("data-gsel")===G.sel));});}
+function gWire(){var f=document.getElementById("gflow");if(!f)return;var svg=f.querySelector("svg"),fr=f.getBoundingClientRect(),hub=f.querySelector(".hubn");if(!hub||!fr.width)return;
+  var hr=hub.getBoundingClientRect(),as=[].slice.call(f.querySelectorAll(".as")),ow=[].slice.call(f.querySelectorAll(".own")),h="",mx=0;
+  as.concat(ow).forEach(function(n){mx=Math.max(mx,+n.getAttribute("data-amt")||0);});
+  function sw(n){var a=+n.getAttribute("data-amt")||0;return mx>0&&a>0?1+5*a/mx:1;}
+  function P(x1,y1,x2,y2,w,dash,vert){var d=vert?"M"+x1+","+y1+"C"+x1+","+((y1+y2)/2)+" "+x2+","+((y1+y2)/2)+" "+x2+","+(y2-6):"M"+x1+","+y1+"C"+((x1+x2)/2)+","+y1+" "+((x1+x2)/2)+","+y2+" "+(x2-6)+","+y2;
+    return '<path d="'+d+'" fill="none" stroke="'+(dash?"var(--line-strong)":"var(--ink)")+'" stroke-width="'+w.toFixed(1)+'"'+(dash?' stroke-dasharray="4 4"':"")+'/><path d="'+(vert?"M"+x2+","+y2+"l-4,-7h8z":"M"+x2+","+y2+"l-7,-4v8z")+'" fill="'+(dash?"var(--line-strong)":"var(--ink)")+'"/>';}
+  var X=function(v){return Math.round((v-fr.left)*10)/10;},Y=function(v){return Math.round((v-fr.top)*10)/10;};
+  if(as.length&&as[0].getBoundingClientRect().right<hr.left){
+    as.forEach(function(n,i){var r=n.getBoundingClientRect();h+=P(X(r.right),Y(r.top+r.height/2),X(hr.left),Y(hr.top+hr.height*(i+1)/(as.length+1)),sw(n),n.classList.contains("fut"));});
+    ow.forEach(function(n,i){var r=n.getBoundingClientRect();h+=P(X(hr.right),Y(hr.top+hr.height*(i+1)/(ow.length+1)),X(r.left),Y(r.top+r.height/2),sw(n),false);});
+  }else{var la=as[as.length-1].getBoundingClientRect(),fo=ow[0].getBoundingClientRect(),cx=X(hr.left+hr.width/2);h+=P(cx,Y(la.bottom),cx,Y(hr.top),2,false,true)+P(cx,Y(hr.bottom),cx,Y(fo.top),2,false,true);}
+  svg.setAttribute("viewBox","0 0 "+fr.width.toFixed(1)+" "+fr.height.toFixed(1));svg.innerHTML=h;}
+function gRefresh(root){gSave();ANIM=false;fillLive(root);ANIM=true;gsDraw();gMark();}
+function gWireCtl(root,scope){scope=scope||root;scope.querySelectorAll("input[data-g]").forEach(function(inp){inp.addEventListener("input",function(){var k=inp.getAttribute("data-g");G[k]=+inp.value;var o=root.querySelector("#go-"+k);o.textContent=G[k]+"%";o.className=G[k]!==GDEF[k]?"chg":"";gRefresh(root);});});
+  scope.querySelectorAll("input[data-gc]").forEach(function(inp){inp.addEventListener("input",function(){var v=Math.max(0,Math.min(100,parseFloat(inp.value)||0));G.custom[+inp.getAttribute("data-gc")]=v;gRefresh(root);});});}
+function gWirePage(root){gWireCtl(root);
+  wireSeg(root,"gCapSeg",function(v){G.capMode=v;var c=root.querySelector("#gCapCtl");c.innerHTML=gCapCtl();gWireCtl(root,c);gRefresh(root);});
+  var rs=root.querySelector("#gReset");if(rs)rs.addEventListener("click",function(){var s=G.sel;G=clone(GDEF);G.sel=s;gSave();show("group");});
+  if(!root._gw){root._gw=true;root.addEventListener("click",function(e){var n=e.target.closest("[data-gsel]");if(n&&root.contains(n))gsOpen(n.getAttribute("data-gsel"),n);});}
+  var f=root.querySelector("#gflow");if(f){PRO=new ResizeObserver(gWire);PRO.observe(f);}}
+function gList(items){return '<div class="glist">'+items.map(function(x){return '<div><b>'+x[0]+'</b><p>'+x[1]+'</p></div>';}).join("")+'</div>';}
+PAGES.group=function(){return L("gKpis")+
+  card("Where the group’s profit comes from","Each asset pays its profit up to the holding group, which pays its shareholders",L("gFlow"))+
+  '<div class="grid g-73">'+card("Cap table","Who owns the holding group",L("gCap")+'<div class="gcapc"><div id="gCapCtl">'+gCapCtl()+'</div></div>',seg("gCapSeg",[["std","60 · 20 · 20"],["custom","Custom"]],G.capMode,"Cap table split"))+
+    card("Group assumptions","Not from any document yet. Set them to the real deal terms.",gCtl("kShare")+gCtl("wShare")+gCtl("wLevel")+'<p class="cap">Your settings stay in this browser. <button class="glink" id="gReset">Reset this tab</button></p>')+'</div>'+
+  '<div class="grid g-73">'+card("Warkopolim Blora · the site","Off Jalan Blora, Menteng, beside Sudirman station. Plot outlined in black on the zoning map.",
+      '<button class="gmap" data-g="b0" data-i="0" data-set="b0,b1,b2,b3,b4,b5,b6"><img src="img/p-b0.jpg" alt="Zoning map with the Blora plot outlined in black" loading="lazy"></button><div class="gal gph">'+["b1","b2","b3","b4","b5","b6"].map(function(id,i){var g=gfind(id);return '<button class="th" data-g="'+id+'" data-i="'+(i+1)+'" data-set="b0,b1,b2,b3,b4,b5,b6"><img src="img/p-'+id+'.jpg" alt="'+esc(g[1])+'" loading="lazy"></button>';}).join("")+'</div><p class="cap">Existing condition, photographed 19 April 2026. The plot sits mostly in the K-1 trade and services zone, with its east corner in R-2 housing. Tap to enlarge.</p>')+
+    card("Warkopolim Blora · yearly contribution","Projected from the Bintaro outlet’s 2026 finance report",L("gWk"))+'</div>'+
+  card("Company focus","Draft for discussion: wording and ideas proposed here, not yet agreed",
+    '<p class="glead">A holding group that owns, builds and runs productive assets: places and brands that earn every month. One group, many portfolios, in the way Arka Group runs many restaurant and lifestyle brands under one roof.</p>'+
+    '<div class="grid g3 gpil">'+[["Capital management","Pool partners’ capital asset by asset, structure each deal, report every month and pay out profit by the cap table."],["Venture building","Create our own concepts in F&amp;B and lifestyle and take them from idea to a trading outlet, then to more branches."],["Joint ventures","Partner with landowners, operators and brands. They bring land or a brand; the group brings concept, capital structure and management."]].map(function(x,i){return '<div class="gp"><span class="ge">0'+(i+1)+'</span><b>'+x[0]+'</b><p>'+x[1]+'</p></div>';}).join("")+'</div>'+
+    '<div class="gniche"><span>Lifestyle</span><span>Property</span><span>F&amp;B</span><span>Commercial</span></div>')+
+  '<div class="grid g2">'+card("Revenue streams","Where the group can earn, from steady to one-off",gList([
+      ["Rent and service charge","Properties the group owns or master-leases, such as Kemang Compound. Monthly."],
+      ["Outlet profit share","F&amp;B outlets the group invests in, such as Warkopolim Blora. Monthly or quarterly."],
+      ["Management fee","A percentage of revenue for running an asset on behalf of co-investors. Monthly."],
+      ["Development fee","A percentage of project cost for delivering a build or fit-out. Per project."],
+      ["Leasing fee","Placing and renewing tenants in properties the group manages. Per deal."],
+      ["Performance share","A larger share of profit once co-investors have earned an agreed return. On payout or exit."],
+      ["Brand and licensing","Licence or franchise fees from concepts the group creates. Recurring."],
+      ["Events, activations and media","Space hire, sponsorship and screen advertising at the assets. Per event."],
+      ["Exit gains","Selling a stabilised asset or a stake in it. One-off."]]))+
+    card("What the group could operate","Ideas to pick from",gList([
+      ["Asset management desk","One monthly P&amp;L per asset in this dashboard and one report to every investor."],
+      ["Leasing and tenant mix in-house","Curate F&amp;B and lifestyle tenants, with the group’s own brands as anchors."],
+      ["Shared services","Finance, HR, purchasing and marketing shared across assets, so each outlet carries less overhead."],
+      ["Central purchasing and kitchen","Buy and prepare for several outlets at once to bring food cost down."],
+      ["Slot-based co-investment","Sell each new outlet in slots, as Bintaro does, with the group keeping the management share."],
+      ["Landowner joint ventures","A pipeline of sites where the owner puts in land and the group builds and operates."],
+      ["One membership across brands","A shared rewards programme so guests of one venue are drawn to the others."],
+      ["Events and community programming","A calendar of activations that lifts footfall for every tenant."]]))+'</div>';};
+TITLE.group="Group structure";
+LEDE.group="One holding group that owns and runs several productive assets. Where its profit comes from, who owns it, and what each asset is expected to earn.";
+if(ON_SHARE)delete PAGES.group;
+
 var CUR="overview",PRO=null;
-function show(p){if(!PAGES[p])p="overview";CUR=p;trk(TRK.opened?"view":"open",p);TRK.opened=true;if(PRO){PRO.disconnect();PRO=null;}
+function show(p){if(!PAGES[p])p="overview";CUR=p;trk(TRK.opened?"view":"open",p);TRK.opened=true;if(PRO){PRO.disconnect();PRO=null;}gsShut();
   document.querySelectorAll(".page").forEach(function(s){s.classList.remove("on");s.innerHTML="";});
   var root=document.getElementById("p-"+p);ANIM=true;root.innerHTML=PAGES[p]();root.classList.add("on");
   document.querySelectorAll(".nav").forEach(function(n){n.setAttribute("aria-current",n.getAttribute("data-p")===p?"page":"false");});
   var cn=document.querySelector('.nav[data-p="'+p+'"]'),nw=document.querySelector(".navwrap");if(cn&&nw&&nw.scrollWidth>nw.clientWidth){var a=cn.getBoundingClientRect(),bb=nw.getBoundingClientRect();nw.scrollLeft+=a.left-bb.left-(bb.width-a.width)/2;}
   document.getElementById("h1").textContent=TITLE[p];document.getElementById("lede").textContent=LEDE[p];
-  fillLive(root);wireControls(root);countUp(root);bindTips(root);wireThumbs(root);if(p==="activity")acLoad(root);
+  fillLive(root);wireControls(root);countUp(root);bindTips(root);wireThumbs(root);if(p==="activity")acLoad(root);if(p==="group")gWirePage(root);
   root.querySelectorAll(".v6-panel").forEach(function(el,i){el.style.animationDelay=(Math.min(i,12)*40)+"ms";});
   wireSeg(root,"wbSeg",setWB);
   wireSeg(root,"wySeg",function(v){WY=+v;var el=root.querySelector('[data-live="ovWater"]');el.innerHTML=LIVE.ovWater(curR());});
