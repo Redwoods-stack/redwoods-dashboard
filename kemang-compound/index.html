@@ -441,6 +441,7 @@ table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:b
 .gkv .grv,.gkv .gow{font-size:15px;color:var(--ink-2)}
 .gnode .gkv .gv{margin-top:0;color:var(--ink)}
 .gnode.hubn .gkv{color:var(--bg)}.gnode.hubn .gkv>span{opacity:.7}.gnode.hubn .gkv .grv{color:var(--bg);opacity:.85;font-size:18px}.gnode.hubn .gkv .gv{color:var(--bg)}
+.gxs{display:none}
 .gow{display:inline-flex;align-items:baseline;gap:1px}
 .gow input{all:unset;box-sizing:content-box;width:3ch;text-align:right;font:inherit;letter-spacing:inherit;color:var(--ink);border-bottom:1px solid var(--ink);padding:0 2px 1px;cursor:text;font-variant-numeric:tabular-nums}
 .gow input:hover{background:var(--accent-soft)}
@@ -505,11 +506,30 @@ th.gbc,td.gbc{width:34%;padding-right:14px}
 body.gs-on .main{padding-bottom:74vh}
 @media (prefers-reduced-motion:reduce){.gsheet,.gsheet.on{transition:none}}
 @media (max-width:980px){
-  .gflow{grid-template-columns:minmax(0,1fr);row-gap:48px}
-  .gcol.owners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gcol.owners .gh{grid-column:1/-1}
+  .gflow{column-gap:44px}
+  .gcol{gap:8px}
+  .gnode{padding:9px 11px}.gnode .gn{font-size:15px}.gnode .gv{font-size:17px}.gkv{margin-top:5px}.gkv .grv,.gkv .gow{font-size:13px}
+  .gnode.hubn{padding:14px 13px}.gnode.hubn .gn{font-size:19px}.gnode.hubn .gv{font-size:22px}.gnode.hubn .gkv .grv{font-size:14px}
+  .gnode.own{padding:7px 11px}.gnode.own .gn{font-size:14px}.gnode.own .gv{font-size:14px}
   .gs2{grid-template-columns:minmax(0,1fr)}.gs2 .gst{min-width:520px}
   .gsin{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .gk .kpi .v{font-size:24px}
+}
+@media (max-width:700px){
+  .gflow{grid-template-columns:minmax(0,1fr);row-gap:30px;padding-top:0}
+  .gcol .gh{grid-column:1/-1}
+  .gxl{display:none}.gxs{display:inline}
+  .gcol.assets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+  .gcol.assets .gnode .ge,.gcol.assets .gnode .gs,.gnode.own .gs{display:none}
+  .gkv{font-size:10.5px;gap:1px 6px}
+  .gnode.fut{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:baseline;padding:7px 11px}
+  .gnode.fut .gn{font-size:13px}.gnode.fut .gv{font-size:13px;margin-top:0}
+  .gnode.hubn{padding:11px 13px}.gnode.hubn .ge{font-size:10.5px}
+  .gcol.owners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}
+  .gnode.own{padding:7px 9px}.gnode.own .gn{font-size:13px}.gnode.own .gv{font-size:13px;margin-top:0;white-space:nowrap}
+  .gyr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin-bottom:8px}
+  .gyr .seg{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:nowrap}.gyr .seg button{flex:1 1 auto;padding:5px 2px;min-width:0}
+  .gyl{margin-bottom:8px}
 }
 @media (max-width:560px){
   .gcapw{grid-template-columns:minmax(0,1fr);gap:12px;justify-items:start}.gcapw .list{width:100%}
@@ -1269,7 +1289,7 @@ function gDonut(c){var parts=c.sh.map(function(v,i){return [v,OWN[i][1]];});if(c
     else h+='<path d="M'+(cx+r*Math.cos(a0)).toFixed(2)+','+(cy+r*Math.sin(a0)).toFixed(2)+'A'+r+','+r+' 0 '+(a1-a0>Math.PI?1:0)+' 1 '+(cx+r*Math.cos(a1)).toFixed(2)+','+(cy+r*Math.sin(a1)).toFixed(2)+'" fill="none" stroke="'+p[1]+'" stroke-width="30"/>';a0=a1;});
   var a=-Math.PI/2;parts.forEach(function(p){a+=p[0]/100*2*Math.PI;if(p[0]>0&&p[0]<99.99)h+='<line x1="'+(cx+(r-16)*Math.cos(a)).toFixed(2)+'" y1="'+(cy+(r-16)*Math.sin(a)).toFixed(2)+'" x2="'+(cx+(r+16)*Math.cos(a)).toFixed(2)+'" y2="'+(cy+(r+16)*Math.sin(a)).toFixed(2)+'" stroke="var(--bg)" stroke-width="2"/>';});
   return '<svg viewBox="0 0 180 180" class="gdon" role="img" aria-label="Cap table: '+c.sh.map(function(v,i){return OWN[i][0]+" "+gPct(v);}).join(", ")+(c.open>.01?", open "+gPct(c.open):"")+'">'+h+'</svg>';}
-function gNode(sel,eb,nm,val,sub,cls,rev,vl,own){return '<div role="button" tabindex="0" class="gnode '+(cls||"")+'" data-gsel="'+sel+'"><span class="ge">'+eb+'</span><span class="gn">'+nm+'</span>'+(rev!=null?'<span class="gkv"><span>Total revenue</span><b class="grv">'+(rev===false?"–":fmtB(rev))+'</b>'+(own?'<span>Group ownership</span><b class="gow"><input type="text" inputmode="numeric" maxlength="3" data-gown="'+own+'" value="'+G[own]+'" aria-label="Group ownership of '+nm+', percent. Type to change.">%</b>':"")+'<span>'+vl+'</span><b class="gv">'+val+'</b></span>':'<span class="gv">'+val+'</span>')+'<span class="gs">'+sub+'</span></div>';}
+function gNode(sel,eb,nm,val,sub,cls,rev,vl,own){return '<div role="button" tabindex="0" class="gnode '+(cls||"")+'" data-gsel="'+sel+'"><span class="ge">'+eb+'</span><span class="gn">'+nm+'</span>'+(rev!=null?'<span class="gkv"><span>Total revenue</span><b class="grv">'+(rev===false?"–":fmtB(rev))+'</b>'+(own?'<span><span class="gxl">Group ownership</span><span class="gxs">Ownership</span></span><b class="gow"><input type="text" inputmode="numeric" maxlength="3" data-gown="'+own+'" value="'+G[own]+'" aria-label="Group ownership of '+nm+', percent. Type to change.">%</b>':"")+'<span>'+vl+'</span><b class="gv">'+val+'</b></span>':'<span class="gv">'+val+'</span>')+'<span class="gs">'+sub+'</span></div>';}
 LIVE.gKpis=function(R){var g=gCalc(R);return '<div class="grid g4 gk">'+
   kpi("To the group · stabilised year",g.run,"b2","Both assets trading, today’s rupiah","hl")+
   kpi("Kemang Compound",g.kRun,"b2","Net cash after tax × "+G.kShare+"%")+
