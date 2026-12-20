@@ -1967,24 +1967,19 @@ init();
   document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});})();
 </script>
 <script>
-/* Visit counter. The copy at share.redwoods.solutions records opens and tabs viewed as "jngrplan2027";
-   the signed-in copy at redwoods.solutions records them as "jngr-action-plan", only once someone is signed in.
-   Both go to the log the Projects page reads. Add ?notrack to the link to leave your own visits out. */
+/* Share link activity: only the copy at share.redwoods.solutions records opens and tabs viewed,
+   into the same log the Projects page reads. Add ?notrack to the link to leave your own visits out. */
 (function(){
-  var SH=location.hostname==="share.redwoods.solutions",MN=/^(www\.)?redwoods\.solutions$/.test(location.hostname);
-  if(!SH&&!MN)return;
-  var URL_=SH?"/t.php":"/api/track.php",LINK=SH?"jngrplan2027":"jngr-action-plan",ready=SH;
+  if(location.hostname!=="share.redwoods.solutions")return;
   var T={vid:null,label:"",last:"",lastT:0,off:false};
   try{if(/[?&]notrack\b/.test(location.search))localStorage.setItem("jngr-plan-notrack","1");T.off=localStorage.getItem("jngr-plan-notrack")==="1";
     var v=localStorage.getItem("jngr-plan-vid");if(!/^[a-z0-9]{8,24}$/.test(v||"")){v=(Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/g,"").slice(0,16);localStorage.setItem("jngr-plan-vid",v);}T.vid=v;
     var mm=/[?&]for=([^&#]*)/.exec(location.search);if(mm){var l=decodeURIComponent(mm[1].replace(/\+/g," ")).trim().slice(0,60);if(l)localStorage.setItem("jngr-plan-for",l);}
     T.label=localStorage.getItem("jngr-plan-for")||"";
   }catch(e){if(!T.vid)T.vid=(Math.random().toString(36).slice(2)+"00000000").replace(/[^a-z0-9]/g,"").slice(0,12);}
-  function send(ev,page){if(!ready||T.off||!T.vid)return;var now=Date.now();if(ev==="view"&&page===T.last&&now-T.lastT<30000)return;T.last=page;T.lastT=now;
-    try{fetch(URL_,{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json","X-RWD":"1"},body:JSON.stringify({link:LINK,event:ev,page:page,vid:T.vid,label:T.label,ref:(document.referrer||"").slice(0,200)})}).catch(function(){});}catch(e){}}
-  if(SH)send("open",curView||"overview");
-  else if(!T.off){var tries=0;(function who(){fetch("/api/api.php?action=me",{credentials:"same-origin",headers:{"X-RWD":"1"}}).then(function(r){return r.json();}).then(function(j){
-      if(j&&j.loggedIn){ready=true;T.label=String(j.username||"").slice(0,60);send("open",curView||"overview");}else if(tries++<100)setTimeout(who,3000);}).catch(function(){if(tries++<100)setTimeout(who,5000);});})();}
+  function send(ev,page){if(T.off||!T.vid)return;var now=Date.now();if(ev==="view"&&page===T.last&&now-T.lastT<30000)return;T.last=page;T.lastT=now;
+    try{fetch("/t.php",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json","X-RWD":"1"},body:JSON.stringify({link:"jngrplan2027",event:ev,page:page,vid:T.vid,label:T.label,ref:(document.referrer||"").slice(0,200)})}).catch(function(){});}catch(e){}}
+  send("open",curView||"overview");
   var g0=go;go=function(id,ns){g0(id,ns);send("view",curView||id);};
 })();
 </script>
