@@ -49,7 +49,7 @@ $ref     = t_str($b['ref'] ?? '', 200);
 $ua      = t_str($_SERVER['HTTP_USER_AGENT'] ?? '', 255);
 
 if (!preg_match('/^[a-z0-9-]{1,40}$/', $link)) t_out(['error' => 'Bad link.'], 422);
-if (!in_array($event, ['open', 'view', 'ping'], true)) t_out(['error' => 'Bad event.'], 422);
+if (!in_array($event, ['open', 'view', 'stay', 'ping'], true)) t_out(['error' => 'Bad event.'], 422);
 if ($event !== 'ping') {
   if (!preg_match('/^[a-z0-9:_-]{1,40}$/i', $page)) t_out(['error' => 'Bad page.'], 422);
   if (!preg_match('/^[a-z0-9]{8,24}$/', $visitor)) t_out(['error' => 'Bad visitor.'], 422);
@@ -113,6 +113,17 @@ try {
   $st->execute([$ip, gmdate('Y-m-d H:i:s', time() - 600)]);
   if ((int)$st->fetch()['n'] >= 200) t_out(['error' => 'Too many requests.'], 429);
 
+  // "stay" = still on the same page. It keeps one row per page up to date instead of adding a row every 30 seconds.
+  if ($event === 'stay') {
+    $st = $pdo->prepare('SELECT id, event, page FROM share_events WHERE link = ? AND visitor = ? ORDER BY id DESC LIMIT 1');
+    $st->execute([$link, $visitor]);
+    $lastRow = $st->fetch();
+    if (!$lastRow) t_out(['ok' => true, 'skipped' => true]);
+    if ($lastRow['event'] === 'stay' && $lastRow['page'] === $page) {
+      $pdo->prepare('UPDATE share_events SET ts = ? WHERE id = ?')->execute([$now, $lastRow['id']]);
+      t_out(['ok' => true]);
+    }
+  }
   $st = $pdo->prepare('INSERT INTO share_events (ts, link, event, page, visitor, label, ip, ua, ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
   $st->execute([$now, $link, $event, $page, $visitor, $label, $ip, $ua, $ref]);
 

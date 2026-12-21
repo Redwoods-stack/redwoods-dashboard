@@ -2484,6 +2484,12 @@ var TRK={vid:null,label:"",last:"",lastT:0,off:false,opened:false,link:"redwoods
   var nb=document.getElementById("navAct");if(nb)nb.parentNode.removeChild(nb);})();
 function trk(ev,page){if(!ON_SHARE||TRK.off||!TRK.vid)return;var now=Date.now();if(ev==="view"&&page===TRK.last&&now-TRK.lastT<30000)return;TRK.last=page;TRK.lastT=now;
   try{fetch("/t.php",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json","X-RWD":"1"},body:JSON.stringify({link:TRK.link,event:ev,page:page,vid:TRK.vid,label:TRK.label,ref:(document.referrer||"").slice(0,200)})}).catch(function(){});}catch(e){}}
+/* While the page stays open and in view, say so every 30 seconds, so the time on the last page of a visit is known.
+   Stops after 20 minutes without a tap, key or scroll. */
+(function(){if(!ON_SHARE)return;var act=Date.now();["pointerdown","keydown","scroll","touchstart"].forEach(function(n){addEventListener(n,function(){act=Date.now();},{passive:true,capture:true});});
+  function beat(){if(TRK.last&&Date.now()-act<1200000)trk("stay",TRK.last);}
+  setInterval(function(){if(document.visibilityState==="visible")beat();},30000);
+  addEventListener("pagehide",beat);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")beat();});})();
 var AC={days:30,data:null,state:"idle",err:"",name:""};
 function acApi(action,opt){opt=opt||{};return fetch("/api/api.php?action="+action+(opt.q||""),{method:opt.method||"GET",credentials:"same-origin",headers:{"Content-Type":"application/json","X-RWD":"1"},body:opt.body||null}).then(function(r){return r.json().catch(function(){return null;}).then(function(j){return {ok:r.ok,status:r.status,j:j};});});}
 function acUA(u){u=u||"";var os=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Mac OS X|Macintosh/.test(u)?"Mac":/Linux/.test(u)?"Linux":"Unknown device";
@@ -2510,7 +2516,7 @@ function acDraw(root){var w=root.querySelector("#actW");if(!w)return;var h="";
     root.querySelector("#acF").addEventListener("submit",function(e){e.preventDefault();var u=root.querySelector("#acU").value.trim(),p=root.querySelector("#acP").value;if(!u||!p){AC.err="Enter your username and password.";acDraw(root);return;}
       acApi("login",{method:"POST",body:JSON.stringify({username:u,password:p})}).then(function(r){if(r.ok&&r.j&&r.j.ok){AC.err="";acLoad(root);}else{AC.err=(r.j&&r.j.error)||"Could not sign in.";acDraw(root);}}).catch(function(){AC.err="Could not reach the server.";acDraw(root);});});return;}
   if(AC.state==="error"){w.innerHTML=card("Share link activity","",'<p class="cap" style="margin:0 0 10px">'+esc(AC.err)+'</p><button class="btn" id="acRe" type="button">Try again</button>');root.querySelector("#acRe").addEventListener("click",function(){acLoad(root);});return;}
-  var ev=(AC.data.events||[]).filter(function(e){return e.link==="redwoodspark";}),now=new Date(AC.data.now||Date.now()),opens=ev.filter(function(e){return e.event==="open";}),vis={},pages={},order=[];
+  var ev=(AC.data.events||[]).filter(function(e){return e.link==="redwoodspark"&&e.event!=="stay";}),now=new Date(AC.data.now||Date.now()),opens=ev.filter(function(e){return e.event==="open";}),vis={},pages={},order=[];
   ev.forEach(function(e){var key=e.label?"l:"+e.label.toLowerCase():"v:"+e.visitor,v=vis[key];if(!v){v=vis[key]={id:e.visitor,label:e.label||"",opens:0,pg:{},dev:{},last:e.ts,first:e.ts,ip:e.ip,ua:e.ua};order.push(v);}
     v.dev[e.visitor]=1;if(e.event==="open")v.opens++;v.pg[e.page]=1;if(e.ts<v.first)v.first=e.ts;if(e.ts>v.last){v.last=e.ts;v.ip=e.ip;v.ua=e.ua;}
     if(e.event==="view"||e.event==="open")pages[e.page]=(pages[e.page]||0)+1;});

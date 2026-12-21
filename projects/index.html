@@ -72,6 +72,16 @@
   .ab svg{transition:transform .2s}.ab[aria-expanded="true"] svg{transform:rotate(180deg)}
   .act{border-top:1px solid var(--line);padding:14px 0 22px}
   .act[hidden]{display:none}
+  .sum{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.8fr);gap:40px;padding:4px 0 20px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+  .sb{display:flex;flex-direction:column;min-width:0}
+  .sb>.k{font-size:11.5px;color:var(--ink-3);margin-bottom:10px}
+  .spk{display:block;width:100%;height:56px}.spk rect{fill:var(--ink)}.spk path{stroke:var(--line-strong);stroke-width:1;fill:none;vector-effect:non-scaling-stroke}
+  .ax{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--ink-3);margin-top:6px}
+  .tp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(40px,1fr) 26px 58px;gap:12px;align-items:center;font-size:12.5px;padding:3px 0}
+  .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tb{height:1px;background:var(--line);position:relative}.tb i{position:absolute;left:0;top:-1px;height:3px;background:var(--ink)}
+  .tv{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}.tt{text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sk{gap:12px}.sk .sm{flex-direction:row;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:8px}.sk .sm:first-child{border-top:0;padding-top:0}
+  .sk .sm .k{font-size:12.5px}.sk .sm .v{font-size:16px}
   .acth{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3);padding-bottom:10px}
   .acth b{font-size:14px;font-weight:500;letter-spacing:-.02em;color:var(--ink)}
   .pr{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) 70px 70px 18px;gap:20px;align-items:center;width:100%;border-top:1px solid var(--line);padding:11px 0}
@@ -108,6 +118,7 @@
     .stats{grid-column:4;grid-row:1/3}.cta{grid-column:5;grid-row:1/3}
   }
   @media (max-width:1080px) and (min-width:701px){
+    .sum{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px 32px}.sk{grid-column:1/-1;flex-direction:row;gap:32px}.sk .sm{flex:1;border-top:0;padding-top:0;flex-direction:column}
     .sh{grid-template-columns:minmax(0,1fr) auto minmax(0,300px);gap:2px 20px}
     .snm{grid-column:1;grid-row:1}.surl{grid-column:1;grid-row:2}.cp{grid-column:2;grid-row:1/3}.sms{grid-column:3;grid-row:1/3}
   }
@@ -124,6 +135,7 @@
     .sh{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 0}
     .surl{grid-column:1;grid-row:2}.cp{grid-column:2;grid-row:1/3;justify-self:end}
     .sms{grid-column:1/3;justify-self:start;margin-top:8px;max-width:none;grid-template-columns:48px 48px minmax(0,1fr) auto;gap:16px}
+    .sum{grid-template-columns:minmax(0,1fr);gap:22px}
     .pr{grid-template-columns:minmax(0,1fr) auto 18px;gap:4px 14px}
     .pr .pl{grid-column:1;grid-row:2}.pr .c1{grid-column:2;grid-row:1/3}.pr .c2{display:none}.pr svg{grid-column:3;grid-row:1/3}
     .se{grid-template-columns:minmax(0,1fr);gap:8px}
@@ -266,18 +278,30 @@
   function people(link){var ev=(LOG||[]).filter(function(e){return e.link===link&&e.event!=="ping";}).slice().sort(function(a,b){return a.ts<b.ts?-1:a.ts>b.ts?1:0;}),by={},out=[];
     ev.forEach(function(e){var k=e.label?"l:"+e.label.toLowerCase():"v:"+e.visitor,v=by[k];if(!v){v=by[k]={key:k,id:e.visitor,label:e.label||"",ses:[],pages:{},ua:e.ua,ip:e.ip||"",first:e.ts,last:e.ts};out.push(v);}
       var s=v.ses[v.ses.length-1],t=new Date(e.ts).getTime();
-      if(!s||e.event==="open"||t-s.endT>30*60000){s={start:e.ts,endT:t,steps:[],op:e.event==="open",ip:e.ip||""};v.ses.push(s);}
-      var lp=s.steps[s.steps.length-1];if(!lp||lp.page!==e.page)s.steps.push({page:e.page,ts:e.ts,T:t});s.endT=t;v.pages[e.page]=1;v.last=e.ts;v.ua=e.ua||v.ua;v.ip=e.ip||v.ip;if(e.ip)s.ip=e.ip;});
+      if(!s||e.event==="open"||t-s.endT>30*60000){s={start:e.ts,endT:t,steps:[],op:e.event==="open",ip:e.ip||"",timed:false};v.ses.push(s);}
+      var lp=s.steps[s.steps.length-1];if(e.event==="stay")s.timed=true;if(!lp||lp.page!==e.page)s.steps.push({page:e.page,ts:e.ts,T:t});s.endT=t;v.pages[e.page]=1;v.last=e.ts;v.ua=e.ua||v.ua;v.ip=e.ip||v.ip;if(e.ip)s.ip=e.ip;});
     out.sort(function(a,b){return a.last<b.last?1:-1;});return out;}
   function sesHtml(v){return v.ses.slice().reverse().slice(0,20).map(function(s){var n=s.steps.length,total=dur(s.endT-new Date(s.start).getTime());
       return '<div class="se"><div class="seh">'+esc(day(s.start))+', '+hm(s.start)+'<span>'+n+(n===1?" page":" pages")+(total?" · "+total:"")+'</span>'+(s.ip?'<span>'+(loc(s.ip)?esc(loc(s.ip))+'<br>':"")+'IP '+esc(s.ip)+'</span>':"")+'</div><ol class="path">'+
-        s.steps.map(function(st,i){var nx=s.steps[i+1],d=nx?dur(nx.T-st.T):"";return '<li><span class="t">'+hm(st.ts)+'</span><span>'+esc(pg(st.page))+(i===0?' <span class="o">· '+(s.op?"opened the link":"came back")+'</span>':"")+'</span><span class="d">'+(d||(nx?"":"last page"))+'</span></li>';}).join("")+'</ol></div>';}).join("")+
+        s.steps.map(function(st,i){var nx=s.steps[i+1],d=dur((nx?nx.T:s.endT)-st.T);return '<li><span class="t">'+hm(st.ts)+'</span><span>'+esc(pg(st.page))+(i===0?' <span class="o">· '+(s.op?"opened the link":"came back")+'</span>':"")+'</span><span class="d">'+(d||(nx?"":s.timed?"under 30 s":"last page"))+'</span></li>';}).join("")+'</ol></div>';}).join("")+
       (v.ses.length>20?'<p class="anote">Showing the latest 20 of '+v.ses.length+' visits.</p>':"");}
+  function summary(link,ps){var now=Date.now(),D=30,days=[],mx=0,pv={},pt={},tot=0,nT=0,sT=0,pgs=0,i;
+    for(i=0;i<D;i++)days.push(0);
+    (LOG||[]).forEach(function(e){if(e.link!==link||e.event!=="open")return;var k=D-1-Math.floor((new Date(now).setHours(23,59,59,999)-new Date(e.ts).getTime())/86400000);if(k>=0&&k<D)days[k]++;});
+    days.forEach(function(n){if(n>mx)mx=n;});
+    ps.forEach(function(v){v.ses.forEach(function(x){pgs+=x.steps.length;var len=x.endT-new Date(x.start).getTime();if(len>=5000){nT++;sT+=len;}
+      x.steps.forEach(function(st,j){pv[st.page]=(pv[st.page]||0)+1;tot++;var nx=x.steps[j+1],d=(nx?nx.T:x.endT)-st.T;if(d>0)pt[st.page]=(pt[st.page]||0)+d;});});});
+    var ns=ps.reduce(function(n,v){return n+v.ses.length;},0),top=Object.keys(pv).sort(function(x,y){return pv[y]-pv[x];}).slice(0,5),W=300,H=54,bw=W/D,
+      bars=days.map(function(n,j){var h=n?Math.max(3,n/mx*(H-4)):0;return n?'<rect x="'+(j*bw+1.5).toFixed(1)+'" y="'+(H-h).toFixed(1)+'" width="'+(bw-3).toFixed(1)+'" height="'+h.toFixed(1)+'"><title>'+esc(new Date(now-(D-1-j)*86400000).toLocaleDateString("en-GB",{day:"numeric",month:"short"}))+': '+n+(n===1?" open":" opens")+'</title></rect>':"";}).join(""),
+      sum30=days.reduce(function(x,y){return x+y;},0),d0=new Date(now-(D-1)*86400000).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+    return '<div class="sum"><div class="sb"><span class="k">Opens per day · last 30 days</span><svg class="spk" viewBox="0 0 '+W+' '+(H+1)+'" preserveAspectRatio="none" role="img" aria-label="'+sum30+' opens in the last 30 days, busiest day '+mx+'">'+bars+'<path d="M0 '+(H+.5)+'H'+W+'"/></svg><span class="ax"><span>'+esc(d0)+'</span><span>'+(mx?"Busiest day "+mx:"No opens")+'</span><span>Today</span></span></div>'+
+      '<div class="sb"><span class="k">Most viewed pages</span>'+(top.length?top.map(function(k){return '<span class="tp"><span class="tn">'+esc(pg(k))+'</span><span class="tb"><i style="width:'+(pv[k]/pv[top[0]]*100).toFixed(0)+'%"></i></span><span class="tv">'+pv[k]+'</span><span class="tt">'+(pt[k]?dur(pt[k])||"–":"–")+'</span></span>';}).join("")+'<span class="ax"><span>Views, then total time on the page</span></span>':'<span class="anote">No pages viewed yet.</span>')+'</div>'+
+      '<div class="sb sk"><span class="sm"><span class="k">Average visit</span><span class="v">'+(nT?dur(sT/nT):"–")+'</span></span><span class="sm"><span class="k">Pages per visit</span><span class="v">'+(ns?(pgs/ns).toFixed(1).replace(/\.0$/,""):"–")+'</span></span><span class="sm"><span class="k">Visits per person</span><span class="v">'+(ps.length?(ns/ps.length).toFixed(1).replace(/\.0$/,""):"–")+'</span></span></div></div>';}
   function draw(a){var link=a.getAttribute("data-for");
     if(LOG===null){a.innerHTML='<p class="anote">Sign in to see the activity. It loads here once you are signed in.</p>';return;}
     var ps=people(link),ns=ps.reduce(function(n,v){return n+v.ses.length;},0),show=a._all?ps:ps.slice(0,12);
     if(!ps.length){a.innerHTML='<p class="anote">Nobody has opened this link in the last 90 days.</p>';return;}
-    a.innerHTML='<div class="acth"><b>'+ps.length+(ps.length===1?" person":" people")+' · '+ns+(ns===1?" visit":" visits")+'</b><span>Most recent first. Tap a person to see each visit and the pages in order. Times are your local time. Location is an estimate from the IP address.</span></div>'+
+    a.innerHTML=summary(link,ps)+'<div class="acth"><b>'+ps.length+(ps.length===1?" person":" people")+' · '+ns+(ns===1?" visit":" visits")+'</b><span>Most recent first. Tap a person to see each visit and the pages in order. Times are your local time. Location is an estimate from the IP address.</span></div>'+
       show.map(function(v,i){var on=!!OPENP[link+"|"+v.key],np=Object.keys(v.pages).length;
         return '<button class="pr" type="button" data-i="'+i+'" aria-expanded="'+on+'"><span class="pn">'+esc(v.label||"Visitor "+String(v.id).slice(0,4).toUpperCase())+(v.label?'<em>Named link</em>':"")+'<span class="pd">'+dico(v.ua)+esc(dev(v.ua))+(v.ip?" · IP "+esc(v.ip):"")+'</span></span>'+
           '<span class="pl">'+(loc(v.ip)?'<b class="lc">'+esc(loc(v.ip))+'</b>':"")+'Last seen '+esc(ago(v.last).toLowerCase())+'</span><span class="sm c1"><span class="k">Visits</span><span class="v">'+v.ses.length+'</span></span><span class="sm c2"><span class="k">Pages</span><span class="v">'+np+'</span></span>'+
@@ -297,7 +321,7 @@
     .then(function(r){if(r.status===401)throw "signin";if(!r.ok)throw "err";return r.json();})
     .then(function(d){var ev=d.events||[];LOG=ev;LOGN=ev.length;GEO=d.geo||{};if(d.geo_pending>0&&geoTries++<8)setTimeout(load,11000);document.querySelectorAll(".act:not([hidden])").forEach(function(a){draw(a);});
       document.querySelectorAll(".sh").forEach(function(row){var k=row.getAttribute("data-link");if(!row.querySelector("[data-m]"))return;
-        var mine=ev.filter(function(e){return e.link===k&&e.event!=="ping";}),opens=0,ppl={},last=null;
+        var mine=ev.filter(function(e){return e.link===k&&e.event!=="ping"&&e.event!=="stay";}),opens=0,ppl={},last=null;
         mine.forEach(function(e){if(e.event==="open")opens++;if(e.visitor)ppl[e.visitor]=1;if(!last||e.ts>last)last=e.ts;});
         row.querySelector('[data-m="opens"]').textContent=opens;
         row.querySelector('[data-m="people"]').textContent=Object.keys(ppl).length;

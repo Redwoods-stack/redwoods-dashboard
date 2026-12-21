@@ -1980,6 +1980,10 @@ init();
   function send(ev,page){if(T.off||!T.vid)return;var now=Date.now();if(ev==="view"&&page===T.last&&now-T.lastT<30000)return;T.last=page;T.lastT=now;
     try{fetch("/t.php",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json","X-RWD":"1"},body:JSON.stringify({link:"jngrplan2027",event:ev,page:page,vid:T.vid,label:T.label,ref:(document.referrer||"").slice(0,200)})}).catch(function(){});}catch(e){}}
   send("open",curView||"overview");
+  var act=Date.now();["pointerdown","keydown","scroll","touchstart"].forEach(function(n){addEventListener(n,function(){act=Date.now();},{passive:true,capture:true});});
+  function beat(){if(T.last&&Date.now()-act<1200000)send("stay",T.last);}
+  setInterval(function(){if(document.visibilityState==="visible")beat();},30000);
+  addEventListener("pagehide",beat);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")beat();});
   var g0=go;go=function(id,ns){g0(id,ns);send("view",curView||id);};
 })();
 </script>

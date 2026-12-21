@@ -1320,6 +1320,10 @@ window.MUT.init();
   }catch(e){if(!T.vid)T.vid=(Math.random().toString(36).slice(2)+"00000000").replace(/[^a-z0-9]/g,"").slice(0,12);}
   function send(ev,page){if(T.off||!T.vid)return;var now=Date.now();if(ev==="view"&&page===T.last&&now-T.lastT<30000)return;T.last=page;T.lastT=now;
     try{fetch("/t.php",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json","X-RWD":"1"},body:JSON.stringify({link:"mutualreport2027",event:ev,page:page,vid:T.vid,label:T.label,ref:(document.referrer||"").slice(0,200)})}).catch(function(){});}catch(e){}}
+  var act=Date.now();["pointerdown","keydown","scroll","touchstart"].forEach(function(n){addEventListener(n,function(){act=Date.now();},{passive:true,capture:true});});
+  function beat(){if(T.last&&Date.now()-act<1200000)send("stay",T.last);}
+  setInterval(function(){if(document.visibilityState==="visible")beat();},30000);
+  addEventListener("pagehide",beat);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")beat();});
   window.RWD_TRK=function(n){var pg="slide-"+n;if(!T.opened){T.opened=true;send("open",pg);}else send("view",pg);};
   var n=parseInt((location.hash||"").slice(1),10);window.RWD_TRK(n>=1?n:1);
 })();
