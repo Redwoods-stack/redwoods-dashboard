@@ -80,6 +80,7 @@
   .pn{font-size:14px;font-weight:500;letter-spacing:-.02em;overflow-wrap:anywhere}
   .pn em{font-style:normal;font-weight:400;font-size:11px;color:var(--ink-3);margin-left:8px;border:1px solid var(--line-strong);padding:1px 6px}
   .pd{display:block;font-size:11.5px;color:var(--ink-3);font-weight:400;letter-spacing:0;margin-top:2px}
+  .pr .pd .dv{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--ink-2);transform:none;transition:none}
   .pl{font-size:12.5px;color:var(--ink-2)}
   .lc{display:block;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
   .ses{padding:2px 0 14px 0;margin-left:0;border-top:1px solid var(--line)}
@@ -256,6 +257,9 @@
   function dev(u){u=u||"";var d=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Macintosh|Mac OS/.test(u)?"Mac":/Windows/.test(u)?"Windows":/Linux/.test(u)?"Linux":"Unknown device";
     var b=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/CriOS|Chrome\//.test(u)?"Chrome":/FxiOS|Firefox\//.test(u)?"Firefox":/Safari\//.test(u)?"Safari":"";return d+(b?" · "+b:"");}
   function loc(ip){var g=GEO[ip];if(!g||!g.country)return "";var a=[];var c=g.city?g.city.replace(/\s*\(.*\)$/,""):"";if(c&&c!==g.country)a.push(c);if(g.region&&g.region!==g.city&&!g.city)a.push(g.region);a.push(g.country);return a.join(", ")+(g.isp?" · "+g.isp:"");}
+  var DI={mobile:["Phone",'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>'],tablet:["Tablet",'<rect x="4.5" y="2.5" width="15" height="19" rx="2"/><path d="M11 18.5h2"/>'],pc:["Computer",'<rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M8.5 20.5h7M12 17v3.5"/>'],other:["Unknown device",'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.7M12 16.6v.2"/>']};
+  function dtype(u){u=u||"";if(/iPad|Tablet|PlayBook|Silk/.test(u)||(/Android/.test(u)&&!/Mobile/.test(u)))return "tablet";if(/iPhone|iPod|Android|Mobile|Windows Phone/.test(u))return "mobile";if(/Macintosh|Mac OS|Windows|Linux|CrOS/.test(u))return "pc";return "other";}
+  function dico(u){var d=DI[dtype(u)];return '<svg class="dv" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="'+d[0]+'"><title>'+d[0]+'</title>'+d[1]+'</svg>';}
   function hm(t){var d=new Date(t);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
   function day(t){return new Date(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});}
   function dur(ms){var s=Math.round(ms/1000);if(s<5)return "";if(s<60)return s+" s";var m=Math.round(s/60);if(m<60)return m+" min";return Math.floor(m/60)+" h "+(m%60)+" min";}
@@ -275,7 +279,7 @@
     if(!ps.length){a.innerHTML='<p class="anote">Nobody has opened this link in the last 90 days.</p>';return;}
     a.innerHTML='<div class="acth"><b>'+ps.length+(ps.length===1?" person":" people")+' · '+ns+(ns===1?" visit":" visits")+'</b><span>Most recent first. Tap a person to see each visit and the pages in order. Times are your local time. Location is an estimate from the IP address.</span></div>'+
       show.map(function(v,i){var on=!!OPENP[link+"|"+v.key],np=Object.keys(v.pages).length;
-        return '<button class="pr" type="button" data-i="'+i+'" aria-expanded="'+on+'"><span class="pn">'+esc(v.label||"Visitor "+String(v.id).slice(0,4).toUpperCase())+(v.label?'<em>Named link</em>':"")+'<span class="pd">'+esc(dev(v.ua))+(v.ip?" · IP "+esc(v.ip):"")+'</span></span>'+
+        return '<button class="pr" type="button" data-i="'+i+'" aria-expanded="'+on+'"><span class="pn">'+esc(v.label||"Visitor "+String(v.id).slice(0,4).toUpperCase())+(v.label?'<em>Named link</em>':"")+'<span class="pd">'+dico(v.ua)+esc(dev(v.ua))+(v.ip?" · IP "+esc(v.ip):"")+'</span></span>'+
           '<span class="pl">'+(loc(v.ip)?'<b class="lc">'+esc(loc(v.ip))+'</b>':"")+'Last seen '+esc(ago(v.last).toLowerCase())+'</span><span class="sm c1"><span class="k">Visits</span><span class="v">'+v.ses.length+'</span></span><span class="sm c2"><span class="k">Pages</span><span class="v">'+np+'</span></span>'+
           '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
           '<div class="ses"'+(on?"":" hidden")+'>'+(on?sesHtml(v):"")+'</div>';}).join("")+
