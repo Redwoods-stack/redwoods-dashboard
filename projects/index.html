@@ -258,13 +258,13 @@
   function day(t){return new Date(t).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});}
   function dur(ms){var s=Math.round(ms/1000);if(s<5)return "";if(s<60)return s+" s";var m=Math.round(s/60);if(m<60)return m+" min";return Math.floor(m/60)+" h "+(m%60)+" min";}
   function people(link){var ev=(LOG||[]).filter(function(e){return e.link===link&&e.event!=="ping";}).slice().sort(function(a,b){return a.ts<b.ts?-1:a.ts>b.ts?1:0;}),by={},out=[];
-    ev.forEach(function(e){var k=e.label?"l:"+e.label.toLowerCase():"v:"+e.visitor,v=by[k];if(!v){v=by[k]={key:k,id:e.visitor,label:e.label||"",ses:[],pages:{},ua:e.ua,first:e.ts,last:e.ts};out.push(v);}
+    ev.forEach(function(e){var k=e.label?"l:"+e.label.toLowerCase():"v:"+e.visitor,v=by[k];if(!v){v=by[k]={key:k,id:e.visitor,label:e.label||"",ses:[],pages:{},ua:e.ua,ip:e.ip||"",first:e.ts,last:e.ts};out.push(v);}
       var s=v.ses[v.ses.length-1],t=new Date(e.ts).getTime();
-      if(!s||e.event==="open"||t-s.endT>30*60000){s={start:e.ts,endT:t,steps:[],op:e.event==="open"};v.ses.push(s);}
-      var lp=s.steps[s.steps.length-1];if(!lp||lp.page!==e.page)s.steps.push({page:e.page,ts:e.ts,T:t});s.endT=t;v.pages[e.page]=1;v.last=e.ts;v.ua=e.ua||v.ua;});
+      if(!s||e.event==="open"||t-s.endT>30*60000){s={start:e.ts,endT:t,steps:[],op:e.event==="open",ip:e.ip||""};v.ses.push(s);}
+      var lp=s.steps[s.steps.length-1];if(!lp||lp.page!==e.page)s.steps.push({page:e.page,ts:e.ts,T:t});s.endT=t;v.pages[e.page]=1;v.last=e.ts;v.ua=e.ua||v.ua;v.ip=e.ip||v.ip;if(e.ip)s.ip=e.ip;});
     out.sort(function(a,b){return a.last<b.last?1:-1;});return out;}
   function sesHtml(v){return v.ses.slice().reverse().slice(0,20).map(function(s){var n=s.steps.length,total=dur(s.endT-new Date(s.start).getTime());
-      return '<div class="se"><div class="seh">'+esc(day(s.start))+', '+hm(s.start)+'<span>'+n+(n===1?" page":" pages")+(total?" · "+total:"")+'</span></div><ol class="path">'+
+      return '<div class="se"><div class="seh">'+esc(day(s.start))+', '+hm(s.start)+'<span>'+n+(n===1?" page":" pages")+(total?" · "+total:"")+'</span>'+(s.ip?'<span>IP '+esc(s.ip)+'</span>':"")+'</div><ol class="path">'+
         s.steps.map(function(st,i){var nx=s.steps[i+1],d=nx?dur(nx.T-st.T):"";return '<li><span class="t">'+hm(st.ts)+'</span><span>'+esc(pg(st.page))+(i===0?' <span class="o">· '+(s.op?"opened the link":"came back")+'</span>':"")+'</span><span class="d">'+(d||(nx?"":"last page"))+'</span></li>';}).join("")+'</ol></div>';}).join("")+
       (v.ses.length>20?'<p class="anote">Showing the latest 20 of '+v.ses.length+' visits.</p>':"");}
   function draw(a){var link=a.getAttribute("data-for");
@@ -273,7 +273,7 @@
     if(!ps.length){a.innerHTML='<p class="anote">Nobody has opened this link in the last 90 days.</p>';return;}
     a.innerHTML='<div class="acth"><b>'+ps.length+(ps.length===1?" person":" people")+' · '+ns+(ns===1?" visit":" visits")+'</b><span>Most recent first. Tap a person to see each visit and the pages in order. Times are your local time.</span></div>'+
       show.map(function(v,i){var on=!!OPENP[link+"|"+v.key],np=Object.keys(v.pages).length;
-        return '<button class="pr" type="button" data-i="'+i+'" aria-expanded="'+on+'"><span class="pn">'+esc(v.label||"Visitor "+String(v.id).slice(0,4).toUpperCase())+(v.label?'<em>Named link</em>':"")+'<span class="pd">'+esc(dev(v.ua))+'</span></span>'+
+        return '<button class="pr" type="button" data-i="'+i+'" aria-expanded="'+on+'"><span class="pn">'+esc(v.label||"Visitor "+String(v.id).slice(0,4).toUpperCase())+(v.label?'<em>Named link</em>':"")+'<span class="pd">'+esc(dev(v.ua))+(v.ip?" · IP "+esc(v.ip):"")+'</span></span>'+
           '<span class="pl">Last seen '+esc(ago(v.last).toLowerCase())+'</span><span class="sm c1"><span class="k">Visits</span><span class="v">'+v.ses.length+'</span></span><span class="sm c2"><span class="k">Pages</span><span class="v">'+np+'</span></span>'+
           '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
           '<div class="ses"'+(on?"":" hidden")+'>'+(on?sesHtml(v):"")+'</div>';}).join("")+
