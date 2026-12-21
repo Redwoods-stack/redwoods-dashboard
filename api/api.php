@@ -185,7 +185,65 @@ switch ($action) {
     }
     foreach ($rows as &$r) { $r['ts'] = str_replace(' ', 'T', (string)$r['ts']) . 'Z'; }
     unset($r);
-    out(['ok' => true, 'days' => $days, 'now' => gmdate('Y-m-d\TH:i:s\Z'), 'events' => $rows]);
+
+    // Approximate location for each visitor address. Looked up once per address through an
+    // outside service (FreeIPAPI, no key), then kept in ip_geo so the same address is never sent twice.
+    // A few addresses per request, to stay inside the service's free limit; the page asks again for the rest.
+    $geo = []; $pending = 0;
+    try {
+      $ips = [];
+      foreach ($rows as $r) {
+        $ip = (string)($r['ip'] ?? '');
+        if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) $ips[$ip] = true;
+      }
+      $ips = array_slice(array_keys($ips), 0, 400);
+      if ($ips) {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ip_geo (ip VARCHAR(45) NOT NULL PRIMARY KEY, city VARCHAR(80) NOT NULL DEFAULT '',
+          region VARCHAR(80) NOT NULL DEFAULT '', country VARCHAR(80) NOT NULL DEFAULT '', isp VARCHAR(120) NOT NULL DEFAULT '', ts VARCHAR(19) NOT NULL DEFAULT '')");
+        $known = [];
+        foreach (array_chunk($ips, 100) as $chunk) {
+          $st = $pdo->prepare('SELECT ip, city, region, country, isp, ts FROM ip_geo WHERE ip IN (' . implode(',', array_fill(0, count($chunk), '?')) . ')');
+          $st->execute($chunk);
+          foreach ($st->fetchAll() as $g) $known[$g['ip']] = $g;
+        }
+        $retryBefore = gmdate('Y-m-d H:i:s', time() - 86400);   // a failed lookup is tried again after a day
+        $todo = [];
+        foreach ($ips as $ip) {
+          $g = $known[$ip] ?? null;
+          if ($g && ($g['country'] !== '' || $g['ts'] > $retryBefore)) { if ($g['country'] !== '') $geo[$ip] = ['city' => $g['city'], 'region' => $g['region'], 'country' => $g['country'], 'isp' => $g['isp']]; }
+          else $todo[] = $ip;
+        }
+        $pending = max(0, count($todo) - 8);
+        $clip = function ($v, int $n): string { $v = is_string($v) ? trim(preg_replace('/[\x00-\x1F\x7F]/u', '', $v) ?? '') : ''; return function_exists('mb_substr') ? mb_substr($v, 0, $n) : substr($v, 0, $n); };
+        $deadline = microtime(true) + 6.0;
+        foreach (array_slice($todo, 0, 8) as $ip) {
+          if (microtime(true) > $deadline) { $pending++; continue; }
+          $url = 'https://free.freeipapi.com/api/v1/json/' . rawurlencode($ip);
+          $raw = false;
+          if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 3, CURLOPT_CONNECTTIMEOUT => 2, CURLOPT_FOLLOWLOCATION => false, CURLOPT_USERAGENT => 'geo-lookup/1.0']);
+            $raw = curl_exec($ch);
+            if ((int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE) !== 200) $raw = false;
+            curl_close($ch);
+          } else {
+            $raw = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 3, 'user_agent' => 'geo-lookup/1.0']]));
+          }
+          $j = is_string($raw) ? json_decode($raw, true) : null;
+          $g = ['city' => '', 'region' => '', 'country' => '', 'isp' => ''];
+          if (is_array($j) && !empty($j['countryName']) && $j['countryName'] !== '-') {
+            $g = ['city' => $clip($j['cityName'] ?? '', 80), 'region' => $clip($j['regionName'] ?? '', 80), 'country' => $clip($j['countryName'], 80), 'isp' => $clip($j['asnOrganization'] ?? '', 120)];
+            foreach ($g as $k => $v) { if ($v === '-') $g[$k] = ''; }
+            $geo[$ip] = $g;
+          }
+          $st = $pdo->prepare('REPLACE INTO ip_geo (ip, city, region, country, isp, ts) VALUES (?, ?, ?, ?, ?, ?)');
+          $st->execute([$ip, $g['city'], $g['region'], $g['country'], $g['isp'], gmdate('Y-m-d H:i:s')]);
+        }
+      }
+    } catch (Throwable $e) {
+      // Location is an extra: the log is returned without it.
+    }
+    out(['ok' => true, 'days' => $days, 'now' => gmdate('Y-m-d\TH:i:s\Z'), 'events' => $rows, 'geo' => (object)$geo, 'geo_pending' => $pending]);
   }
 
   default:
