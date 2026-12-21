@@ -454,7 +454,8 @@ table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:b
 .gyl{font-size:12.5px;color:var(--ink-3);margin-bottom:10px}.gyl b{color:var(--ink);font-weight:500}
 .gkv .gcl{grid-column:1/-1;margin-top:8px;padding-top:7px;border-top:1px solid rgba(128,128,128,.6)}
 .gnode.hubn .gkv b.gcm{font-size:15px}
-.gnode.fut{border-style:dashed}.gnode.fut .gv{color:var(--ink-3)}
+.gnode.fut{border-style:dashed}
+.gpl .tb td:first-child,.gpl .tb th:first-child{white-space:normal;min-width:8.5em}.gpl .tb th.n{white-space:normal}.gpl table.gst{min-width:0}.gpl .gsub{display:block;padding-left:10px}.gpl .tb td.n{padding-left:8px}@media(max-width:600px){.gpl .tb{font-size:12px}.gpl .tb td,.gpl .tb th{padding-right:6px}.gpl .tb td:first-child,.gpl .tb th:first-child{min-width:0}}.gnode.fut .gv{color:var(--ink-3)}
 .gnode.hubn{background:var(--ink);border-color:var(--ink);color:var(--bg);padding:20px 18px}
 .gnode.hubn .ge,.gnode.hubn .gs{color:var(--bg);opacity:.7}
 .gnode.hubn .gn{font-size:24px}.gnode.hubn .gv{font-size:30px}
@@ -613,7 +614,7 @@ body.gs-on .main{padding-bottom:74vh}
 {
 "use strict";
 /* ---------- Area schedule ---------- */
-var SITE=1567, Y0=2028;
+var SITE=1567, Y0=2027;
 var GROSS={L1:817,L2:828,L3:741}; /* derived: slab outline measured on the 1:200 plans */
 var SVC=[["Pump room",24,"4,195 × 5,620 m on the L1 plan"],["Gas room",9,"4,195 × 2,030 m on the L1 plan"]];
 /* kind: unit = tenant unit, room = enclosed room that can earn, out = outdoor or semi-outdoor seating,
@@ -719,13 +720,13 @@ function compute(m){
   var hard=AT.covered*m.rate/1000,build=(hard+m.site)*(1+m.soft/100);
   var rows=[],cum=-build,pay=null,flows=[-build],cumRev=0,cumCash=0;
   for(var t=1;t<=10;t++){
-    var e=Math.pow(1+e0,t-1),ramp=t===1?m.occ1:t===2?(m.occ1+100)/2:100,r={t:t,yr:Y0+t-1};
+    var e=Math.pow(1+e0,t-1),ramp=100,hy=t===1?.5:1,r={t:t,yr:Y0+t-1};
     var uo=Math.min(1,ramp/Math.max(1,Math.max(0,Math.min(100,m.occU+S.occ)))),xo=Math.min(1,ramp/Math.max(1,Math.max(0,Math.min(100,m.occX+S.occ))));
-    r.unit=y.unit*uo*e;r.room=y.room*xo*e;r.out=y.out*xo*e;r.sc=y.sc*((y.unit+y.room)?(y.unit*uo+y.room*xo)/(y.unit+y.room):uo)*e;
-    r.other=m.other*(t===1?.5:t===2?.8:1)*e;r.gross=r.unit+r.room+r.out+r.sc+r.other;
+    r.unit=y.unit*uo*e*hy;r.room=y.room*xo*e*hy;r.out=y.out*xo*e*hy;r.sc=y.sc*((y.unit+y.room)?(y.unit*uo+y.room*xo)/(y.unit+y.room):uo)*e*hy;
+    r.other=m.other*hy*e;r.gross=r.unit+r.room+r.out+r.sc+r.other;
     r.occ=Math.min(ramp,Math.max(0,Math.min(100,m.occU+S.occ)));
-    r.staff=y.staff*Math.pow(1+m.wg/100,t-1);r.ns=y.ns*Math.pow(1+m.opg/100,t-1)*(t===1?.85:1);r.opex=r.staff+r.ns;r.land=m.land;r.noi=r.gross-r.opex-r.land;
-    r.tax=(r.gross-r.other)*m.tax/100;r.cash=r.noi-r.tax;r.depr=build/20;r.np=r.cash-r.depr;
+    r.staff=y.staff*Math.pow(1+m.wg/100,t-1)*hy;r.ns=y.ns*Math.pow(1+m.opg/100,t-1)*hy;r.opex=r.staff+r.ns;r.land=m.land*hy;r.noi=r.gross-r.opex-r.land;
+    r.tax=(r.gross-r.other)*m.tax/100;r.cash=r.noi-r.tax;r.depr=build/20*hy;r.np=r.cash-r.depr;
     r.capex=t>=3?build*.015:0;r.fcf=r.cash-r.capex;var prev=cum;cum+=r.fcf;r.cum=cum;
     r.margin=r.gross?r.noi/r.gross*100:0;cumRev+=r.gross;cumCash+=r.fcf;
     if(pay==null&&cum>=0&&r.fcf>0)pay={t:t,yr:r.yr,frac:(t-1)+(-prev)/(cum-prev)};
@@ -960,7 +961,7 @@ var LIVE={
     kpi("Payback",payTxt(R),null,"Against "+fmtB(R.build,1)+" build cost","hl")+'</div>';},
   ovStack:function(){return floorStack()+'<p class="cap">Units are '+pct(AT.unit/AT.gross*100)+' of the three floor plates. Rooms and seating that could earn add '+fmtM2(AT.room+AT.out)+', or '+pct((AT.room+AT.out)/AT.gross*100)+' more.</p>';},
   ovWater:function(R){var p=WY?R.rows[WY-1]:R.y1,lab=WY?"Yr "+WY+" ("+p.yr+")":"Run rate";return '<div class="svgw">'+wfall(p)+'</div><p class="cap">'+lab+': gross '+fmtB(p.gross)+', less '+fmtB(p.opex)+' opex'+(p.land?" and "+fmtB(p.land)+" land lease":"")+' and '+fmtB(p.tax)+' final tax on rent, leaves '+fmtB(p.cash)+' a year.</p>';},
-  ovTen:function(R){return '<div class="list">'+li("10-year revenue",fmtB(R.cumRev,1))+li("10-year free cash after capex",fmtB(R.cumCash,1))+li("Build cost, all in",fmtB(R.build,1))+li("Yield on cost, Yr 3",dec(R.yoc,1)+"%")+li("Value at "+dec(M.cap,1)+"% cap rate, Yr 3",fmtB(R.val,1))+li("10-year IRR, unlevered",R.irr==null?"n/a":dec(R.irr,1)+"%")+'</div><p class="cap">Opening '+Y0+', occupancy ramping '+M.occ1+'% → '+pct((M.occ1+100)/2)+' → stabilised. Land cost is not in the model.</p>';},
+  ovTen:function(R){return '<div class="list">'+li("10-year revenue",fmtB(R.cumRev,1))+li("10-year free cash after capex",fmtB(R.cumCash,1))+li("Build cost, all in",fmtB(R.build,1))+li("Yield on cost, Yr 3",dec(R.yoc,1)+"%")+li("Value at "+dec(M.cap,1)+"% cap rate, Yr 3",fmtB(R.val,1))+li("10-year IRR, unlevered",R.irr==null?"n/a":dec(R.irr,1)+"%")+'</div><p class="cap">Opens in Q3 '+Y0+', already fully let, so '+Y0+' counts half a year and every year after is a full one. Land cost is not in the model.</p>';},
   ovProj:function(R){return '<div class="svgw">'+projChart(R,3)+'</div>'+stkLegend();},
   mdKpis:function(R){var y=R.y1;return '<div class="grid g3">'+
     kpi("Gross revenue · run rate",y.gross,"b2",fmtM2(R.lease)+" earning")+kpi("NOI · run rate",y.noi,"b2",pct(y.margin)+" margin")+
@@ -975,7 +976,7 @@ var LIVE={
   pjKpis:function(R){return '<div class="grid g4">'+kpi("10-year revenue",R.cumRev,"b2","All streams")+kpi("10-year free cash",R.cumCash,"b2","After opex, tax and capex")+kpi("Payback",payTxt(R),null,"Against "+fmtB(R.build,1),"hl")+kpi("10-year IRR",R.irr==null?"n/a":dec(R.irr,1)+"%",null,"Incl. exit value "+fmtB(R.tv,1))+'</div>';},
   pjChart:function(R){return '<div class="svgw">'+projChart(R,PY)+'</div>'+stkLegend()+'<p class="cap">Tap a year to see its economics.</p>';},
   pjYear:function(R){var r=R.rows[PY-1];return '<div class="svgw">'+wfall(r)+'</div><div class="mini2 m4">'+
-    '<div class="b"><div class="eyebrow">Unit occupancy</div><div class="v">'+pct(r.occ)+'</div><div class="d">'+(PY<=2?"Ramp year":"Stabilised")+'</div></div>'+
+    '<div class="b"><div class="eyebrow">Unit occupancy</div><div class="v">'+pct(r.occ)+'</div><div class="d">'+(PY===1?"Half year, from Q3":"Stabilised")+'</div></div>'+
     '<div class="b"><div class="eyebrow">NOI margin</div><div class="v">'+pct(r.margin)+'</div><div class="d">Opex '+fmtB(r.opex)+'</div></div>'+
     '<div class="b"><div class="eyebrow">Net profit</div><div class="v">'+fmtB(r.np,1)+'</div><div class="d">After '+fmtB(r.depr,1)+' depreciation</div></div>'+
     '<div class="b'+(r.cum>=0?" hl":"")+'"><div class="eyebrow">Cumulative cash</div><div class="v">'+fmtB(r.cum,1)+'</div><div class="d">'+(r.cum>=0?"Build cost recovered":"Still recovering the build")+'</div></div></div>';},
@@ -1089,7 +1090,6 @@ var CTL=[
   {g:"Occupancy"},
   {k:"occU",l:"Units, stabilised",min:50,max:100,step:1,f:pct},
   {k:"occX",l:"Rooms and seating, stabilised",min:20,max:100,step:1,f:pct},
-  {k:"occ1",l:"Year 1 of the ramp",min:20,max:100,step:5,f:pct},
   {g:"Other income and costs, a year"},
   {k:"other",l:"Parking, signage, events",min:0,max:2,step:.05,f:function(v){return fmtB(v,2);}},
   {k:"opg",l:"Non-staff cost growth a year",min:0,max:12,step:.5,f:function(v){return dec(v,1)+"%";}},
@@ -1138,7 +1138,7 @@ var LEDE={
   overview:"Three floors of about 800 m² each. Nine tenant units give 1.035 m² to let; the VIP room, musholla, kitchen and seating could earn on another 581 m².",
   model:"Move any assumption and every figure on every page follows. Rents, occupancy and costs are assumptions to replace with real quotes.",
   opex:"Who runs the compound and what it costs: every role at the Jakarta minimum wage or at market pay, plus utilities, upkeep and marketing.",
-  projection:"Ten years from opening in "+Y0+": revenue by stream, costs, final tax, cash and payback.",
+  projection:"Ten years from opening in Q3 "+Y0+": revenue by stream, costs, final tax, cash and payback.",
   d3:"Each floor in 3D with every lot's size and asking rent. Tap a lot for its price. Rents are the Live model's assumptions, not quotes.",
   areas:"Every space on each floor, with the area the drawings state or the area measured from the 1:200 plans.",
   space:"Switch rooms and seating on or off to see what each adds. Tenant units are always let.",
@@ -1278,14 +1278,14 @@ function gfind(id){return GAL.concat(GALX).filter(function(x){return x[0]===id;}
 var WKB=[["Jun","21 days",882.545,474.735,101.976,136.332,20.731,0,55,93.771],["Jul","",1295.734,573.348,128.024,174.985,57.077,83.251,55,224.048],["Aug","",1006.368,445.101,87.587,159.382,89.626,40.125,62.386,122.161],["Sep","",947.072,419.2,53.714,161.055,62.314,1.83,75.465,173.493],["Oct","",1122.525,471.903,78.646,156.674,76.455,1.695,74.743,262.408]];
 var WKL=["Net sales","Food cost","Indirect costs","Staff","Utilities","Other, incl. fit-out","Rent, valet, videotron","Net profit"];
 var GY0=2027,GYN=10,OWN=[["Epong","var(--k1)"],["Kukuh","var(--k2)"],["Deddy","var(--s2)"]];
-var GDEF={kShare:100,wShare:70,wLevel:100,wGrow:0,yr:0,capMode:"std",founders:100,custom:[56,22,22],sel:"group"};
-var G=(function(){var g=clone(GDEF);try{var s=JSON.parse(localStorage.getItem("kcv1-group")||"null");if(s)for(var k in GDEF){if(s[k]==null)continue;if(k==="custom"){if(s[k].length===3)g[k]=s[k].map(function(v){return Math.max(0,Math.min(100,+v||0));});}else if(typeof GDEF[k]===typeof s[k])g[k]=s[k];}}catch(e){}if(g.custom.join()==="60,20,20")g.custom=[56,22,22];g.sel="group";g.yr=0;return g;})();
+var GDEF={v:2,kShare:100,wShare:60,wLevel:100,wGrow:0,yr:0,capMode:"std",founders:100,custom:[56,22,22],sel:"group"};
+var G=(function(){var g=clone(GDEF);try{var s=JSON.parse(localStorage.getItem("kcv1-group")||"null");if(s)for(var k in GDEF){if(s[k]==null)continue;if(k==="custom"){if(s[k].length===3)g[k]=s[k].map(function(v){return Math.max(0,Math.min(100,+v||0));});}else if(typeof GDEF[k]===typeof s[k])g[k]=s[k];}}catch(e){}if(g.custom.join()==="60,20,20")g.custom=[56,22,22];if(!(s&&s.v>=2)&&g.wShare===70)g.wShare=60;g.v=2;g.sel="group";g.yr=0;return g;})();
 function gSave(){try{localStorage.setItem("kcv1-group",JSON.stringify(G));}catch(e){}}
 function wkRun(){var b=[0,0,0,0,0,0,0,0],n=0;WKB.forEach(function(r,i){if(i===0)return;n++;for(var j=0;j<8;j++)b[j]+=r[j+2];});
   var a=b.map(function(v){return v/n*12/1000;}),Lv=G.wLevel/100,o={base:a,sales:a[0]*Lv,food:a[1]*Lv,ind:a[2]*Lv,staff:a[3],util:a[4],other:a[5],rent:a[6],n:n};
   o.cost=o.food+o.ind+o.staff+o.util+o.other+o.rent;o.profit=o.sales-o.cost;o.margin=o.sales?o.profit/o.sales*100:0;o.grp=o.profit*G.wShare/100;return o;}
 function gCalc(R){var w=wkRun(),ks=G.kShare/100,o={w:w,kRun:R.y1.cash*ks,wRun:w.grp,yrs:[]};o.run=o.kRun+o.wRun;
-  for(var i=0;i<GYN;i++){var yr=GY0+i,r=R.rows[yr-Y0],k=r?r.cash*ks:0,gf=Math.pow(1+G.wGrow/100,i);o.yrs.push({yr:yr,k:k,kr:r?r.gross:0,w:w.grp*gf,wr:w.sales*gf,t:k+w.grp*gf,r:r||null});}
+  for(var i=0;i<GYN;i++){var yr=GY0+i,r=R.rows[yr-Y0],k=r?r.cash*ks:0,gf=Math.pow(1+G.wGrow/100,i);o.yrs.push({yr:yr,k:k,kr:r?r.gross:0,w:w.grp*gf,wr:w.sales*gf,wp:w.profit*gf,t:k+w.grp*gf,r:r||null});}
   var cr=0,cp=0;o.yrs.forEach(function(y){y.rev=y.kr+y.wr;cr+=y.rev;cp+=y.t;y.cumR=cr;y.cumP=cp;});return o;}
 function gFrame(R,g){var last=g.yrs[GYN-1];if(!G.yr)return {t:0,when:"a year, stabilised",kr:R.y1.gross,k:g.kRun,wr:g.w.sales,w:g.wRun,tot:g.run,open:true,cumR:last.cumR,cumP:last.cumP,cumL:"10 years, "+GY0+"–"+last.yr};
   var y=g.yrs[G.yr-1];return {t:G.yr,yr:y.yr,when:"in "+y.yr,kr:y.kr,k:y.k,wr:y.wr,w:y.w,tot:y.t,open:!!y.r,cumR:y.cumR,cumP:y.cumP,cumL:G.yr>1?GY0+"–"+y.yr:"so far, "+y.yr};}
@@ -1328,6 +1328,14 @@ LIVE.gWk=function(R){var w=wkRun(),mx=0;WKB.forEach(function(r){mx=Math.max(mx,r
     WKB.map(function(r){return '<tr><td>'+r[0]+(r[1]?' <span class="gmu">'+r[1]+'</span>':"")+'</td><td class="n">'+jt(r[2])+'</td><td class="gbc"><span class="gbar"><i style="width:'+(r[2]/mx*100).toFixed(1)+'%"></i><b style="width:'+(r[9]/mx*100).toFixed(1)+'%"></b></span></td><td class="n">'+jt(r[9])+'</td><td class="n">'+pct(r[9]/r[2]*100)+'</td></tr>';}).join("")+
     '<tr class="tot"><td>Blora, a year</td><td class="n">'+fmtB(w.sales)+'</td><td class="gbc"></td><td class="n">'+fmtB(w.profit)+'</td><td class="n">'+pct(w.margin)+'</td></tr></tbody></table></div>'+
     '<p class="cap">The Blora year is the average of Bintaro’s four full months, July to October, times twelve'+(G.wLevel!==100?", with sales at "+G.wLevel+"% of Bintaro":"")+'. June is left out because the outlet opened on the 10th. Net sales exclude restaurant tax and service charge, as the report does.</p>';};
+LIVE.gPL=function(R){var g=gCalc(R),c=gCap(),y=G.yr?g.yrs[G.yr-1]:null,kr=y?y.r:R.y1,B=function(v){return Math.abs(v)<.005?"–":(v<0?"−":"")+dec(Math.abs(v),2);};
+  var K=kr?{rev:kr.gross,cost:-(kr.opex+kr.land),tax:-kr.tax,net:kr.cash}:null,W={rev:y?y.wr:g.w.sales,net:y?y.wp:g.w.profit};W.cost=-(W.rev-W.net);W.tax=0;
+  K=K||{rev:0,cost:0,tax:0,net:0};K.grp=K.net*G.kShare/100;W.grp=W.net*G.wShare/100;var T=K.grp+W.grp,row=function(n,k,tot){return {tot:tot,c:[n,B(K[k]),B(W[k]),B(K[k]+W[k])]};};
+  var rows=[row("Revenue","rev"),row("Running costs","cost"),row("Final tax on rent","tax"),row("Net profit, whole asset","net",1),{c:['<span class="gsub">Group’s ownership</span>',G.kShare+"%",G.wShare+"%",""]},
+    {c:['<span class="gsub">Other owners’ share</span>',B(-(K.net-K.grp)),B(-(W.net-W.grp)),B(-(K.net-K.grp+W.net-W.grp))]},{tot:1,c:["Profit to the group",B(K.grp),B(W.grp),B(T)]}];
+  c.sh.forEach(function(v,i){rows.push({c:['<span class="gsub">'+OWN[i][0]+", "+gPct(v)+'</span>',"","",B(T*v/100)]});});if(c.open>.01)rows.push({c:['<span class="gsub">Open for partners, '+gPct(c.open)+'</span>',"","",B(T*c.open/100)]});
+  return '<div class="gpl">'+gsRows(["Rp B, "+(y?y.yr:"a year at run rate"),"Kemang Compound","Warkopolim Blora","Group"],rows)+'</div>'+
+    '<p class="cap">'+(y?"Year "+G.yr+", "+y.yr:"A stabilised year")+'; pick another with the Year strip above.'+(y&&!y.r?" Kemang Compound is not open yet in "+y.yr+".":"")+' The Group column adds the two assets, then keeps only the group’s ownership share. Blora’s sales already exclude restaurant tax; no group overhead or group-level tax is taken off yet. <button class="glink" data-gsel="group">All ten years</button> · <button class="glink" data-gsel="kemang">Kemang detail</button> · <button class="glink" data-gsel="blora">Blora detail</button></p>';};
 /* P&L outlook: the window at the bottom */
 var GSN={growth:"Growth, year on year",group:"The Group",kemang:"Kemang Compound",blora:"Warkopolim Blora",future:"Future property"};
 function gsRows(heads,rows){return '<div class="tbw"><table class="tb gst"><thead><tr>'+heads.map(function(h,i){return '<th'+(i?' class="n"':"")+'>'+h+'</th>';}).join("")+'</tr></thead><tbody>'+rows.map(function(r){return '<tr'+(r.tot?' class="tot"':"")+'>'+r.c.map(function(v,i){return '<td'+(i?' class="n"':"")+'>'+v+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div>';}
@@ -1338,9 +1346,9 @@ function gsBody(){var R=curR(),g=gCalc(R),c=gCap(),w=g.w,yh=g.yrs.map(function(y
       gsRows(["Rp B"].concat(yh),[{tot:1,c:["Total revenue"].concat(gv(rv))},{c:[S2("Growth on the year before")].concat(gp(rv))},{c:[S2("Kemang Compound")].concat(gv(function(y){return y.kr;}))},{c:[S2("Warkopolim Blora")].concat(gv(function(y){return y.wr;}))},
         {tot:1,c:["Profit to the group"].concat(gv(pf))},{c:[S2("Growth on the year before")].concat(gp(pf))},{c:[S2("Kemang Compound")].concat(gv(kk))},{c:[S2("Kemang growth")].concat(gp(kk))},{c:[S2("Warkopolim Blora")].concat(gv(ww))},{c:[S2("Blora growth")].concat(gp(ww))},
         {tot:1,c:["Compound revenue"].concat(gv(function(y){return y.cumR;},1))},{tot:1,c:["Compound profit"].concat(gv(function(y){return y.cumP;},1))}])+
-      '<p class="cap">Compound means the running total from '+GY0+' to that year. Revenue is each whole asset’s sales or rent before costs; profit is what reaches the group after its ownership share. Kemang opens in '+Y0+' and follows the Live model; Blora is '+(G.wGrow?"set to grow "+G.wGrow+"% a year":"flat because its growth is set to 0%")+'.</p>';}
+      '<p class="cap">Compound means the running total from '+GY0+' to that year. Revenue is each whole asset’s sales or rent before costs; profit is what reaches the group after its ownership share. Kemang opens in Q3 '+Y0+', fully let, so '+Y0+' is half a year; it follows the Live model; Blora is '+(G.wGrow?"set to grow "+G.wGrow+"% a year":"flat because its growth is set to 0%")+'.</p>';}
   if(G.sel==="kemang"){var f=function(k,sign){return g.yrs.map(function(y){return y.r?B(y.r[k]*(sign||1)):"–";});};
-    return '<p class="gsl">Property the group develops and operates. Opens '+Y0+'; '+(GY0<Y0?(Y0-GY0)+" year of building before that. ":"")+'Rp B, '+R.S.l.toLowerCase()+' scenario.</p>'+
+    return '<p class="gsl">Property the group develops and operates. Opens Q3 '+Y0+', fully let; '+(GY0<Y0?(Y0-GY0)+" year of building before that. ":"")+'Rp B, '+R.S.l.toLowerCase()+' scenario.</p>'+
       gsRows(["Rp B"].concat(yh),[{c:["Gross revenue"].concat(f("gross"))},{c:["Running costs"].concat(f("opex",-1))},{c:["NOI"].concat(f("noi"))},{c:["Final tax"].concat(f("tax",-1))},{c:["Net cash after tax"].concat(f("cash"))},{tot:1,c:["To the group, "+G.kShare+"%"].concat(g.yrs.map(function(y){return B(y.k);}))}])+
       '<p class="cap">Same figures as the P&amp;L tab, so they follow the Live model and the scenario. <button class="glink" data-go="projection">Open the full P&amp;L</button></p>';}
   if(G.sel==="blora"){var L=[["Net sales",w.sales],["Food cost",-w.food],["Indirect costs",-w.ind],["Staff",-w.staff],["Utilities",-w.util],["Other, incl. fit-out",-w.other],["Rent, valet, videotron",-w.rent]];
@@ -1354,7 +1362,7 @@ function gsBody(){var R=curR(),g=gCalc(R),c=gCap(),w=g.w,yh=g.yrs.map(function(y
   c.sh.forEach(function(v,i){rows.push({c:[OWN[i][0]+", "+gPct(v)].concat(g.yrs.map(function(y){return B(y.t*v/100);}))});});
   if(c.open>.01)rows.push({c:["Open for partners, "+gPct(c.open)].concat(g.yrs.map(function(y){return B(y.t*c.open/100);}))});
   return '<p class="gsl">What the holding group receives from its portfolio each year and how it splits by the cap table. Rp B.</p>'+gsRows(["Rp B"].concat(yh),rows)+
-    '<p class="cap">Kemang Compound opens in '+Y0+' and ramps up; its figures follow the Live model. Warkopolim Blora is assumed to trade from '+GY0+(G.wGrow?", growing "+G.wGrow+"% a year":", flat")+'. No group overhead or group-level tax is taken off yet.</p>';}
+    '<p class="cap">Kemang Compound opens in Q3 '+Y0+' fully let, so '+Y0+' is half a year; its figures follow the Live model. Warkopolim Blora is assumed to trade from '+GY0+(G.wGrow?", growing "+G.wGrow+"% a year":", flat")+'. No group overhead or group-level tax is taken off yet.</p>';}
 function gsEl(){var el=document.getElementById("gsheet");if(el)return el;el=document.createElement("div");el.id="gsheet";el.className="gsheet";el.setAttribute("role","dialog");el.setAttribute("aria-label","P&L outlook");
   el.innerHTML='<div class="gsin"><div class="gshd"><div><div class="eyebrow">P&amp;L outlook</div><h3 id="gsT"></h3></div><button class="btn" id="gsX" aria-label="Close the P&amp;L outlook">Close</button></div><div id="gsTabs"></div><div id="gsB"></div></div>';
   document.body.appendChild(el);el.querySelector("#gsX").addEventListener("click",gsShut);
@@ -1402,6 +1410,7 @@ function gSetYr(root,t){G.yr=t;root.querySelectorAll("#gYrSeg button").forEach(f
 function gList(items){return '<div class="glist">'+items.map(function(x){return '<div><b>'+x[0]+'</b><p>'+x[1]+'</p></div>';}).join("")+'</div>';}
 PAGES.group=function(){return L("gKpis")+
   card("Where the group’s profit comes from","Each asset pays its profit up to the holding group, which pays its shareholders",gYrStrip()+L("gFlow"))+
+  card("Group P&amp;L","Each portfolio’s profit and loss, and the group’s",L("gPL"))+
   '<div class="grid g-73">'+card("Cap table","Who owns the holding group",L("gCap")+'<div class="gcapc"><div id="gCapCtl">'+gCapCtl()+'</div></div>',seg("gCapSeg",[["std","56 · 22 · 22"],["custom","Custom"]],G.capMode,"Cap table split"))+
     card("Group assumptions","Not from any document yet. Set them to the real deal terms.",gCtl("kShare")+gCtl("wShare")+gCtl("wLevel")+gCtl("wGrow")+'<p class="cap">Your settings stay in this browser. <button class="glink" id="gReset">Reset this tab</button></p>')+'</div>'+
   '<div class="grid g-73">'+card("Warkopolim Blora · the site","Off Jalan Blora, Menteng, beside Sudirman station. Plot outlined in black on the zoning map.",
