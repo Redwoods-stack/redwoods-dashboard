@@ -157,8 +157,13 @@
 
   function hideGate() { var g = $('rwdg-gate'); if (g) g.parentNode.removeChild(g); }
 
+  // Remember that this browser was signed in, so moving between pages does not flash the sign-in screen
+  // while the session is re-checked. It is only a hint: the server still decides.
+  function hint(on) { try { if (on) localStorage.setItem('rwd-signed', '1'); else localStorage.removeItem('rwd-signed'); } catch (e) {} }
+  function hinted() { try { return localStorage.getItem('rwd-signed') === '1'; } catch (e) { return false; } }
+
   function onAuthed(username) {
-    state.loggedIn = true; state.username = username;
+    state.loggedIn = true; state.username = username; hint(true);
     hideGate();
     buildChip();
     if (IS_DASH) { loadCloud(); wireAutosave(); }
@@ -191,6 +196,7 @@
   }
 
   function logout() {
+    hint(false);
     api('logout', { method: 'POST' }).then(function () { location.reload(); })
       .catch(function () { location.reload(); });
   }
@@ -229,16 +235,16 @@
   // ---------------------------------------------------------------- init
   function init() {
     injectStyles();
-    buildGate();
+    if (!hinted()) buildGate();
     api('me').then(function (res) {
       if (res.j && typeof res.j.loggedIn !== 'undefined') {
         if (res.j.loggedIn) { onAuthed(res.j.username); }
-        else { showForm('login'); }
+        else { hint(false); buildGate(); showForm('login'); }
       } else {
         // API reachable but unexpected response, or not configured → offer offline escape
-        showForm('offline');
+        buildGate(); showForm('offline');
       }
-    }).catch(function () { showForm('offline'); });
+    }).catch(function () { buildGate(); showForm('offline'); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
