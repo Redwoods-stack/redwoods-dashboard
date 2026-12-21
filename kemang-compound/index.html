@@ -1278,8 +1278,8 @@ function gfind(id){return GAL.concat(GALX).filter(function(x){return x[0]===id;}
 var WKB=[["Jun","21 days",882.545,474.735,101.976,136.332,20.731,0,55,93.771],["Jul","",1295.734,573.348,128.024,174.985,57.077,83.251,55,224.048],["Aug","",1006.368,445.101,87.587,159.382,89.626,40.125,62.386,122.161],["Sep","",947.072,419.2,53.714,161.055,62.314,1.83,75.465,173.493],["Oct","",1122.525,471.903,78.646,156.674,76.455,1.695,74.743,262.408]];
 var WKL=["Net sales","Food cost","Indirect costs","Staff","Utilities","Other, incl. fit-out","Rent, valet, videotron","Net profit"];
 var GY0=2027,GYN=10,OWN=[["Epong","var(--k1)"],["Kukuh","var(--k2)"],["Deddy","var(--s2)"]];
-var GDEF={kShare:100,wShare:70,wLevel:100,wGrow:0,yr:0,capMode:"std",founders:100,custom:[60,20,20],sel:"group"};
-var G=(function(){var g=clone(GDEF);try{var s=JSON.parse(localStorage.getItem("kcv1-group")||"null");if(s)for(var k in GDEF){if(s[k]==null)continue;if(k==="custom"){if(s[k].length===3)g[k]=s[k].map(function(v){return Math.max(0,Math.min(100,+v||0));});}else if(typeof GDEF[k]===typeof s[k])g[k]=s[k];}}catch(e){}g.sel="group";g.yr=0;return g;})();
+var GDEF={kShare:100,wShare:70,wLevel:100,wGrow:0,yr:0,capMode:"std",founders:100,custom:[56,22,22],sel:"group"};
+var G=(function(){var g=clone(GDEF);try{var s=JSON.parse(localStorage.getItem("kcv1-group")||"null");if(s)for(var k in GDEF){if(s[k]==null)continue;if(k==="custom"){if(s[k].length===3)g[k]=s[k].map(function(v){return Math.max(0,Math.min(100,+v||0));});}else if(typeof GDEF[k]===typeof s[k])g[k]=s[k];}}catch(e){}if(g.custom.join()==="60,20,20")g.custom=[56,22,22];g.sel="group";g.yr=0;return g;})();
 function gSave(){try{localStorage.setItem("kcv1-group",JSON.stringify(G));}catch(e){}}
 function wkRun(){var b=[0,0,0,0,0,0,0,0],n=0;WKB.forEach(function(r,i){if(i===0)return;n++;for(var j=0;j<8;j++)b[j]+=r[j+2];});
   var a=b.map(function(v){return v/n*12/1000;}),Lv=G.wLevel/100,o={base:a,sales:a[0]*Lv,food:a[1]*Lv,ind:a[2]*Lv,staff:a[3],util:a[4],other:a[5],rent:a[6],n:n};
@@ -1290,7 +1290,7 @@ function gCalc(R){var w=wkRun(),ks=G.kShare/100,o={w:w,kRun:R.y1.cash*ks,wRun:w.
 function gFrame(R,g){var last=g.yrs[GYN-1];if(!G.yr)return {t:0,when:"a year, stabilised",kr:R.y1.gross,k:g.kRun,wr:g.w.sales,w:g.wRun,tot:g.run,open:true,cumR:last.cumR,cumP:last.cumP,cumL:"10 years, "+GY0+"–"+last.yr};
   var y=g.yrs[G.yr-1];return {t:G.yr,yr:y.yr,when:"in "+y.yr,kr:y.kr,k:y.k,wr:y.wr,w:y.w,tot:y.t,open:!!y.r,cumR:y.cumR,cumP:y.cumP,cumL:G.yr>1?GY0+"–"+y.yr:"so far, "+y.yr};}
 function gCap(){var f,sh,note="";if(G.capMode==="custom"){sh=G.custom.slice();var s=sh[0]+sh[1]+sh[2];if(s>100){sh=sh.map(function(v){return v/s*100;});note="The three add up to "+dec(s,0)+"%, so they are scaled down to fit 100%.";s=100;}else if(s<100)note=dec(100-s,0)+"% is not given to anyone yet.";else note="Adds up to 100%.";f=s;}
-  else{f=G.founders;sh=[.6*f,.2*f,.2*f];note=f<100?"The three keep the 60 · 20 · 20 weight inside their "+f+"%.":"The three hold the whole group.";}
+  else{f=G.founders;sh=[.56*f,.22*f,.22*f];note=f<100?"The three keep the 56 · 22 · 22 weight inside their "+f+"%.":"The three hold the whole group.";}
   return {sh:sh,open:Math.max(0,100-f),note:note};}
 function gPct(v){return dec(v,Math.abs(v-Math.round(v))<.05?0:1)+"%";}
 function gDonut(c){var parts=c.sh.map(function(v,i){return [v,OWN[i][1]];});if(c.open>.01)parts.push([c.open,"var(--line-strong)"]);
@@ -1402,7 +1402,7 @@ function gSetYr(root,t){G.yr=t;root.querySelectorAll("#gYrSeg button").forEach(f
 function gList(items){return '<div class="glist">'+items.map(function(x){return '<div><b>'+x[0]+'</b><p>'+x[1]+'</p></div>';}).join("")+'</div>';}
 PAGES.group=function(){return L("gKpis")+
   card("Where the group’s profit comes from","Each asset pays its profit up to the holding group, which pays its shareholders",gYrStrip()+L("gFlow"))+
-  '<div class="grid g-73">'+card("Cap table","Who owns the holding group",L("gCap")+'<div class="gcapc"><div id="gCapCtl">'+gCapCtl()+'</div></div>',seg("gCapSeg",[["std","60 · 20 · 20"],["custom","Custom"]],G.capMode,"Cap table split"))+
+  '<div class="grid g-73">'+card("Cap table","Who owns the holding group",L("gCap")+'<div class="gcapc"><div id="gCapCtl">'+gCapCtl()+'</div></div>',seg("gCapSeg",[["std","56 · 22 · 22"],["custom","Custom"]],G.capMode,"Cap table split"))+
     card("Group assumptions","Not from any document yet. Set them to the real deal terms.",gCtl("kShare")+gCtl("wShare")+gCtl("wLevel")+gCtl("wGrow")+'<p class="cap">Your settings stay in this browser. <button class="glink" id="gReset">Reset this tab</button></p>')+'</div>'+
   '<div class="grid g-73">'+card("Warkopolim Blora · the site","Off Jalan Blora, Menteng, beside Sudirman station. Plot outlined in black on the zoning map.",
       '<button class="gmap" data-g="b0" data-i="0" data-set="b0,b1,b2,b3,b4,b5,b6"><img src="img/p-b0.jpg" alt="Zoning map with the Blora plot outlined in black" loading="lazy"></button><div class="gal gph">'+["b1","b2","b3","b4","b5","b6"].map(function(id,i){var g=gfind(id);return '<button class="th" data-g="'+id+'" data-i="'+(i+1)+'" data-set="b0,b1,b2,b3,b4,b5,b6"><img src="img/p-'+id+'.jpg" alt="'+esc(g[1])+'" loading="lazy"></button>';}).join("")+'</div><p class="cap">Existing condition, photographed 19 April 2026. The plot sits mostly in the K-1 trade and services zone, with its east corner in R-2 housing. Tap to enlarge.</p>')+
