@@ -455,7 +455,11 @@ table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:b
 .gkv .gcl{grid-column:1/-1;margin-top:8px;padding-top:7px;border-top:1px solid rgba(128,128,128,.6)}
 .gnode.hubn .gkv b.gcm{font-size:15px}
 .gnode.fut{border-style:dashed}
-.gpl .tb td:first-child,.gpl .tb th:first-child{white-space:normal;min-width:8.5em}.gpl .tb th.n{white-space:normal}.gpl table.gst{min-width:0}.gpl .gsub{display:block;padding-left:10px}.gpl .tb td.n{padding-left:8px}@media(max-width:600px){.gpl .tb{font-size:12px}.gpl .tb td,.gpl .tb th{padding-right:6px}.gpl .tb td:first-child,.gpl .tb th:first-child{min-width:0}}.gnode.fut .gv{color:var(--ink-3)}
+.gpl .tb td:first-child,.gpl .tb th:first-child{white-space:normal;min-width:8.5em}.gpl .tb th.n{white-space:normal}.mk{color:var(--ink-3);font-size:11px;white-space:nowrap}
+.mkt{border-top:1px solid var(--line);padding:9px 0 3px}.mkt summary{cursor:pointer;font-size:12.5px;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}.mkt summary::-webkit-details-marker{display:none}.mkt summary::after{content:"+";color:var(--ink-3);font-size:15px;line-height:1}.mkt[open] summary::after{content:"−"}
+.mktb{padding:8px 0 4px;font-size:12px;color:var(--ink-2);line-height:1.5}.mktb p{margin:8px 0}.mktb .list{margin:6px 0}.mkh{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:10px 0 2px}
+.mkc>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}.mkc span{min-width:0}.mkc em{display:block;font-style:normal;color:var(--ink-3);font-size:11px}.mkc b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mks a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-strong)}.gpl table.gst{min-width:0}.gpl .gsub{display:block;padding-left:10px}.gpl .tb td.n{padding-left:8px}@media(max-width:600px){.gpl .tb{font-size:12px}.gpl .tb td,.gpl .tb th{padding-right:6px}.gpl .tb td:first-child,.gpl .tb th:first-child{min-width:0}}.gnode.fut .gv{color:var(--ink-3)}
 .gnode.hubn{background:var(--ink);border-color:var(--ink);color:var(--bg);padding:20px 18px}
 .gnode.hubn .ge,.gnode.hubn .gs{color:var(--bg);opacity:.7}
 .gnode.hubn .gn{font-size:24px}.gnode.hubn .gv{font-size:30px}
@@ -680,12 +684,13 @@ var NSL=[
  {id:"it",n:"Internet, CCTV and software",s:"IT & CCTV",v:36,max:150,step:2},
  {id:"adm",n:"Admin, legal, audit and licences",s:"Admin & legal",v:60,max:200,step:5}];
 var WB={ump:["UMP","Everyone at the Jakarta minimum wage","var(--s4)"],blend:["Blend","Security, cleaning and parking at UMP, the rest at market","var(--s2)"],market:["Market","Each role at Jakarta market pay, never below UMP","var(--accent)"]};
-var DEF={r1:250,r2:190,r3:170,rRoom:150,rMulti:100,rOut:75,sc:60,occU:90,occX:75,occ1:60,other:0.3,opg:5,wg:7,wb:"market",esc:5,land:0,tax:10,rate:7.5,site:1.2,soft:10,cap:8.5,scen:"base",
+var MKT={r1:230,r2:180,r3:160};
+var DEF={mv:2,r1:255,r2:200,r3:175,rRoom:150,rMulti:100,rOut:75,sc:60,occU:90,occX:75,occ1:60,other:0.3,opg:5,wg:7,wb:"market",esc:5,land:0,tax:10,rate:7.5,site:1.2,soft:10,cap:8.5,scen:"base",
   on:{t1:1,t2:1,t3:1,t4:1,t5:1,t6:1,t7:1,t8:1,t9:1,vip:1,mus:1,kit:1,o1:1,o2:1,o3:1,g1:0}};
 DEF.hc={};ROLES.forEach(function(r){DEF.hc[r.id]=r.hc;});DEF.ns={};NSL.forEach(function(l){DEF.ns[l.id]=l.v;});
 function clone(o){return JSON.parse(JSON.stringify(o));}
 var M=load();
-function load(){var m=clone(DEF),k,j;try{var s=JSON.parse(localStorage.getItem("kcv1-model2")||"null");if(s){for(k in DEF){if(s[k]==null)continue;if(typeof DEF[k]==="object"){for(j in DEF[k])if(typeof s[k][j]==="number"&&isFinite(s[k][j]))m[k][j]=s[k][j];}else if(typeof s[k]===typeof DEF[k])m[k]=s[k];}}}catch(e){}if(!SCEN[m.scen])m.scen="base";if(!WB[m.wb])m.wb="market";return m;}
+function load(){var m=clone(DEF),k,j;try{var s=JSON.parse(localStorage.getItem("kcv1-model2")||"null");if(s){for(k in DEF){if(s[k]==null)continue;if(typeof DEF[k]==="object"){for(j in DEF[k])if(typeof s[k][j]==="number"&&isFinite(s[k][j]))m[k][j]=s[k][j];}else if(typeof s[k]===typeof DEF[k])m[k]=s[k];}if(!(s.mv>=2)){if(m.r1===250)m.r1=255;if(m.r2===190)m.r2=200;if(m.r3===170)m.r3=175;}}}catch(e){}m.mv=2;if(!SCEN[m.scen])m.scen="base";if(!WB[m.wb])m.wb="market";return m;}
 function save(){try{localStorage.setItem("kcv1-model2",JSON.stringify(M));}catch(e){}}
 function edited(){for(var k in DEF){if(k==="scen"||k==="wb")continue;if(typeof DEF[k]==="object"){for(var j in DEF[k])if(M[k][j]!==DEF[k][j])return true;continue;}if(M[k]!==DEF[k])return true;}return false;}
 
@@ -1083,6 +1088,7 @@ var CTL=[
   {k:"r1",l:"L1 units (ground floor)",min:100,max:450,step:5,f:fmtRb},
   {k:"r2",l:"L2 units",min:80,max:350,step:5,f:fmtRb},
   {k:"r3",l:"L3 unit (Tenant 9)",min:60,max:300,step:5,f:fmtRb},
+  {note:1},
   {k:"rRoom",l:"VIP room and kitchen",min:40,max:300,step:5,f:fmtRb},
   {k:"rMulti",l:"Musholla as multi-function",min:0,max:250,step:5,f:fmtRb},
   {k:"rOut",l:"Outdoor seating licence",min:0,max:200,step:5,f:fmtRb},
@@ -1105,8 +1111,19 @@ var CTL=[
   {k:"cap",l:"Exit cap rate",min:5,max:14,step:.25,f:function(v){return dec(v,2)+"%";}}
 ];
 function wbSeg(){return seg("wbSeg",["ump","blend","market"].map(function(k){return [k,WB[k][0]];}),M.wb,"Wage basis");}
-function controls(){return '<div class="ctlg">Staff wage basis</div><div style="padding:6px 0 4px">'+wbSeg()+'</div><p class="cap" style="margin:4px 0 0">Roles, headcount and other costs are set on Opex &amp; staffing.</p>'+CTL.map(function(c){if(c.g)return '<div class="ctlg">'+c.g+'</div>';
-  return '<div class="ctl"><label for="c-'+c.k+'">'+c.l+'</label><output id="o-'+c.k+'" class="'+(M[c.k]!==DEF[c.k]?"chg":"")+'">'+c.f(M[c.k])+'</output><input type="range" id="c-'+c.k+'" data-k="'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+M[c.k]+'"></div>';}).join("")+
+var MKC=[["Kemang, small ground-floor lot, 42 m²","350","99.co"],["Kemang Raya, business space, 155 m²","296","Rumah123, Rp 550 Jt a year"],["Kemang Raya, 428 m², two lifts","290","99.co, includes service charge"],["Kemang, ex-restaurant, 261 m², 3rd floor","222","99.co, Rp 695 Jt a year incl. VAT"],["Kemang Raya shophouse, 210 m²","218","Pinhome, Rp 550 Jt a year"],["Kemang shophouse, one floor, 115 m²","199","Pinhome, Rp 275 Jt a year"],["Kemang Raya, bare space, 176 m²","190","99.co"],["Kemang Utara, 300 m²","183","99.co, Rp 660 Jt a year"],["Plaza Kemang annex, retail, 360 m²","180","Rumah123, plus Rp 60 rb service charge"],["Kemang Raya shophouse, 90 m²","162","Rumah123, Rp 175 Jt a year"],["Kemang Raya shophouse, 180 m²","162","Pinhome, Rp 350 Jt a year"]];
+var MKS=[["99.co, Kemang commercial rentals","https://www.99.co/id/sewa/komersial/area-jakarta-selatan/kemang"],["Rumah123, Plaza Kemang retail","https://www.rumah123.com/properti/jakarta-selatan/csr9346968/"],["Rumah123, Kemang Raya shophouses","https://www.rumah123.com/sewa/jakarta-selatan/poi/jmc/ruko/"],["Pinhome, Jalan Kemang Raya","https://www.pinhome.id/sewa/ruko/area/jalan-kemang-raya-jakarta-selatan/durasi/tahunan/properti"],["CBRE, Jakarta retail figures","https://indonesia.cbre.com/insights/figures/jakarta-retail-figures-q1-2026"],["Colliers, via Real Estate Asia","https://realestateasia.com/commercial-retail/news/jakarta-retail-occupancy-costs-rise-gradually-in-prime-malls"],["Cushman &amp; Wakefield, land at Taman Kemang","https://assets.cushmanwakefield.com/-/pmedia/199170/0/land-at-taman-kemang.pdf"]];
+function mktNote(){var row=function(a,b){return '<div class="li"><b>'+a+'</b><span>'+b+'</span></div>';};
+  return '<details class="mkt"><summary>Market research · Kemang rents</summary><div class="mktb">'+
+    '<p>Asking rents for commercial space in Kemang, South Jakarta, gathered December 2026. Rp thousand per m² a month, base rent.</p>'+
+    '<div class="list">'+row("Ground floor, market","Rp "+MKT.r1+" rb · range 180–350")+row("Second floor, market","Rp "+MKT.r2+" rb · range 150–220")+row("Third floor, market","Rp "+MKT.r3+" rb · thin evidence")+row("Model default, 10% above","Rp "+DEF.r1+" / "+DEF.r2+" / "+DEF.r3+" rb")+'</div>'+
+    '<p>Whole buildings in Kemang ask about Rp 200 rb averaged over all floors. Ground floor is priced above that and upper floors below. The defaults are the market figure plus 10%, rounded to the nearest Rp 5 rb.</p>'+
+    '<div class="mkh">Comparables, asking price</div><div class="mkc">'+MKC.map(function(c){return '<div><span>'+c[0]+'<em>'+c[2]+'</em></span><b>'+c[1]+'</b></div>';}).join("")+'</div>'+
+    '<div class="mkh">For context</div><p>Jakarta malls ask more: CBRE puts the average at about Rp 335 rb, Colliers at about Rp 578 rb, with middle-class malls near Rp 400 rb and mall service charges of Rp 150–190 rb. Plaza Kemang charges Rp 60 rb service charge, the same as this model. Land near Lippo Mall Kemang is offered at Rp 55 rb per m² a month, which on this '+fmtN(SITE)+' m² site would be about '+fmtB(SITE*55*12/1e6,2)+' a year; land lease in this model is still '+fmtB(DEF.land,1)+'.</p>'+
+    '<p>These are asking prices from listing sites, not signed leases. Listing dates are mixed and some include VAT or service charge. Rooms, the musholla and outdoor seating have no market comparables yet and are unchanged. Confirm with a leasing broker before relying on them.</p>'+
+    '<div class="mkh">Sources</div><p class="mks">'+MKS.map(function(x){return '<a href="'+x[1]+'" target="_blank" rel="noopener noreferrer">'+x[0]+'</a>';}).join(" · ")+'</p></div></details>';}
+function controls(){return '<div class="ctlg">Staff wage basis</div><div style="padding:6px 0 4px">'+wbSeg()+'</div><p class="cap" style="margin:4px 0 0">Roles, headcount and other costs are set on Opex &amp; staffing.</p>'+CTL.map(function(c){if(c.g)return '<div class="ctlg">'+c.g+'</div>';if(c.note)return mktNote();
+  return '<div class="ctl"><label for="c-'+c.k+'">'+c.l+(MKT[c.k]?' <span class="mk">market '+MKT[c.k]+'</span>':"")+'</label><output id="o-'+c.k+'" class="'+(M[c.k]!==DEF[c.k]?"chg":"")+'">'+c.f(M[c.k])+'</output><input type="range" id="c-'+c.k+'" data-k="'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+M[c.k]+'"></div>';}).join("")+
   '<p class="cap">Every slider is an assumption, not from the drawings. Your settings stay in this browser.</p>';}
 function wireControls(root){root.querySelectorAll('input[type=range][data-k]').forEach(function(inp){inp.addEventListener("input",function(){var k=inp.getAttribute("data-k"),c=CTL.filter(function(x){return x.k===k;})[0];M[k]=+inp.value;var o=document.getElementById("o-"+k);o.textContent=c.f(M[k]);o.className=M[k]!==DEF[k]?"chg":"";changed(root);});});
   var rs=root.querySelector("#resetBtn");if(rs)rs.addEventListener("click",function(){var sc=M.scen,wb=M.wb;M=clone(DEF);M.scen=sc;M.wb=wb;save();show(CUR);});
