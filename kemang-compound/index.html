@@ -455,7 +455,8 @@ table.tb.aclog{min-width:660px}table.tb td.wr{white-space:normal;overflow-wrap:b
 .gkv .gcl{grid-column:1/-1;margin-top:8px;padding-top:7px;border-top:1px solid rgba(128,128,128,.6)}
 .gnode.hubn .gkv b.gcm{font-size:15px}
 .gnode.fut{border-style:dashed}
-.gpl .tb td:first-child,.gpl .tb th:first-child{white-space:normal;min-width:8.5em}.gpl .tb th.n{white-space:normal}.mk{color:var(--ink-3);font-size:11px;white-space:nowrap}
+.gpl .tb td:first-child,.gpl .tb th:first-child{white-space:normal;min-width:8.5em}.gpl .tb th.n{white-space:normal}input[type=range]{touch-action:pan-y}#scenPill{display:inline-block;min-width:10.2em;text-align:right;white-space:nowrap}
+@media (pointer:coarse){input[type=text],input[type=number],input[type=password],input[type=email],select,textarea{font-size:16px!important}}.mk{color:var(--ink-3);font-size:11px;white-space:nowrap}
 .mkt{border-top:1px solid var(--line);padding:9px 0 3px}.mkt summary{cursor:pointer;font-size:12.5px;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}.mkt summary::-webkit-details-marker{display:none}.mkt summary::after{content:"+";color:var(--ink-3);font-size:15px;line-height:1}.mkt[open] summary::after{content:"−"}
 .mktb{padding:8px 0 4px;font-size:12px;color:var(--ink-2);line-height:1.5}.mktb p{margin:8px 0}.mktb .list{margin:6px 0}.mkh{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:10px 0 2px}
 .mkc>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}.mkc span{min-width:0}.mkc em{display:block;font-style:normal;color:var(--ink-3);font-size:11px}.mkc b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -1294,7 +1295,7 @@ function gfind(id){return GAL.concat(GALX).filter(function(x){return x[0]===id;}
 /* Warkopolim Bintaro finance report 2026, Rp Jt: net sales, food cost, indirect, staff, utilities, other, rent, net profit */
 var WKB=[["Jun","21 days",882.545,474.735,101.976,136.332,20.731,0,55,93.771],["Jul","",1295.734,573.348,128.024,174.985,57.077,83.251,55,224.048],["Aug","",1006.368,445.101,87.587,159.382,89.626,40.125,62.386,122.161],["Sep","",947.072,419.2,53.714,161.055,62.314,1.83,75.465,173.493],["Oct","",1122.525,471.903,78.646,156.674,76.455,1.695,74.743,262.408]];
 var WKL=["Net sales","Food cost","Indirect costs","Staff","Utilities","Other, incl. fit-out","Rent, valet, videotron","Net profit"];
-var GY0=2027,GYN=10,OWN=[["Epong","var(--k1)"],["Kukuh","var(--k2)"],["Deddy","var(--s2)"]];
+var GY0=2027,GYN=10,OWN=[["Eponk","var(--k1)"],["Kukuh","var(--k2)"],["Deddy","var(--s2)"]];
 var GDEF={v:2,kShare:100,wShare:60,wLevel:100,wGrow:0,yr:0,capMode:"std",founders:100,custom:[56,22,22],sel:"group"};
 var G=(function(){var g=clone(GDEF);try{var s=JSON.parse(localStorage.getItem("kcv1-group")||"null");if(s)for(var k in GDEF){if(s[k]==null)continue;if(k==="custom"){if(s[k].length===3)g[k]=s[k].map(function(v){return Math.max(0,Math.min(100,+v||0));});}else if(typeof GDEF[k]===typeof s[k])g[k]=s[k];}}catch(e){}if(g.custom.join()==="60,20,20")g.custom=[56,22,22];if(!(s&&s.v>=2)&&g.wShare===70)g.wShare=60;g.v=2;g.sel="group";g.yr=0;return g;})();
 function gSave(){try{localStorage.setItem("kcv1-group",JSON.stringify(G));}catch(e){}}
@@ -1461,6 +1462,28 @@ LEDE.group="One holding group that owns and runs several productive assets. Wher
 if(ON_SHARE)delete PAGES.group;
 
 var CUR="overview",PRO=null;
+/* Keep the control being used where it is on screen when the page redraws around it (phones and tablets). */
+(function(){var K=null,timers=[];
+  function keyOf(el){if(el.id)return "#"+CSS.escape(el.id);var q=el.tagName.toLowerCase(),n=0;[].forEach.call(el.attributes,function(a){if(a.name.indexOf("data-")===0){q+="["+a.name+'="'+CSS.escape(a.value)+'"]';n++;}});return n?q:null;}
+  function find(){if(!K)return null;if(K.el.isConnected)return K.el;if(!K.key)return null;try{var l=document.querySelectorAll(K.key);return l.length===1?l[0]:null;}catch(e){return null;}}
+  function fix(){var el=find();if(!el)return;var y=window.scrollY,mx=document.documentElement.scrollHeight-window.innerHeight;if(Math.abs(y-K.sy)>2&&y<mx-2){stop();return;}var d=el.getBoundingClientRect().top-K.top;if(Math.abs(d)>=1&&Math.abs(d)<20000)window.scrollBy(0,d);K.sy=window.scrollY;}
+  function stop(){timers.forEach(clearTimeout);timers=[];}
+  function mark(e){var t=e.target;if(!t||!t.closest)return;var el=t.closest("input,select,button,summary,[role=button],[data-sw],[data-hc],.yrhit");if(!el||el.closest("#gsheet,#lb,.navwrap,header"))return;
+    stop();K={el:el,key:keyOf(el),top:el.getBoundingClientRect().top,sy:window.scrollY};
+    Promise.resolve().then(fix);[0,60,160,320,600].forEach(function(ms){timers.push(setTimeout(fix,ms));});}
+  ["input","change","click"].forEach(function(ev){document.addEventListener(ev,mark,true);});
+  ["wheel","touchmove"].forEach(function(ev){document.addEventListener(ev,function(e){if(!(e.target&&e.target.matches&&e.target.matches("input[type=range]")))stop();},{passive:true,capture:true});});
+  /* Sliders: a touch anywhere on the track sets the value and a sideways drag follows the finger; an up-down drag still scrolls the page. */
+  var S=null;
+  function setAt(inp,x){var b=inp.getBoundingClientRect(),mn=+inp.min||0,mx=inp.max===""?100:+inp.max,st=+inp.step||1,pad=10,f=Math.max(0,Math.min(1,(x-b.left-pad)/Math.max(1,b.width-2*pad)));
+    var v=Math.round((mn+f*(mx-mn))/st)*st;v=Math.max(mn,Math.min(mx,+v.toFixed(6)));if(+inp.value!==v){inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}));}}
+  document.addEventListener("touchstart",function(e){var t=e.target;S=null;if(e.touches.length!==1||!t.matches||!t.matches("input[type=range]")||t.disabled)return;S={inp:t,x:e.touches[0].clientX,y:e.touches[0].clientY,mode:null};},{passive:true,capture:true});
+  document.addEventListener("touchmove",function(e){if(!S)return;var c=e.touches[0],dx=c.clientX-S.x,dy=c.clientY-S.y;
+    if(!S.mode){if(Math.abs(dx)<5&&Math.abs(dy)<5)return;S.mode=Math.abs(dx)>=Math.abs(dy)?"slide":"scroll";}
+    if(S.mode==="slide"){if(e.cancelable)e.preventDefault();setAt(S.inp,c.clientX);}},{passive:false,capture:true});
+  document.addEventListener("touchend",function(e){if(S&&!S.mode){var c=e.changedTouches[0];if(e.cancelable)e.preventDefault();setAt(S.inp,c.clientX);}if(S&&S.inp)S.inp.dispatchEvent(new Event("change",{bubbles:true}));S=null;},{passive:false,capture:true});
+  document.addEventListener("touchcancel",function(){S=null;},true);
+})();
 function show(p){if(!PAGES[p])p="overview";CUR=p;trk(TRK.opened?"view":"open",p);TRK.opened=true;if(PRO){PRO.disconnect();PRO=null;}gsShut();gStop();
   document.querySelectorAll(".page").forEach(function(s){s.classList.remove("on");s.innerHTML="";});
   var root=document.getElementById("p-"+p);ANIM=true;root.innerHTML=PAGES[p]();root.classList.add("on");
