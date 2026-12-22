@@ -1227,7 +1227,7 @@ var TRK={vid:null,label:"",last:"",lastT:0,off:false,opened:false,link:SHARE_LIN
     var mm=/[?&]for=([^&#]*)/.exec(location.search);if(mm){var l=decodeURIComponent(mm[1].replace(/\+/g," ")).trim().slice(0,60);if(l)localStorage.setItem("kcv1-for",l);}
     TRK.label=localStorage.getItem("kcv1-for")||"";
   }catch(e){if(!TRK.vid)TRK.vid=(Math.random().toString(36).slice(2)+"00000000").replace(/[^a-z0-9]/g,"").slice(0,12);}
-  var nb=document.getElementById("navActG");if(nb)nb.parentNode.removeChild(nb);var ng=document.getElementById("navGrpG");if(ng)ng.parentNode.removeChild(ng);})();
+  var nb=document.getElementById("navActG");if(nb)nb.parentNode.removeChild(nb);})();
 function trk(ev,page){if(!ON_SHARE||TRK.off||!TRK.vid)return;var now=Date.now();if(ev==="view"&&page===TRK.last&&now-TRK.lastT<30000)return;TRK.last=page;TRK.lastT=now;
   try{fetch("/t.php",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json","X-RWD":"1"},body:JSON.stringify({link:TRK.link,event:ev,page:page,vid:TRK.vid,label:TRK.label,ref:(document.referrer||"").slice(0,200)})}).catch(function(){});}catch(e){}}
 /* While the page stays open and in view, say so every 30 seconds, so the time on the last page of a visit is known.
@@ -1459,7 +1459,7 @@ PAGES.group=function(){return L("gKpis")+
       ["Events and community programming","A calendar of activations that lifts footfall for every tenant."]]))+'</div>';};
 TITLE.group="Group structure";
 LEDE.group="One holding group that owns and runs several productive assets. Where its profit comes from, who owns it, and what each asset is expected to earn.";
-if(ON_SHARE)delete PAGES.group;
+
 
 var CUR="overview",PRO=null;
 /* Keep the control being used where it is on screen when the page redraws around it (phones and tablets). */

@@ -262,7 +262,7 @@
     var d=Math.round(s/86400);return d+(d===1?" day ago":" days ago");}
   var note=document.getElementById("shNote"),tries=0,LOG=null,LOGN=0,OPENP={},GEO={},geoTries=0;
   /* Activity: per share link, each person and each of their visits with the pages in order. */
-  var PG={overview:"Overview",model:"Live model",pl:"P&L",opex:"Opex & staffing",floors:"Floors & areas",d3:"3D floors",productive:"Productive space",rent:"Rent roll",gallery:"Gallery",basis:"Basis",
+  var PG={overview:"Overview",model:"Live model",pl:"P&L",opex:"Opex & staffing",floors:"Floors & areas",d3:"3D floors",productive:"Productive space",rent:"Rent roll",gallery:"Gallery",basis:"Basis",group:"Group",
     insights:"Key insights","case":"Case & shift",strategy:"Strategy & priorities",p1:"Pillar 1 · Financial growth",p2:"Pillar 2 · Operational excellence",p3:"Pillar 3 · Guest experience & brand",p4:"Pillar 4 · People & leadership",p5:"Pillar 5 · Long-term development",capex:"Asset & CAPEX",okr:"OKR & execution",targets:"Targets",deck:"Presentation"};
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function pg(p){if(PG[p])return PG[p];var m=/^slide-(\d+)$/.exec(p||"");if(m)return "Slide "+m[1];p=String(p||"").replace(/[-_:]+/g," ").trim();return p?p.charAt(0).toUpperCase()+p.slice(1):"Page";}
