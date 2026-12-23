@@ -2,7 +2,7 @@
 // ============================================================================
 // Redwoods dashboard — cloud sync API (single router)
 // Per-user accounts; saves each user's dashboard state per project.
-// Endpoints (via ?action=):  register | login | logout | me | load | save | share_log
+// Endpoints (via ?action=):  register | login | logout | me | load | save | share_log | vault_get | vault_set
 // ============================================================================
 declare(strict_types=1);
 
@@ -244,6 +244,52 @@ switch ($action) {
       // Location is an extra: the log is returned without it.
     }
     out(['ok' => true, 'days' => $days, 'now' => gmdate('Y-m-d\TH:i:s\Z'), 'events' => $rows, 'geo' => (object)$geo, 'geo_pending' => $pending]);
+  }
+
+  // Share links with a passcode (see vault-lock.php): read and change the link settings. Signed-in users only.
+  case 'vault_get':
+  case 'vault_set': {
+    if (!isset($_SESSION['uid'])) out(['error' => 'Not logged in.'], 401);
+    require_once __DIR__ . '/vault-db.php';
+    $b = $action === 'vault_set' ? body() : [];
+    $name = (string)($action === 'vault_set' ? ($b['name'] ?? '') : ($_GET['name'] ?? ''));
+    if (!in_array($name, VAULT_SHARE_LINKS, true)) out(['error' => 'Unknown link.'], 404);
+    $code = null;
+    try {
+      vault_tables($pdo);
+      $st = $pdo->prepare('SELECT updated FROM vault WHERE name = ?');
+      $st->execute([$name]);
+      $row = $st->fetch() ?: null;
+      $opt = vault_opt($pdo, $name);
+      if ($action === 'vault_set') {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(['error' => 'Bad request.'], 405);
+        if ($row === null) out(['error' => 'This link is not set up yet.'], 409);
+        if (array_key_exists('enabled', $b)) $opt['enabled'] = $b['enabled'] ? 1 : 0;
+        if (array_key_exists('expires', $b)) {
+          $d = (string)$b['expires'];
+          if ($d === '') $opt['expires'] = 0;
+          elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && ($t = strtotime($d . ' 23:59:59 +07:00')) !== false) $opt['expires'] = (int)$t;   // end of that day, Jakarta time
+          else out(['error' => 'That date is not valid.'], 422);
+        }
+        if (array_key_exists('enabled', $b) || array_key_exists('expires', $b)) vault_opt_save($pdo, $name, $opt);
+        if (!empty($b['newcode'])) {
+          $code = vault_code();
+          $row['updated'] = time();
+          $pdo->prepare('UPDATE vault SET pass_hash = ?, updated = ? WHERE name = ?')->execute([password_hash($code, PASSWORD_DEFAULT), $row['updated'], $name]);
+        }
+      }
+    } catch (Throwable $e) {
+      out(['error' => 'Could not read or save the link settings.'], 500);
+    }
+    $res = [
+      'ok' => true, 'name' => $name, 'ready' => $row !== null,
+      'enabled' => (bool)$opt['enabled'],
+      'expires' => $opt['expires'] > 0 ? gmdate('Y-m-d', $opt['expires'] + 7 * 3600) : '',
+      'expired' => $opt['expires'] > 0 && time() > $opt['expires'],
+      'code_set' => $row !== null ? gmdate('Y-m-d\TH:i:s\Z', (int)$row['updated']) : null,
+    ];
+    if ($code !== null) $res['code'] = $code;   // shown once; only its hash is stored
+    out($res);
   }
 
   default:

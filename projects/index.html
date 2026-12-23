@@ -71,6 +71,24 @@
   .ab:hover{color:var(--ink-2)}.ab:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   .ab svg{transition:transform .2s}.ab[aria-expanded="true"] svg{transform:rotate(180deg)}
   .act{border-top:1px solid var(--line);padding:14px 0 22px}
+  .snm em{font-style:normal;font-weight:500;font-size:11.5px;letter-spacing:0;color:var(--ink-3);margin-left:8px;white-space:nowrap}
+  .snm em.off{color:var(--ink)}
+  .vs{border-top:1px solid var(--line);padding:6px 0 10px}
+  .vs[hidden]{display:none}
+  .vr{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:20px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+  .vr:first-child{border-top:0}
+  .vr .k{font-size:11.5px;color:var(--ink-3)}
+  .vr .v{font-size:13.5px;letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
+  .vr .v b{font-weight:500;font-size:17px;letter-spacing:.08em;user-select:all}
+  .vr .v small{display:block;font-size:11.5px;color:var(--ink-3);letter-spacing:0;margin-top:2px}
+  .vr input{all:unset;box-sizing:border-box;width:100%;max-width:240px;font:inherit;font-size:13.5px;color:var(--ink);padding:5px 0 4px;border-bottom:1px solid var(--line-strong)}
+  .vr input:focus{border-bottom-color:var(--ink)}
+  .vr input::placeholder{color:var(--ink-3)}
+  .vb{all:unset;cursor:pointer;font-size:12.5px;color:var(--ink);padding:6px 0 3px;border-bottom:1px solid var(--ink);white-space:nowrap;justify-self:end}
+  .vb:hover{color:var(--ink-2)}.vb:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.vb[disabled]{opacity:.4;cursor:default}
+  .vb+.vb{margin-left:16px}
+  .vmsg{font-size:12.5px;color:var(--ink-2);padding:6px 0 0;min-height:1em}
+  @media (max-width:640px){.vr{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}.vr .k{grid-column:1/3}.vr input{max-width:none}}
   .act[hidden]{display:none}
   .sum{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.8fr);gap:40px;padding:4px 0 20px;margin-bottom:14px;border-bottom:1px solid var(--line)}
   .sb{display:flex;flex-direction:column;min-width:0}
@@ -222,7 +240,7 @@
     <p class="more">More projects coming.</p>
 
     <section class="share" aria-labelledby="shH">
-      <div class="shead"><h2 id="shH">Share links</h2><span class="snote" id="shNote">Opens without sign-in · counts from the last 90 days</span></div>
+      <div class="shead"><h2 id="shH">Share links</h2><span class="snote" id="shNote">Opens without sign-in · counts from the last 90 days · Manage holds the passcode, on/off and expiry</span></div>
       <div class="slist">
       <div class="sh" data-link="redwoodspark">
         <span class="snm">Redwoods Park V3</span>
@@ -247,6 +265,12 @@
         <span class="surl">share.redwoods.solutions/jngrplan2027/</span>
         <button class="cp" type="button" data-url="https://share.redwoods.solutions/jngrplan2027/" aria-label="Copy the JNGR Action Plan 2027 share link">Copy link</button>
         <span class="sms"><span class="sm"><span class="k">Opens</span><span class="v" data-m="opens">–</span></span><span class="sm"><span class="k">People</span><span class="v" data-m="people">–</span></span><span class="sm"><span class="k">Last opened</span><span class="v" data-m="last">–</span></span><button class="ab" type="button" aria-expanded="false">Activity<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
+      </div>
+      <div class="sh" data-link="growthreport2026" data-vault="growthreport2026">
+        <span class="snm">Redwoods Group · Growth Report<em data-v="tag">Passcode</em></span>
+        <span class="surl">share.redwoods.solutions/growthreport2026/</span>
+        <button class="cp" type="button" data-url="https://share.redwoods.solutions/growthreport2026/" aria-label="Copy the Redwoods Group Growth Report share link">Copy link</button>
+        <span class="sms"><span class="sm"><span class="k">Opens</span><span class="v" data-m="opens">–</span></span><span class="sm"><span class="k">People</span><span class="v" data-m="people">–</span></span><span class="sm"><span class="k">Last opened</span><span class="v" data-m="last">–</span></span><button class="ab" type="button" aria-expanded="false">Manage<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
       </div>
       </div>
     </section>
@@ -324,6 +348,40 @@
     a.addEventListener("click",function(e){var m=e.target.closest(".amore");if(m){a._all=true;draw(a);return;}
       var r=e.target.closest(".pr");if(!r)return;var v=a._ps[+r.getAttribute("data-i")],k=link+"|"+v.key,box=r.nextElementSibling,on=!OPENP[k];
       OPENP[k]=on;r.setAttribute("aria-expanded",on?"true":"false");box.hidden=!on;if(on)box.innerHTML=sesHtml(v);});});
+  /* Links with a passcode: on/off, expiry date, a new passcode and a named link. Settings live on the server. */
+  document.querySelectorAll(".sh[data-vault]").forEach(function(row){var name=row.getAttribute("data-vault"),url=row.querySelector(".cp").getAttribute("data-url"),b=row.querySelector(".ab"),tag=row.querySelector('[data-v="tag"]'),S=null,
+      box=document.createElement("div");box.className="vs";box.hidden=true;row.parentNode.insertBefore(box,row.nextSibling);
+    box.innerHTML='<div class="vr"><span class="k">Link</span><span class="v" data-v="state">–</span><span><button class="vb" type="button" data-v="toggle" disabled>Turn off</button></span></div>'+
+      '<div class="vr"><span class="k">Expires</span><span class="v"><input type="date" data-v="exp" aria-label="Expiry date"><small data-v="expn">No expiry date</small></span><span><button class="vb" type="button" data-v="clr" disabled>Remove date</button></span></div>'+
+      '<div class="vr"><span class="k">Passcode</span><span class="v" data-v="code">–</span><span><button class="vb" type="button" data-v="new" disabled>New passcode</button></span></div>'+
+      '<div class="vr"><span class="k">Named link</span><span class="v"><input type="text" data-v="nm" maxlength="60" placeholder="Person’s name" aria-label="Name for a personal link" autocomplete="off"><small>Their visits show under this name in the activity below</small></span><span><button class="vb" type="button" data-v="cpn">Copy their link</button></span></div>'+
+      '<p class="vmsg" data-v="msg" role="status"></p>';
+    function q(k){return box.querySelector('[data-v="'+k+'"]');}
+    function say(t){q("msg").textContent=t||"";}
+    function dstr(d){return d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";}
+    function paint(){var ok=S&&S.ready,off=ok&&!S.enabled,exp=ok&&S.expired;
+      ["toggle","clr","new"].forEach(function(k){q(k).disabled=!ok;});q("exp").disabled=!ok;
+      if(!S){q("state").textContent="Sign in to manage this link";tag.textContent="Passcode";tag.className="";return;}
+      if(!ok){q("state").textContent="Not set up yet";return;}
+      q("state").textContent=off?"Off · nobody can open it":exp?"On, but past its expiry date · nobody can open it":"On";
+      q("toggle").textContent=off?"Turn on":"Turn off";
+      q("exp").value=S.expires||"";q("expn").textContent=S.expires?(exp?"Expired at the end of ":"Works until the end of ")+dstr(S.expires)+" (Jakarta time)":"No expiry date";q("clr").disabled=!S.expires;
+      if(!S.code)q("code").innerHTML='Hidden<small>Set '+esc(new Date(S.code_set).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))+' · only shown when it is made</small>';
+      tag.textContent=off?"Off":exp?"Expired":"Passcode";tag.className=off||exp?"off":"";}
+    function call(body){return fetch("/api/api.php?action="+(body?"vault_set":"vault_get&name="+encodeURIComponent(name)),{method:body?"POST":"GET",credentials:"same-origin",headers:{"Content-Type":"application/json","X-RWD":"1"},body:body?JSON.stringify(Object.assign({name:name},body)):undefined})
+      .then(function(r){return r.json().then(function(d){if(!r.ok)throw (r.status===401?"Sign in first.":d.error||"Could not save.");return d;});});}
+    function get(){call(null).then(function(d){var c=S&&S.code;S=d;if(c)S.code=c;paint();}).catch(function(){paint();});}
+    function set(body,done){say("Saving…");call(body).then(function(d){S=d;paint();say(done);if(d.code){q("code").innerHTML='<b>'+esc(d.code)+'</b><small>Copy it now. It is not shown again, and the old passcode no longer works.</small>';copy(d.code,"New passcode made and copied.");}})
+      .catch(function(e){say(typeof e==="string"?e:"Could not save just now.");});}
+    function copy(t,msg){function old(){var x=document.createElement("textarea");x.value=t;x.style.position="fixed";x.style.opacity="0";document.body.appendChild(x);x.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}x.remove();say(ok?msg:"Could not copy. Select it and copy by hand.");}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){say(msg);},old);else old();}
+    q("toggle").addEventListener("click",function(){var on=!S.enabled;if(!on&&!confirm("Turn this link off? Nobody will be able to open it until you turn it on again."))return;set({enabled:on},on?"The link is on again.":"The link is off.");});
+    q("exp").addEventListener("change",function(){if(this.value)set({expires:this.value},"Expiry date saved.");});
+    q("clr").addEventListener("click",function(){set({expires:""},"Expiry date removed.");});
+    q("new").addEventListener("click",function(){if(confirm("Make a new passcode? The current one stops working for everyone."))set({newcode:true},"");});
+    q("cpn").addEventListener("click",function(){var n=q("nm").value.trim();if(!n){say("Type the person’s name first.");q("nm").focus();return;}copy(url+"?for="+encodeURIComponent(n),"Link for "+n+" copied.");});
+    b.addEventListener("click",function(){box.hidden=b.getAttribute("aria-expanded")!=="true";if(!box.hidden)get();});
+    row._vget=get;get();});
   function load(){
     fetch("/api/api.php?action=share_log&days=90",{credentials:"same-origin",headers:{"Content-Type":"application/json","X-RWD":"1"}})
     .then(function(r){if(r.status===401)throw "signin";if(!r.ok)throw "err";return r.json();})
