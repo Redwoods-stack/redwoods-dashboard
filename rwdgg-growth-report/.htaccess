@@ -1,0 +1,4 @@
+# The encrypted report is only ever read by index.php
+<Files "report.enc">
+  Require all denied
+</Files>
