@@ -31,7 +31,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetic
 main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px 64px}
 svg{width:min(300px,64vw);height:auto;color:var(--ink);overflow:visible}
 h1{margin:36px 0 0;max-width:14em;font-size:clamp(30px,7vw,42px);line-height:1.04;font-weight:500;letter-spacing:-.035em}
-p{margin:16px 0 0;max-width:27em;font-size:16px;line-height:1.55;color:var(--ink-2)}
+p{margin:16px 0 0;max-width:27em;text-wrap:balance;font-size:16px;line-height:1.55;color:var(--ink-2)}
 .meta{margin-top:30px;display:flex;gap:28px;flex-wrap:wrap;justify-content:center;font-size:12.5px;color:var(--ink-3)}
 .meta b{display:block;margin-top:3px;font-weight:500;font-size:14px;color:var(--ink)}
 .foot{padding:18px 24px;border-top:1px solid var(--line);text-align:center;font-size:11.5px;color:var(--ink-3)}
@@ -70,10 +70,10 @@ p{margin:16px 0 0;max-width:27em;font-size:16px;line-height:1.55;color:var(--ink
   </svg>
 <?php if ($expired): ?>
   <h1>This link has set for the day.</h1>
-  <p>It was shared for a limited time, and that time has passed. If you would like to see it again, ask the person who sent it for a new link.</p>
+  <p>It was shared for a limited time, and that time has passed. If you would like to see it again, ask the person who sent it for a&nbsp;new&nbsp;link.</p>
 <?php else: ?>
   <h1>This link is resting for now.</h1>
-  <p>This page is being updated and will be back soon. If you need it sooner, please reach out to the person who shared it.</p>
+  <p>This page is being updated and will be back soon. If you need it sooner, please reach out to the person who&nbsp;shared&nbsp;it.</p>
 <?php endif; ?>
   <div class="meta"><span>Shared page<b><?= $h($title) ?></b></span><?php if ($date !== ''): ?><span>Link closed<b><?= $h($date) ?></b></span><?php endif; ?></div>
 </main>
