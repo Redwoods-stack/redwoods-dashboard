@@ -257,13 +257,17 @@ switch ($action) {
     $code = null;
     try {
       vault_tables($pdo);
-      $st = $pdo->prepare('SELECT updated FROM vault WHERE name = ?');
-      $st->execute([$name]);
-      $row = $st->fetch() ?: null;
+      $plain = isset(VAULT_PLAIN_LINKS[$name]);   // no passcode: only on/off and expiry
+      $row = null;
+      if (!$plain) {
+        $st = $pdo->prepare('SELECT updated FROM vault WHERE name = ?');
+        $st->execute([$name]);
+        $row = $st->fetch() ?: null;
+      }
       $opt = vault_opt($pdo, $name);
       if ($action === 'vault_set') {
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(['error' => 'Bad request.'], 405);
-        if ($row === null) out(['error' => 'This link is not set up yet.'], 409);
+        if (!$plain && $row === null) out(['error' => 'This link is not set up yet.'], 409);
         if (array_key_exists('enabled', $b)) $opt['enabled'] = $b['enabled'] ? 1 : 0;
         if (array_key_exists('expires', $b)) {
           $d = (string)$b['expires'];
@@ -272,7 +276,7 @@ switch ($action) {
           else out(['error' => 'That date is not valid.'], 422);
         }
         if (array_key_exists('enabled', $b) || array_key_exists('expires', $b)) vault_opt_save($pdo, $name, $opt);
-        if (!empty($b['newcode'])) {
+        if (!$plain && !empty($b['newcode'])) {
           $code = vault_code();
           $row['updated'] = time();
           $pdo->prepare('UPDATE vault SET pass_hash = ?, updated = ? WHERE name = ?')->execute([password_hash($code, PASSWORD_DEFAULT), $row['updated'], $name]);
@@ -282,7 +286,7 @@ switch ($action) {
       out(['error' => 'Could not read or save the link settings.'], 500);
     }
     $res = [
-      'ok' => true, 'name' => $name, 'ready' => $row !== null,
+      'ok' => true, 'name' => $name, 'ready' => $plain || $row !== null, 'passcode' => !$plain,
       'enabled' => (bool)$opt['enabled'],
       'expires' => $opt['expires'] > 0 ? gmdate('Y-m-d', $opt['expires'] + 7 * 3600) : '',
       'expired' => $opt['expires'] > 0 && time() > $opt['expires'],

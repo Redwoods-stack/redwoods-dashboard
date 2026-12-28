@@ -1,0 +1,4 @@
+# Share links without a passcode go through gate.php, which can close a link
+# that was turned off or is past its expiry date (managed from the Projects page).
+RewriteEngine On
+RewriteRule ^(redwoodspark|mutualreport2027|kemangcompound|jngrplan2027)(/.*)?$ gate.php [L]

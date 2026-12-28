@@ -2,8 +2,15 @@
 // Shared by the passcode lock (vault-lock.php) and the link settings in api.php.
 declare(strict_types=1);
 
-// Share links that can be managed from the Projects page.
-const VAULT_SHARE_LINKS = ['growthreport2026'];
+// Share links without a passcode: link name => [folder it serves, name shown to visitors]. Served through share/gate.php.
+const VAULT_PLAIN_LINKS = [
+  'redwoodspark'     => ['dashboard-v3', 'Redwoods Park V3'],
+  'mutualreport2027' => ['mutual-report', 'The Mutual Golf'],
+  'kemangcompound'   => ['kemang-compound', 'Kemang Compound V1'],
+  'jngrplan2027'     => ['jngr-action-plan', 'JNGR Action Plan 2027'],
+];
+// Every share link that can be turned off or given an expiry date from the Projects page.
+const VAULT_SHARE_LINKS = ['redwoodspark', 'mutualreport2027', 'kemangcompound', 'jngrplan2027', 'growthreport2026'];
 
 function vault_tables(PDO $pdo): void {
   $pdo->exec('CREATE TABLE IF NOT EXISTS vault (name VARCHAR(40) NOT NULL PRIMARY KEY, k VARCHAR(64) NOT NULL, pass_hash VARCHAR(255) NOT NULL, updated INT NOT NULL)');
@@ -30,4 +37,12 @@ function vault_opt_save(PDO $pdo, string $name, array $o): void {
   $st->execute([$name]);
   if ((int)$st->fetchColumn() > 0) $pdo->prepare('UPDATE vault_opt SET enabled = ?, expires = ? WHERE name = ?')->execute([$o['enabled'], $o['expires'], $name]);
   else $pdo->prepare('INSERT INTO vault_opt (name, enabled, expires) VALUES (?, ?, ?)')->execute([$name, $o['enabled'], $o['expires']]);
+}
+
+// Is this share link closed right now? Returns '' (open), 'off' or 'expired'.
+function vault_closed(array $opt, ?int $now = null): string {
+  $now = $now ?? time();
+  if (!$opt['enabled']) return 'off';
+  if ($opt['expires'] > 0 && $now > $opt['expires']) return 'expired';
+  return '';
 }

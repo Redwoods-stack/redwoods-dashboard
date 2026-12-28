@@ -111,8 +111,13 @@ if ($method === 'POST' && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'app
 }
 
 // A share link that was turned off, or is past its date, opens for nobody.
-$gone = VAULT_SHARE && (!$opt['enabled'] || ($opt['expires'] > 0 && $now > $opt['expires']));
-if ($gone) unset($_SESSION['vault_' . VAULT]);
+$why = VAULT_SHARE ? vault_closed($opt, $now) : '';
+$gone = $why !== '';
+if ($gone) {
+  unset($_SESSION['vault_' . VAULT]);
+  require_once __DIR__ . '/vault-closed.php';
+  vault_closed_page((string)($VAULT_CFG['title'] ?? 'Shared page'), $why, (int)$opt['expires']);
+}
 
 if ($method === 'POST' && !$gone) {
   $do = (string)($_POST['do'] ?? '');
