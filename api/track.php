@@ -49,7 +49,7 @@ $ref     = t_str($b['ref'] ?? '', 200);
 $ua      = t_str($_SERVER['HTTP_USER_AGENT'] ?? '', 255);
 
 if (!preg_match('/^[a-z0-9-]{1,40}$/', $link)) t_out(['error' => 'Bad link.'], 422);
-if (!in_array($event, ['open', 'view', 'stay', 'ping'], true)) t_out(['error' => 'Bad event.'], 422);
+if (!in_array($event, ['open', 'view', 'stay', 'ping', 'closed'], true)) t_out(['error' => 'Bad event.'], 422);
 if ($event !== 'ping') {
   if (!preg_match('/^[a-z0-9:_-]{1,40}$/i', $page)) t_out(['error' => 'Bad page.'], 422);
   if (!preg_match('/^[a-z0-9]{8,24}$/', $visitor)) t_out(['error' => 'Bad visitor.'], 422);

@@ -11,6 +11,9 @@ const VAULT_PLAIN_LINKS = [
 ];
 // Every share link that can be turned off or given an expiry date from the Projects page.
 const VAULT_SHARE_LINKS = ['redwoodspark', 'mutualreport2027', 'kemangcompound', 'jngrplan2027', 'growthreport2026'];
+// The name each shared page keeps its visitor id under in the browser, so the closed page can tell
+// the activity log "the same visitor tried again" without knowing anything more about them.
+const VAULT_TRACK_KEYS = ['redwoodspark' => 'rwv3', 'mutualreport2027' => 'mutual-ar', 'kemangcompound' => 'kcv1', 'jngrplan2027' => 'jngr-plan', 'growthreport2026' => 'rwdgg-gr'];
 
 function vault_tables(PDO $pdo): void {
   $pdo->exec('CREATE TABLE IF NOT EXISTS vault (name VARCHAR(40) NOT NULL PRIMARY KEY, k VARCHAR(64) NOT NULL, pass_hash VARCHAR(255) NOT NULL, updated INT NOT NULL)');

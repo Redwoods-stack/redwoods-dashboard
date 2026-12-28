@@ -2,7 +2,7 @@
 // The page a visitor sees when a share link has expired or was turned off. One self-contained page, no outside files.
 declare(strict_types=1);
 
-function vault_closed_page(string $title, string $why, int $expires = 0): void {
+function vault_closed_page(string $title, string $why, int $expires = 0, string $link = '', string $key = ''): void {
   $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
   $expired = $why === 'expired';
   // The expiry is the end of a day in Jakarta time.
@@ -78,6 +78,18 @@ p{margin:16px 0 0;max-width:27em;text-wrap:balance;font-size:16px;line-height:1.
   <div class="meta"><span>Shared page<b><?= $h($title) ?></b></span><?php if ($date !== ''): ?><span>Link closed<b><?= $h($date) ?></b></span><?php endif; ?></div>
 </main>
 <div class="foot">Redwoods Solutions</div>
+<?php if ($link !== '' && $key !== ''): ?>
+<script>
+/* Tell the owner's activity log that someone tried the link while it was closed. Same visitor id the shared page uses; nothing else is sent. */
+(function(){var K=<?= json_encode($key) ?>,v="",l="";
+  try{if(/[?&]notrack\b/.test(location.search))localStorage.setItem(K+"-notrack","1");if(localStorage.getItem(K+"-notrack")==="1")return;
+    v=localStorage.getItem(K+"-vid")||"";if(!/^[a-z0-9]{8,24}$/.test(v)){v=(Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/g,"").slice(0,16);localStorage.setItem(K+"-vid",v);}
+    var m=/[?&]for=([^&#]*)/.exec(location.search);if(m){var n=decodeURIComponent(m[1].replace(/\+/g," ")).trim().slice(0,60);if(n)localStorage.setItem(K+"-for",n);}
+    l=localStorage.getItem(K+"-for")||"";
+  }catch(e){if(!v)v=(Math.random().toString(36).slice(2)+"00000000").replace(/[^a-z0-9]/g,"").slice(0,12);}
+  try{fetch("/t.php",{method:"POST",keepalive:true,credentials:"omit",headers:{"Content-Type":"application/json","X-RWD":"1"},body:JSON.stringify({link:<?= json_encode($link) ?>,event:"closed",page:<?= json_encode($expired ? 'closed-expired' : 'closed-off') ?>,vid:v,label:l})}).catch(function(){});}catch(e){}})();
+</script>
+<?php endif; ?>
 </body></html>
 <?php
   exit;

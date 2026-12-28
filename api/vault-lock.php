@@ -116,7 +116,7 @@ $gone = $why !== '';
 if ($gone) {
   unset($_SESSION['vault_' . VAULT]);
   require_once __DIR__ . '/vault-closed.php';
-  vault_closed_page((string)($VAULT_CFG['title'] ?? 'Shared page'), $why, (int)$opt['expires']);
+  vault_closed_page((string)($VAULT_CFG['title'] ?? 'Shared page'), $why, (int)$opt['expires'], VAULT, VAULT_TRACK_KEYS[VAULT] ?? '');
 }
 
 if ($method === 'POST' && !$gone) {

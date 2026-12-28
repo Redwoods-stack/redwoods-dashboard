@@ -28,7 +28,7 @@ try {
     $why = vault_closed($opt);
   }
 } catch (Throwable $e) { $why = ''; }
-if ($why !== '') { require_once __DIR__ . '/../api/vault-closed.php'; vault_closed_page($title, $why, (int)$opt['expires']); }
+if ($why !== '') { require_once __DIR__ . '/../api/vault-closed.php'; vault_closed_page($title, $why, (int)$opt['expires'], $link, VAULT_TRACK_KEYS[$link] ?? ''); }
 
 // Open: serve the file.
 if ($rest === '') { $q = (string)($_SERVER['QUERY_STRING'] ?? ''); header('Location: /' . $link . '/' . ($q !== '' ? '?' . $q : ''), true, 301); exit; }
